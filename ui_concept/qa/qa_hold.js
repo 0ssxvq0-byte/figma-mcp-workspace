@@ -1,0 +1,25 @@
+const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+(async () => {
+  const S = process.argv[2];
+  const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const p = await b.newPage({ viewport: { width: 2192, height: 1080 } });
+  const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.goto('file:///home/user/figma-mcp-workspace/ui_concept/dist/Build_a_Terrarium_UI_Concept.html');
+  await p.waitForFunction(() => window.__ready);
+  await p.evaluate(() => Release.show('epic'));
+  await p.waitForTimeout(700);
+  await p.screenshot({ path: S + '/rel0.png', clip: { x: 520, y: 220, width: 900, height: 640 } });
+  const box = await (await p.$('#holdwrap')).boundingBox();
+  await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await p.mouse.down();
+  await p.waitForTimeout(650);
+  await p.screenshot({ path: S + '/rel1.png', clip: { x: 520, y: 220, width: 900, height: 640 } });
+  await p.waitForTimeout(500);
+  await p.screenshot({ path: S + '/rel2.png', clip: { x: 520, y: 220, width: 900, height: 640 } });
+  await p.waitForTimeout(500);
+  await p.mouse.up();
+  await p.waitForTimeout(1400);
+  await p.screenshot({ path: S + '/rel3.png' });
+  console.log(errs.join('\n') || 'no errors', await p.evaluate(() => G.shillings));
+  await b.close();
+})();

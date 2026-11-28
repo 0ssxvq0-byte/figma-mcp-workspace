@@ -447,41 +447,140 @@ function eggMoss() {
   }
   return { voxels: g.v, view: { rx: .18, ry: -.5 } };
 }
+// ---- helpers shared by the redesigned eggs and the gear
+const topY = (inside, x, z) => { for (let y = 14; y > -12; y--) if (inside(x, y, z)) return y; return null; };
+const frontZ = (inside, x, y) => { for (let z = 10; z > -10; z--) if (inside(x, y, z)) return z; return null; };
+const arcOf = (x, z) => Math.atan2(z, x);                       // angle round the egg's vertical axis
+const arcDist = (a, b) => { let d = a - b; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
+const EGG_VIEW = { rx: .18, ry: -.5 };
+
+// Pebble: river stones laid like brickwork, white quartz veins and a tiny cairn on top.
 function eggPebble() {
-  const { g } = eggShape((g, x, y, z) => { const c = cellHash(x + 50, y, z, 3);
-    return g.jitter(c < .25 ? '#c9c4b8' : c < .5 ? '#dcd8cc' : c < .8 ? '#e8e4da' : '#b3aea2', .04); }, 141);
-  return { voxels: g.v, view: { rx: .18, ry: -.5 } };
+  const STONE = ['#8d98a0', '#aab4b8', '#76838c', '#bfc7c8', '#8396a3', '#9fabae', '#69767e'];
+  const { g, inside } = eggShape((g, x, y, z) => {
+    const row = Math.floor(y / 3), off = (row & 1) ? 1 : 0, cx = Math.floor((x + off + 9) / 3), cz = Math.floor((z + off + 9) / 3);
+    const vein = Math.abs(Math.sin(x * .55 + y * .35) + Math.sin(z * .5 - y * .6)) < .13 && y > -6;
+    if (vein) return g.jitter('#f1f4ef', .04);
+    const edge = (((x + off) % 3) + 3) % 3 === 0 || (((z + off) % 3) + 3) % 3 === 0 || ((y % 3) + 3) % 3 === 0;
+    const base = STONE[Math.floor(cellHash(cx, row, cz, 1) * STONE.length)];
+    return g.jitter(edge ? shade(base, .86) : mix(base, '#e6eaea', Math.max(0, y) / 40), .05);
+  }, 141);
+  const ty = topY(inside, 0, 0);
+  const sizes = [[2, 2], [1, 2], [1, 1]]; let y0 = ty + 1;
+  sizes.forEach(([r, h], i) => { for (let dx = -r; dx <= r; dx++) for (let dz = -r; dz <= r; dz++) { if (Math.abs(dx) + Math.abs(dz) > r + 1) continue;
+    for (let dy = 0; dy < h; dy++) g.set(dx, y0 + dy, dz, g.jitter(STONE[(i * 2 + 3) % 7], .05)); } y0 += h; });
+  g.set(-1, ty + 2, 3, '#f6f8f4'); g.set(3, ty + 1, -2, '#cfd6d6');
+  return { voxels: g.v, view: EGG_VIEW };
 }
+
+// Fern: pale mint shell with three painted fronds and a curled fiddlehead on top.
 function eggFern() {
-  const { g } = eggShape((g, x, y, z) => {
-    const frond = Math.abs(Math.sin((Math.atan2(z, x) * 3) + y * .35)) > .82;
-    return frond ? g.jitter('#4f9a3a', .08) : g.jitter(mix('#c9e6a6', '#8bbe7a', (1 - y / 12) / 2), .05); }, 151);
-  return { voxels: g.v, view: { rx: .18, ry: -.5 } };
+  const fronds = [0.3, 2.4, 4.5];
+  const { g, inside } = eggShape((g, x, y, z) => {
+    const a = arcOf(x, z), base = mix('#d6f0b4', '#9ccf7a', (1 - (y + 9) / 21));
+    for (const f of fronds) {
+      const d = arcDist(a, f), r = Math.hypot(x, z), arc = d * r;
+      const half = Math.max(0, 4.6 - Math.abs(y - 1) * .38);
+      const leaflets = ((Math.abs(arc) * 1.0 + y * 1.0) % 3 + 3) % 3 < 1.8;
+      if (Math.abs(arc) < .6 && y > -7 && y < 10) return g.jitter('#2f7d2c', .06);        // the rachis (stem)
+      if (Math.abs(arc) < half && leaflets && y > -7 && y < 10) return g.jitter(mix('#4fa636', '#2c7a2a', Math.abs(arc) / 5), .08);
+    }
+    return g.jitter(base, .04);
+  }, 151);
+  const ty = topY(inside, 0, 0), curl = [[0, 0], [0, 1], [0, 2], [1, 3], [2, 3], [3, 2], [3, 1], [2, 0], [1, 0], [1, 1]];
+  curl.forEach(([x, y], i) => { g.set(x - 1, ty + 1 + y, 0, g.jitter(i < 3 ? '#3a8c2f' : '#6fc24a', .06)); g.set(x - 1, ty + 1 + y, 1, g.jitter('#58ad3c', .06)); });
+  for (const [x, z] of [[-4, 3], [4, -2], [-3, -4]]) { const y = topY(inside, x, z); if (y !== null) { g.set(x, y + 1, z, '#3a8c2f'); g.set(x, y + 2, z, '#6fc24a'); g.set(x + 1, y + 2, z, '#6fc24a'); } }
+  return { voxels: g.v, view: EGG_VIEW };
 }
+
+// Amber: glossy honey resin, a fossil insect caught inside, a bright highlight and a slow sap drip.
 function eggAmber() {
-  const { g } = eggShape((g, x, y, z) => {
-    const streak = Math.sin(y * .9 + x * .4) > .75;
-    return g.jitter(streak ? '#c5731c' : mix('#ffcf6a', '#e58f24', (1 - y / 12) / 2), .05); }, 161);
-  for (const [x, y] of [[0, 2], [0, 1], [-1, 2], [1, 2], [0, 0], [-1, 0], [1, 0], [0, 3]]) g.set(x, y, 8, '#4a2a12');   // a tiny insect caught in the amber
-  return { voxels: g.v, view: { rx: .18, ry: -.5 } };
+  const { g, inside } = eggShape((g, x, y, z, s) => {
+    const swirl = Math.sin(y * .8 + Math.sin(x * .5 + z * .4) * 1.6);
+    const base = mix('#ffe08a', '#e8801c', 1 - (y + 9) / 21);
+    if (swirl > .8) return g.jitter(shade(base, .82), .04);
+    if (swirl < -.85) return g.jitter(mix(base, '#fff1b8', .55), .04);
+    return g.jitter(base, .035);
+  }, 161);
+  // the insect (front face, a little proud of the shell so it reads as sitting just beneath the glaze)
+  const bug = ['..#.#..', '.#.#.#.', '..###..', '.#####.', '#.###.#', '..###..', '...#...'];
+  bug.forEach((row, j) => [...row].forEach((c, i) => { if (c === '#') { const x = i - 3, y = 2 - j, z = frontZ(inside, x, y); if (z !== null) g.set(x, y, z, '#4a2810'); } }));
+  for (const [x, y, c] of [[-3, 7, '#fff7d0'], [-2, 8, '#ffffff'], [-4, 6, '#fff3c0'], [-3, 8, '#fff7d0'], [-2, 7, '#fff3c0']]) { const z = frontZ(inside, x, y); if (z !== null) g.set(x, y, z, c); }
+  for (const [x, len] of [[3, 7], [4, 5], [2, 3]]) for (let k = 0; k < len; k++) { const y = 7 - k, z = frontZ(inside, x, y); if (z !== null) g.set(x, y, z + 1, g.jitter('#f6b13a', .05)); }
+  const z0 = frontZ(inside, 3, 0); if (z0 !== null) { g.set(3, 0, z0 + 1, '#f6b13a'); g.set(3, -1, z0 + 1, '#ffd36a'); }
+  return { voxels: g.v, view: EGG_VIEW };
 }
+
+// Dusk: deep indigo night with a pale crescent moon, stars and a violet nebula band.
 function eggDusk() {
-  const { g } = eggShape((g, x, y, z, s) => {
-    if (s && g.r() < .05) return '#fff4c8';
-    return g.jitter(mix('#9a6fd6', '#3c2d6e', (1 - y / 12) / 2), .05); }, 171);
-  return { voxels: g.v, view: { rx: .18, ry: -.5 } };
+  const { g, inside } = eggShape((g, x, y, z, s) => {
+    const neb = wave(x * .8, y * .9, z * .8, .8);
+    let c = mix('#a07be0', '#2b2260', 1 - (y + 9) / 21);
+    if (neb > .85) c = mix(c, '#ff7fd2', .4); else if (neb < -.9) c = mix(c, '#5cc8ff', .22);
+    return g.jitter(c, .045);
+  }, 171);
+  // crescent moon on the front face
+  for (let y = -2; y <= 9; y++) for (let x = -7; x <= 7; x++) {
+    const d1 = Math.hypot(x + .3, y - 3.5), d2 = Math.hypot(x - 1.9, y - 4.3);
+    if (d1 <= 4.6 && d2 > 4.0) { const z = frontZ(inside, x, y); if (z !== null) g.set(x, y, z, g.jitter(d1 > 3.7 ? '#ffd86a' : '#fff0b0', .03)); }
+  }
+  const r = rng(77);
+  for (let i = 0; i < 46; i++) { const x = Math.floor(r() * 16 - 8), y = Math.floor(r() * 21 - 9), z = frontZ(inside, x, y);
+    if (r() < .55 && z !== null && !(Math.hypot(x, y - 3.5) < 5.4)) g.set(x, y, z, r() < .75 ? '#fff4c8' : '#8ff0ff'); }
+  for (const [a, y] of [[1.2, 6], [2.2, 1], [3.6, 4], [4.8, 8], [5.5, -2], [0.2, 2]]) for (let z = 10; z >= -10; z--) { const x = Math.round(Math.cos(a) * 9), zz = Math.round(Math.sin(a) * 9); void zz;
+    const xx = Math.round(Math.cos(a) * 7.4), zc = Math.round(Math.sin(a) * 7.4); if (inside(xx, y, zc)) { g.set(xx, y, zc, '#fff4c8'); break; } }
+  return { voxels: g.v, view: { rx: .18, ry: -.38 } };
 }
+
+// Canopy: bark below, a leafy crown spilling over the top, red berries and one pink blossom.
 function eggCanopy() {
-  const { g } = eggShape((g, x, y, z) => {
-    const leaf = wave(x, y, z, 1.3) > .8;
-    return leaf ? g.jitter('#4caf3a', .08) : g.jitter(mix('#ffe08a', '#e2a83e', (1 - y / 12) / 2), .05); }, 181);
-  return { voxels: g.v, view: { rx: .18, ry: -.5 } };
+  const BARK = ['#7a5230', '#8c6038', '#6a4628', '#94683f'];
+  const { g, inside } = eggShape((g, x, y, z) => {
+    const leaf = wave(x * 1.2, y, z * 1.2, 1.1) + y / 5 > 1.35;
+    if (leaf) return g.jitter(g.r() < .35 ? '#2f8f34' : g.r() < .5 ? '#4cb143' : '#70c850', .1);
+    const grain = Math.sin(x * 1.6 + Math.sin(y * .5) * 1.2 + z * 1.4) > .55;
+    return g.jitter(BARK[Math.floor(cellHash(x, y * .3, z, 2) * BARK.length)], grain ? .16 : .06);
+  }, 181);
+  for (const [k] of [...g.v]) { const [x, y, z] = k.split(',').map(Number);
+    if (wave(x * 1.2, y, z * 1.2, 1.1) + y / 5 > 1.5 && !inside(x, y + 1, z) && !g.has(x, y + 1, z) && g.r() < .8) g.set(x, y + 1, z, g.jitter(g.r() < .5 ? '#5cbc48' : '#86d65a', .08)); }
+  for (const [x, z] of [[-4, 3], [3, 4], [5, -2], [-2, -5], [1, 5]]) { const y = topY(inside, x, z); if (y !== null) { g.set(x, y + 1, z, '#d83a35'); g.set(x, y + 2, z, '#ff6b5e'); } }
+  const bz = topY(inside, 0, -1); if (bz !== null) { for (const [dx, dz] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) g.set(dx, bz + 1, -1 + dz, '#ff9fc4'); g.set(0, bz + 1, -1, '#ffe14a'); g.set(0, bz + 2, -1, '#ffe14a'); }
+  return { voxels: g.v, view: { rx: .2, ry: -.5 } };
 }
+
+// Primordial: black volcanic glass veined with glowing magma, crystal spikes and drifting embers.
 function eggPrimordial() {
-  const { g } = eggShape((g, x, y, z) => {
-    const crack = Math.abs(Math.sin(x * .7 + y * .5) + Math.sin(z * .6 - y * .8)) < .18;
-    return crack ? g.jitter('#ffb14a', .06) : g.jitter(mix('#7a2a26', '#3a1614', cellHash(x, y, z, 2)), .06); }, 191);
-  return { voxels: g.v, view: { rx: .18, ry: -.5 } };
+  const GLASS = ['#2b2126', '#392a31', '#1f171c', '#46323c'];
+  const { g, inside } = eggShape((g, x, y, z) => {
+    const crack = Math.abs(Math.sin(x * .7 + y * .5 + Math.sin(z * .5) * 1.2) + Math.sin(z * .6 - y * .8)) < .24;
+    if (crack) { const h = cellHash(x, y, z, 1); return g.jitter(h < .3 ? '#ffe36a' : h < .7 ? '#ffa02a' : '#ee4d1c', .05); }
+    return g.jitter(GLASS[Math.floor(cellHash(x, y, z, 2) * GLASS.length)], .08);
+  }, 191);
+  for (const [x, z, h] of [[-3, 2, 3], [2, -3, 2], [3, 3, 2], [-1, -1, 3], [-4, -2, 2]]) { const y = topY(inside, x, z); if (y === null) continue;
+    for (let k = 1; k <= h; k++) g.set(x, y + k, z, g.jitter(k === h ? '#6a4a78' : '#2f2230', .06)); }
+  const r = rng(5); for (let i = 0; i < 9; i++) g.set(Math.floor(r() * 12 - 6), 13 + Math.floor(r() * 3), Math.floor(r() * 12 - 6), r() < .5 ? '#ffb02a' : '#ff6a1a');
+  return { voxels: g.v, view: EGG_VIEW };
+}
+
+// ---------------------------------------------------------------- settings cog (brushed steel, blue hub, little bolts)
+function gear() {
+  const g = new Grid(401), N = 32, c = 15.5, T = 8, TEETH = 8;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const dx = x - c, dy = y - c, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx);
+    const pitch = Math.PI * 2 / TEETH, t = ((a % pitch) + pitch) % pitch / pitch;
+    const tooth = Math.abs(t - .5) < .27 - Math.max(0, r - 12.5) * .03;
+    const R = 11.4 + (tooth ? 3.9 : 0);
+    if (r > R || r < 4.3) continue;
+    const light = (-dx - dy) / 24;
+    let col = mix('#8e9aab', '#dfe7f0', Math.max(0, Math.min(1, .52 + light * .6)));
+    if (r < 6.3) col = mix('#2f9fe0', '#9fe6ff', Math.max(0, Math.min(1, .5 + light)));
+    else if (r < 7.3) col = shade(col, .72);
+    else if (tooth && r > 13.2) col = mix(col, '#ffffff', .3);
+    else if (r > 9.4 && r < 10.4 && !tooth) col = shade(col, .88);
+    const d = r < 7.3 ? T + 1 : T;
+    for (let z = 0; z < d; z++) g.set(x, y, z, g.jitter(z === d - 1 ? mix(col, '#ffffff', .08) : shade(col, .92 + z * .01), .03));
+  }
+  return { voxels: g.v, view: { rx: .42, ry: -.52 } };
 }
 
 // ---------------------------------------------------------------- Field Guide: a green field book with a gold beetle
@@ -642,6 +741,7 @@ export const MODELS = {
   'VIP_Crown': crown,
 
   'Terrarium': terrarium,
+  'Gear': gear,
   'Egg_Moss': eggMoss,
   'Egg_Pebble': eggPebble,
   'Egg_Fern': eggFern,

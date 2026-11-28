@@ -1,0 +1,69 @@
+/* ======================================================================
+   NOTIFICATIONS
+   ====================================================================== */
+#toasts { z-index: 60; left: 0; top: 0; }
+#banners { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 61; pointer-events: none; }
+#toasts .toast-slot { position: absolute; }
+#toasts { display: flex; flex-direction: column; align-items: center; padding-top: 300px; }
+.toast-slot { display: grid; grid-template-rows: 0fr; transition: grid-template-rows calc(240ms / var(--spd)) var(--e-out); position: relative !important; }
+.toast-slot.in { grid-template-rows: 1fr; }
+.toast-slot.out { grid-template-rows: 0fr; transition-duration: calc(220ms / var(--spd)); }
+.toast-slot > .tw { min-height: 0; overflow: hidden; padding: 4px 12px 8px; pointer-events: none; }
+.toast { position: relative; width: 640px; height: 72px; display: flex; align-items: center; gap: 12px; padding: 0 16px 0 8px; border-radius: 14px; overflow: hidden; pointer-events: auto; cursor: pointer;
+  border: 4px solid var(--ink); background: linear-gradient(180deg, #1c3024, #101e16); box-shadow: 0 4px 0 var(--ink), 0 8px 14px rgba(0,0,0,.4);
+  transform: translateY(-34px) scale(.82); opacity: 0; transition: transform calc(300ms / var(--spd)) var(--e-back), opacity calc(120ms / var(--spd)); }
+.toast-slot.in .toast { transform: none; opacity: 1; }
+.toast-slot.out .toast { transform: translateY(-20px) scale(.9); opacity: 0; transition: transform calc(180ms / var(--spd)) var(--e-in), opacity calc(160ms / var(--spd)); }
+.toast::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 96px; background: linear-gradient(90deg, var(--tc, #6ada12), transparent); opacity: .3; }
+.toast .tico { width: 54px; height: 54px; flex: none; border-radius: 10px; transform: scale(0) rotate(-30deg); transition: transform calc(340ms / var(--spd)) var(--e-back) calc(110ms / var(--spd)); }
+.toast-slot.in .toast .tico { transform: none; }
+.toast .tico .icon { position: relative; }
+.toast .ttxt { display: flex; flex-direction: column; align-items: flex-start; flex: 1; z-index: 2; line-height: 1; }
+.toast .ttxt .t { text-align: left; }
+.toast .ttxt .sub { margin-top: 1px; }
+.toast .tcount { z-index: 3; min-width: 44px; height: 34px; border-radius: 17px; background: #ffd54a; color: #3a2400; display: none; align-items: center; justify-content: center; font-size: 22px; border: 3px solid var(--ink); }
+.toast .tcount.on { display: flex; animation: pop var(--d-pop) var(--e-back); }
+.toast .tbar { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: rgba(0,0,0,.35); }
+.toast .tbar i { display: block; height: 100%; background: var(--tc, #6ada12); transform-origin: left; }
+.toast .shine { position: absolute; z-index: 5; top: -20%; bottom: -20%; left: -40%; width: 26%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.35), transparent); transform: skewX(-18deg); pointer-events: none; opacity: 0; }
+.toast-slot.in .toast .shine { animation: shine calc(700ms / var(--spd)) var(--e-out) calc(260ms / var(--spd)); }
+.tk-green { --tc: #8ae712; } .tk-blue { --tc: #2fb6ff; } .tk-red { --tc: #ff4a5c; } .tk-orange { --tc: #ff9a1a; } .tk-gold { --tc: #ffd23a; } .tk-purple { --tc: #c070ff; }
+
+/* banners */
+.banner { position: absolute; left: 50%; top: 196px; margin-left: -490px; width: 980px; height: 76px; pointer-events: auto; cursor: pointer; transform: translateY(-190px) scale(.9); opacity: 0; transition: transform calc(380ms / var(--spd)) var(--e-back), opacity calc(160ms / var(--spd)); }
+.banner.in { transform: none; opacity: 1; }
+.banner.out { transform: translateY(-160px); opacity: 0; transition: transform calc(320ms / var(--spd)) var(--e-in), opacity calc(300ms / var(--spd)); }
+.bn-red, .bn-green { border: 4px solid var(--ink); border-radius: 14px; overflow: hidden; box-shadow: 0 5px 0 var(--ink), 0 10px 18px rgba(0,0,0,.4); }
+.bn-red { background: linear-gradient(180deg, #ff5a6c, #c40b2c); }
+.bn-green { background: linear-gradient(180deg, #b8f82e, #2ea60c); }
+.banner .stripes { position: absolute; inset: 0; background: repeating-linear-gradient(115deg, rgba(0,0,0,.14) 0 18px, transparent 18px 36px); background-size: 72px 100%; animation: stripes calc(1.4s / var(--spd)) linear infinite; }
+@keyframes stripes { to { background-position: 72px 0; } }
+.bn-in { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 14px; }
+.bn-ico { animation: swordw calc(.5s / var(--spd)) ease-in-out 4; }
+@keyframes swordw { 25% { transform: rotate(-14deg) scale(1.1); } 75% { transform: rotate(14deg) scale(1.1); } }
+.banner > .shine { position: absolute; z-index: 5; top: -20%; bottom: -20%; left: -40%; width: 22%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.5), transparent); transform: skewX(-18deg); pointer-events: none; }
+.banner.in > .shine { animation: shine calc(900ms / var(--spd)) var(--e-out) calc(300ms / var(--spd)); }
+/* rare hatch announcement */
+.banner.ann { height: 66px; width: 920px; margin-left: -460px; border-radius: 33px; border: 4px solid var(--ink); overflow: hidden; background: linear-gradient(180deg, #1a2438, #0c1220); box-shadow: 0 0 0 3px var(--rc), 0 0 28px var(--rc), 0 6px 0 var(--ink); transform: scaleX(.05) scaleY(.4); transition: transform calc(420ms / var(--spd)) var(--e-back), opacity calc(160ms / var(--spd)); }
+.banner.ann.in { transform: none; }
+.banner.ann.out { transform: scaleX(.05) scaleY(.2); opacity: 0; transition: transform calc(300ms / var(--spd)) var(--e-in), opacity calc(260ms / var(--spd)); }
+.banner.ann::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--rc) 45%, transparent), transparent 70%); animation: annpulse calc(1.3s / var(--spd)) ease-in-out infinite; }
+@keyframes annpulse { 50% { opacity: .4; } }
+.ann-in { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 12px; z-index: 2; white-space: nowrap; }
+/* area title card */
+.banner.acard { height: 112px; width: 640px; margin-left: -320px; top: 190px; border-radius: 16px; border: 4px solid var(--ink); overflow: hidden; background: linear-gradient(90deg, rgba(10,20,30,0), rgba(10,20,30,.88) 18%, rgba(10,20,30,.88) 82%, rgba(10,20,30,0)); border: 0; box-shadow: none; transform: translateY(-40px) scale(.9); }
+.banner.acard.in { transform: none; } .banner.acard.out { transform: translateY(-30px); opacity: 0; transition-duration: calc(260ms / var(--spd)); }
+.acard-in { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 18px; }
+.acard-ico { width: 84px; height: 84px; flex: none; }
+.acard-ico .icon { width: 64px; height: 64px; animation: pop calc(500ms / var(--spd)) var(--e-back) calc(150ms / var(--spd)) both; }
+.acard-t { display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
+.acard-t .t { text-align: left; }
+.banner.acard::before, .banner.acard::after { content: ""; position: absolute; left: 6%; right: 6%; height: 3px; background: linear-gradient(90deg, transparent, #fff, transparent); opacity: .7; transform: scaleX(0); transition: transform calc(500ms / var(--spd)) var(--e-out) calc(120ms / var(--spd)); }
+.banner.acard::before { top: 6px; } .banner.acard::after { bottom: 6px; }
+.banner.acard.in::before, .banner.acard.in::after { transform: scaleX(1); }
+.banner.acard.pvp::before, .banner.acard.pvp::after { background: linear-gradient(90deg, transparent, #ff5a6c, transparent); }
+/* event card (slides in from the right) */
+.evcard { position: absolute; right: 22px; top: 752px; width: 400px; height: 100px; transform: translateX(460px); transition: transform calc(380ms / var(--spd)) var(--e-back); pointer-events: auto; }
+.evcard.in { transform: none; } .evcard.out { transform: translateX(460px); transition: transform calc(300ms / var(--spd)) var(--e-in); }
+.vign { position: absolute; inset: 0; z-index: 70; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at 50% 50%, transparent 52%, var(--vc) 130%); mix-blend-mode: screen; --va: .5; }
+.flier { position: absolute; left: 0; top: 0; z-index: 800; pointer-events: none; will-change: transform; }

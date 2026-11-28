@@ -1,0 +1,42 @@
+/* ======================================================================
+   DAILY REWARDS
+   ====================================================================== */
+.streak { position: absolute !important; left: 560px; top: 19px; height: 50px; width: 224px; border-radius: 25px; z-index: 6; }
+.claimall { position: absolute !important; right: 104px; top: 12px; width: 250px; height: 66px; z-index: 6; }
+#dgrid { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: 1fr 1fr; gap: 14px; padding: 16px 20px 18px; }
+.dcard { position: relative; perspective: 900px; }
+.dcard.big { grid-column: 4; grid-row: 1 / span 2; }
+.dsk { position: absolute !important; inset: 0; transition: transform var(--d-hover) var(--e-out), filter var(--d-hover); }
+.dcard:hover .dsk { transform: translateY(-4px); }
+.dcont { flex-direction: column; justify-content: space-between; padding: 6px 0 10px; gap: 0; }
+.dico { position: relative; margin: -4px 0; }
+.dimg { transition: transform calc(300ms / var(--spd)) var(--e-back); }
+.dcard:hover .dimg { transform: scale(1.1) rotate(-4deg); }
+.dstat { position: relative !important; width: 232px; height: 54px; flex: none; }
+.dcard.big .dstat { width: 232px; height: 60px; }
+.dname { margin-top: 0; }
+.dsk .glow { position: absolute; left: 50%; top: 40%; width: 190px; height: 170px; transform: translate(-50%, -50%); z-index: 2; background: radial-gradient(circle, rgba(255,255,255,.5), transparent 68%); pointer-events: none; }
+.dcard.big .dsk .glow { width: 360px; height: 360px; }
+.drays { position: absolute; left: 50%; top: 44%; width: 560px; height: 560px; margin: -280px 0 0 -280px; z-index: 1; animation: spin calc(18s / var(--spd)) linear infinite; pointer-events: none; }
+.op { position: absolute; right: 2px; top: 120px; transform: rotate(20deg); z-index: 9; animation: opw calc(1.6s / var(--spd)) ease-in-out infinite; pointer-events: none; }
+@keyframes opw { 50% { transform: rotate(14deg) scale(1.12); } }
+/* ready: pulsing glow ring, bobbing icon, twinkles, pulsing button */
+.dcard.ready .dsk { box-shadow: 0 4px 0 var(--ink), 0 0 0 4px #b8f82e, 0 0 26px 4px rgba(184,248,46,.65); animation: readyring calc(1.3s / var(--spd)) ease-in-out infinite; }
+@keyframes readyring { 50% { box-shadow: 0 4px 0 var(--ink), 0 0 0 4px #ffffff, 0 0 40px 10px rgba(184,248,46,.9); } }
+.dcard.ready .dico { animation: bobz calc(1.5s / var(--spd)) ease-in-out infinite; }
+.dstat.pulse { animation: btnpulse calc(.9s / var(--spd)) ease-in-out infinite; }
+.spk { position: absolute; z-index: 6; width: 14px; height: 14px; opacity: 0; pointer-events: none; background: #fff; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+.dcard.ready .spk, .dcard.big .spk { animation: spk calc(1.8s / var(--spd)) ease-in-out infinite; }
+.spk.a { left: 14%; top: 30%; } .spk.b { right: 14%; top: 22%; animation-delay: -.5s !important; width: 18px; height: 18px; } .spk.c { left: 22%; top: 60%; animation-delay: -1s !important; } .spk.d { right: 20%; top: 52%; animation-delay: -1.4s !important; }
+@keyframes spk { 0%, 100% { opacity: 0; transform: scale(.3) rotate(0); } 50% { opacity: 1; transform: scale(1.3) rotate(90deg); } }
+/* claimed: dimmed + check stamp */
+.dcard.claimed .dsk { filter: saturate(.55) brightness(.78); }
+.dcard.claimed .dico, .dcard.claimed .dname { opacity: .75; }
+.dcard.locked .dsk { filter: saturate(.7) brightness(.82); }
+.dcard.locked .dico { filter: brightness(.6) saturate(.5); }
+.dstamp { position: absolute; left: 50%; top: 38%; width: 110px; height: 110px; margin: -55px 0 0 -55px; z-index: 8; transform: scale(0) rotate(-30deg); opacity: 0; pointer-events: none; }
+.dcard.big .dstamp { width: 170px; height: 170px; margin: -85px 0 0 -85px; top: 42%; }
+.dcard.claimed .dstamp { transform: scale(1) rotate(-8deg); opacity: 1; filter: drop-shadow(0 4px 0 rgba(0,0,0,.4)); }
+.dcard.claimed.stamping .dstamp { animation: stampin calc(420ms / var(--spd)) var(--e-back) both; }
+@keyframes stampin { from { transform: scale(3.4) rotate(-40deg); opacity: 0; } to { transform: scale(1) rotate(-8deg); opacity: 1; } }
+.dcard.claimed:not(.stamping) .dstamp { transition: none; }

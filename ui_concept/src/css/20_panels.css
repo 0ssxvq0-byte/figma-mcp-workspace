@@ -1,0 +1,52 @@
+/* ======================================================================
+   PANEL SHELL: snappy open (back-ease), faster close
+   ====================================================================== */
+.pwrap { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; display: none; pointer-events: none; }
+.pwrap.show { display: block; }
+.pdim { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(2,10,6,.12), rgba(2,10,6,.5)); opacity: 0; transition: opacity calc(150ms / var(--spd)); pointer-events: none; }
+.pwrap.open .pdim { opacity: 1; pointer-events: auto; }
+.pw { position: absolute; pointer-events: none; visibility: hidden; opacity: 0; transition: transform var(--d-close) var(--e-in), opacity var(--d-close) linear, visibility 0s linear var(--d-close); }
+.pw.dock-center, .pw.dock-pop { transform: translateY(54px) scale(.9); transform-origin: 50% 70%; }
+.pw.dock-side, .pw.dock-hub { transform: translateX(150px); transform-origin: 100% 50%; }
+.pw.open { pointer-events: auto; visibility: visible; opacity: 1; transform: none; transition: transform var(--d-open) var(--e-back), opacity calc(var(--d-open) * .55) linear, visibility 0s; }
+.pw .panel { position: absolute; inset: 0; border: 5px solid var(--ink); border-radius: 12px; overflow: hidden; background: linear-gradient(180deg, rgba(20,38,26,.96) 0%, rgba(13,27,18,.97) 100%); box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+.pw .body-studs { position: absolute; left: 0; right: 0; top: 93px; bottom: 0; z-index: 0; }
+.pw .body-rim { position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: 7px; box-shadow: inset 0 0 0 2px rgba(150,230,110,.13), inset 0 -30px 40px -30px rgba(120,200,80,.12); }
+.pw .pbody { position: absolute; left: 0; right: 0; top: 93px; bottom: 0; z-index: 2; }
+.pw.nohead .pbody { top: 0; }
+.phead { position: absolute !important; left: 0; top: 0; right: 0; height: 93px; border: 0; border-bottom: 5px solid var(--ink); border-radius: 0; box-shadow: none; z-index: 5; }
+.phead::after { border-radius: 0; box-shadow: inset 0 3px 0 rgba(255,255,255,.34), inset 0 -5px 0 rgba(0,0,0,.18); }
+.phead .dots { position: absolute; inset: 0; z-index: 1; background: radial-gradient(circle, rgba(255,255,255,.24) 2.6px, transparent 3.1px) 0 0 / 16px 16px; -webkit-mask: linear-gradient(100deg, transparent 20%, #000 55%, rgba(0,0,0,.6) 80%, transparent 100%); mask: linear-gradient(100deg, transparent 20%, #000 55%, rgba(0,0,0,.6) 80%, transparent 100%); }
+.phead .ttl { margin-top: -4px; }
+.xbtn { position: absolute !important; right: 14px; top: 11px; width: 78px; height: 68px; z-index: 9; }
+.phead-icon { position: absolute; left: -26px; top: -38px; width: 146px; height: 146px; z-index: 9; transform: scale(0) rotate(-25deg); transition: transform var(--d-close) var(--e-in); pointer-events: none; }
+.phead-icon .icon { width: 100%; height: 100%; }
+.pw.open .phead-icon { transform: none; transition: transform calc(300ms / var(--spd)) var(--e-back) calc(70ms / var(--spd)); }
+.pw.open .phead-icon .icon { animation: hdrwig calc(900ms / var(--spd)) var(--e-out) calc(120ms / var(--spd)); }
+@keyframes hdrwig { 0% { transform: rotate(-10deg) scale(.9); } 45% { transform: rotate(7deg) scale(1.08); } 100% { transform: none; } }
+.vback, .vfront { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 1; }
+.vfront { z-index: 12; }
+.vback .wv, .vfront .wv { animation: vsway calc(5s / var(--spd)) ease-in-out infinite; }
+@keyframes vsway { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(1.5px) rotate(.12deg); } }
+
+/* staggered content reveal */
+.stg { opacity: 0; transform: translateY(16px) scale(.94); transition: opacity 70ms, transform 70ms; }
+.pw.open .stg, .ovl.in .stg { opacity: 1; transform: none; transition: opacity calc(160ms / var(--spd)) linear calc(var(--i, 0) * 26ms / var(--spd) + 70ms / var(--spd)), transform calc(240ms / var(--spd)) var(--e-back) calc(var(--i, 0) * 26ms / var(--spd) + 70ms / var(--spd)); }
+
+/* modal overlays */
+.ovl { position: absolute; inset: 0; z-index: 40; opacity: 0; pointer-events: none; transition: opacity calc(140ms / var(--spd)); }
+.ovl.in { opacity: 1; pointer-events: auto; }
+.ovl-dim { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(2,8,12,.5), rgba(2,6,10,.82)); }
+.ovl > .dlg { position: absolute; transform: translateY(40px) scale(.86); opacity: 0; transition: transform var(--d-close) var(--e-in), opacity var(--d-close); }
+.ovl.in > .dlg { transform: none; opacity: 1; transition: transform var(--d-open) var(--e-back), opacity calc(var(--d-open) * .6); }
+
+/* small shared parts used by several screens */
+.section-label { display: flex; align-items: center; gap: 8px; }
+.note { padding: 8px 14px; border-radius: 8px; background: rgba(0,0,0,.28); border: 2px solid rgba(255,255,255,.06); }
+.scroll { overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.3) transparent; }
+.scroll::-webkit-scrollbar { width: 8px; } .scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,.28); border-radius: 4px; }
+.tabs { display: flex; gap: 8px; }
+.tabs .tab { height: 52px; padding: 0 22px; }
+.tabs .tab.on { filter: none; }
+.tabs .tab:not(.on) { --c1: #3f5a44; --c2: #2f4633; --c3: #233626; --rim: rgba(255,255,255,.12); }
+.tabs .tab:not(.on):hover { --c1: #4d6b52; --c2: #3b5640; --c3: #2d4531; }

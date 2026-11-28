@@ -1,0 +1,47 @@
+/* ======================================================================
+   RELEASE DIALOGS + HOLD BUTTON
+   ====================================================================== */
+.dlg { left: 50%; top: 50%; translate: -50% -50%; border: 5px solid var(--ink); border-radius: 14px; overflow: visible; background: linear-gradient(180deg, rgba(20,38,26,.97), rgba(13,27,18,.98)); box-shadow: 0 14px 40px rgba(0,0,0,.55); }
+.rel-head { position: relative; height: 86px; border: 0; border-bottom: 5px solid var(--ink); border-radius: 9px 9px 0 0; box-shadow: none; }
+.rel-head::after { border-radius: 0; box-shadow: inset 0 3px 0 rgba(255,255,255,.34), inset 0 -5px 0 rgba(0,0,0,.18); }
+.rel-head .dots { position: absolute; inset: 0; background: radial-gradient(circle, rgba(255,255,255,.24) 2.6px, transparent 3.1px) 0 0 / 16px 16px; -webkit-mask: linear-gradient(100deg, transparent 20%, #000 55%, transparent); mask: linear-gradient(100deg, transparent 20%, #000 55%, transparent); }
+.rel-head .content { position: absolute; }
+.rel-x { position: absolute !important; right: 12px; top: 10px; width: 70px; height: 60px; z-index: 9; }
+.rel-body { position: relative; padding: 22px 26px 24px; display: flex; flex-direction: column; gap: 14px; border-radius: 0 0 9px 9px; }
+.rel-main { display: flex; gap: 22px; align-items: center; }
+.rel-tile { width: 180px; height: 180px; flex: none; }
+.rel-tile .glow { position: absolute; inset: 0; z-index: 2; background: radial-gradient(circle at 50% 45%, rgba(255,255,255,.55), transparent 62%); }
+.rel-tile .content { z-index: 4; }
+.rel-cr { position: relative; }
+.rel-info { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; flex: 1; }
+.rel-info .t { text-align: left; }
+.pills2 { display: flex; gap: 8px; }
+.pill.jb { background: rgba(10,15,30,.7); }
+.worth { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.warn { display: flex; align-items: center; gap: 12px; padding: 8px 16px; border-radius: 10px; background: linear-gradient(180deg, #ffe45c, #ffbf1f); border: 4px solid var(--ink); box-shadow: 0 3px 0 var(--ink); animation: warnp calc(1.4s / var(--spd)) ease-in-out infinite; }
+@keyframes warnp { 50% { filter: brightness(1.12); } }
+.warn .t { text-align: left; } .warn .t .o { -webkit-text-stroke: 0; text-shadow: none; } .warn .t .f { background: linear-gradient(180deg, #3a2400, #1a1000); -webkit-background-clip: text; background-clip: text; }
+.rel-keep { display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 8px; background: rgba(0,0,0,.3); }
+.rel-btns { display: flex; gap: 14px; margin-top: 4px; }
+.rbtn { height: 80px; width: 220px; }
+.rbtn.big { flex: 1; width: auto; }
+.holdwrap { position: relative; flex: 1; height: 80px; cursor: pointer; touch-action: none; will-change: transform; }
+.holdskin { position: absolute !important; inset: 0; --p: 0; }
+.holdwrap:hover .holdskin { filter: brightness(1.08); }
+.holdwrap.holding .holdskin { box-shadow: 0 2px 0 var(--ink), 0 0 26px rgba(255,255,255,.55); }
+/* the white fill: a clipped layer that lives INSIDE the skin, so it can never pass the border */
+.hfill { position: absolute; inset: 0; z-index: 4; background: linear-gradient(180deg, #ffffff, #f0f4f8 60%, #dde6ee); clip-path: inset(calc(100% - var(--p) * 100%) 0 0 0); pointer-events: none; }
+.hfill .hl2 { z-index: 5; }
+.hfill .hline { position: absolute; left: 0; right: 0; top: 0; height: 7px; background: linear-gradient(180deg, #fff, #ffd1d8); box-shadow: 0 0 14px 4px rgba(255,255,255,.9); }
+.holdskin::after { z-index: 6 !important; }
+.hint { text-align: center; margin-top: -4px; }
+.brow { display: flex; align-items: center; gap: 12px; padding: 6px 14px; border-radius: 10px; background: rgba(0,0,0,.28); border: 3px solid transparent; cursor: pointer; transition: background var(--d-hover), opacity calc(260ms / var(--spd)), transform calc(260ms / var(--spd)); }
+.brow:hover { background: rgba(255,255,255,.08); }
+.brow:not(.on) { opacity: .55; }
+.brow.on { border-color: rgba(138,231,18,.45); }
+.brow.gone { opacity: 0; transform: translateX(60px) scale(.9); }
+.chk { width: 38px; height: 38px; border-radius: 8px; border: 4px solid var(--ink); background: #2a3a2e; flex: none; display: flex; align-items: center; justify-content: center; }
+.chk svg { width: 24px; height: 24px; transform: scale(0); transition: transform calc(180ms / var(--spd)) var(--e-back); }
+.brow.on .chk { background: linear-gradient(180deg, #b8f82e, #4caf10); }
+.brow.on .chk svg { transform: scale(1); }
+.blist { display: flex; flex-direction: column; gap: 8px; }

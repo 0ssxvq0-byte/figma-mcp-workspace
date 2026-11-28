@@ -1,0 +1,264 @@
+'use strict';
+// ====================================================================================================
+// TERRARIUM: the tank view (props you can drag, placeholder creatures wandering), Edit Tank (Layers / Plants / Decor /
+// Backdrops with drag-and-drop), the FINE-TUNE slider overlay, and the My Terrarium hub (Creatures / Holding / Stats).
+// ====================================================================================================
+const TANK_ITEMS = {
+  layers: [['soil', 'Soil', 'voxel/Layer_Soil'], ['filter', 'Filter', 'voxel/Layer_Filter'], ['clay', 'Clay Balls', 'voxel/Layer_ClayBalls'], ['pebbles', 'Pebbles', 'voxel/Layer_Pebbles'], ['charcoal', 'Charcoal', 'voxel/Layer_Charcoal'], ['litter', 'Leaf Litter', 'voxel/Layer_LeafLitter'], ['moss', 'Moss', 'voxel/Layer_Moss']],
+  plants: [['fern', 'Fern', 'voxel/Decor_Fern', 3], ['toadstool', 'Toadstool', 'voxel/Decor_Mushroom', 2], ['seedling', 'Seedling', 'voxel/Seedling', 2]],
+  decor: [['driftwood', 'Driftwood', 'voxel/Decor_Branch', 2], ['mossrock', 'Mossy Rock', 'voxel/Decor_MossyRock', 3]],
+};
+const LAYER_CSS = {
+  soil: 'background:#6b4427;background-image:radial-gradient(#4a2d17 2px,transparent 2.5px),radial-gradient(#8a5a35 1.5px,transparent 2px);background-size:14px 14px,9px 9px;',
+  filter: 'background:#59687a;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.18) 0 3px,transparent 3px 8px),repeating-linear-gradient(-45deg,rgba(0,0,0,.2) 0 3px,transparent 3px 8px);',
+  clay: 'background:#c9632b;background-image:radial-gradient(circle at 35% 35%,#ee8a4a 0 5px,transparent 6px),radial-gradient(circle at 70% 70%,#a84a1c 0 5px,transparent 6px);background-size:16px 16px;',
+  pebbles: 'background:#8a949b;background-image:radial-gradient(ellipse at 40% 40%,#c4ccd0 0 5px,transparent 6px),radial-gradient(ellipse at 75% 70%,#69737a 0 4px,transparent 5px);background-size:15px 13px;',
+  charcoal: 'background:#26262b;background-image:radial-gradient(#45454d 2px,transparent 2.5px);background-size:10px 10px;',
+  litter: 'background:#a8662a;background-image:linear-gradient(115deg,#cf8a3a 0 30%,transparent 30%),linear-gradient(60deg,#7a4a1e 0 24%,transparent 24%);background-size:18px 18px,13px 13px;',
+  moss: 'background:#4f8a2c;background-image:radial-gradient(#7ab845 2px,transparent 3px),radial-gradient(#356a1e 2px,transparent 3px);background-size:11px 9px,7px 8px;',
+};
+const Tank = {
+  W: 800, H: 520, GW: 772, GH: 490,
+  layers: ['soil', 'filter', 'clay', 'pebbles'], bd: 'meadow', owned: new Set(['meadow', 'bog', 'dunes', 'moonlit']),
+  props: [
+    { uid: 1, id: 'driftwood', name: 'Driftwood', icon: 'voxel/Decor_Branch', x: 0.25, y: 4, s: 1.35, r: -6, flip: false },
+    { uid: 2, id: 'fern', name: 'Fern', icon: 'voxel/Decor_Fern', x: 0.62, y: 2, s: 1.15, r: 0, flip: false },
+    { uid: 3, id: 'mossrock', name: 'Mossy Rock', icon: 'voxel/Decor_MossyRock', x: 0.82, y: 0, s: 1.0, r: 4, flip: true },
+    { uid: 4, id: 'toadstool', name: 'Toadstool', icon: 'voxel/Decor_Mushroom', x: 0.44, y: 0, s: .8, r: -4, flip: false },
+  ],
+  sel: 1, uid: 10, creatures: [], shown: false,
+  subH() { return this.layers.length * 24 + 12; },
+  html() {
+    return `<div class="tank"><div class="tk-lid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="tk-glass" id="tk-glass"><div class="tk-bd" id="tk-bd">${sceneSVG(bdById(this.bd).pal)}</div><div class="tk-props" id="tk-props"></div><div class="tk-crit" id="tk-crit"></div>
+        <div class="tk-sub" id="tk-sub"></div><div class="tk-refl"></div><div class="tk-drop" id="tk-drop"><span>${T('Release to add to your terrarium', { fs: 24 })}</span></div></div><div class="tk-base"></div></div>`;
+  },
+  mount() {
+    const v = $('#tankview'); v.innerHTML = this.html();
+    this.renderSub(); this.renderProps();
+    const crit = SPECIES.filter(s => G.creatures.includes(s.id)).slice(0, 4);
+    this.creatures = crit.map((s, i) => ({ s, x: rnd(.15, .85), dir: Math.random() < .5 ? -1 : 1, sp: rnd(.012, .03), t: rnd(0, 9) }));
+    $('#tk-crit').innerHTML = this.creatures.map((c, i) => `<div class="tc" id="tc${i}">${IMG(c.s.icon, 'width:62px;height:62px', 'icon')}</div>`).join('');
+    this.loop = this.loop || Loop.add((dt, now) => { if (!this.shown) return; this.creatures.forEach((c, i) => { c.x += c.dir * c.sp * dt; if (c.x > .92) c.dir = -1; if (c.x < .08) c.dir = 1; const n = $('#tc' + i); if (n) n.style.cssText = `left:${c.x * 100}%;bottom:${this.subH() - 6 + Math.abs(Math.sin(now * 3 + i)) * 4}px;transform:translateX(-50%) scaleX(${-c.dir})`; }); });
+    v.addEventListener('pointerdown', e => this.propDown(e));
+  },
+  show() { this.shown = true; $('#tankview').classList.add('show'); },
+  hide() { this.shown = false; $('#tankview').classList.remove('show'); },
+  renderSub() { $('#tk-sub').innerHTML = this.layers.map(id => `<div class="tl-band" style="${LAYER_CSS[id]}"></div>`).join(''); $('#tk-sub').style.height = this.subH() + 'px'; },
+  renderBd() { const b = $('#tk-bd'); b.innerHTML = sceneSVG(bdById(this.bd).pal); anim(b, [{ opacity: 0 }, { opacity: 1 }], { dur: 300, ease: 'out', fill: 'none' }); },
+  propStyle(p) { return `left:${p.x * 100}%;bottom:${this.subH() - 10 + p.y}px;--s:${p.s};--r:${p.r}deg;--fx:${p.flip ? -1 : 1}`; },
+  renderProps() {
+    $('#tk-props').innerHTML = this.props.map(p => `<div class="prop ${p.uid === this.sel ? 'sel' : ''}" data-uid="${p.uid}" style="${this.propStyle(p)}">${IMG(p.icon, '', 'icon')}<i class="ring"></i></div>`).join('');
+  },
+  upd(p) { const n = $(`.prop[data-uid="${p.uid}"]`); if (n) n.style.cssText = this.propStyle(p); },
+  get cur() { return this.props.find(p => p.uid === this.sel); },
+  select(uid, silent) {
+    this.sel = uid; $$('#tk-props .prop').forEach(n => n.classList.toggle('sel', +n.dataset.uid === uid));
+    if (!silent) Snd.tick(.5); FineTune.sync();
+  },
+  addProp(item, x = rnd(.2, .8), y = 0) {
+    const p = { uid: ++this.uid, id: item[0], name: item[1], icon: item[2], x, y, s: 1, r: 0, flip: false };
+    this.props.push(p); this.sel = p.uid; this.renderProps();
+    const n = $(`.prop[data-uid="${p.uid}"]`); n.classList.add('drop-in'); const [px, py] = centerOf(n); Snd.pop(); FX.puff(px, py + 30, '#c9a46a', 7); FX.sparkle(px, py, 6);
+    FineTune.sync(); Edit.refresh(); return p;
+  },
+  removeProp(uid) {
+    const p = this.props.find(q => q.uid === uid); if (!p) return; const n = $(`.prop[data-uid="${uid}"]`); const [px, py] = centerOf(n);
+    this.props = this.props.filter(q => q.uid !== uid); if (this.sel === uid) this.sel = this.props.length ? this.props[this.props.length - 1].uid : 0;
+    n.classList.add('drop-out'); Snd.close(); FX.puff(px, py, '#ffffff', 7);
+    setTimeout(() => { this.renderProps(); FineTune.sync(); Edit.refresh(); }, 180 / S.speed);
+  },
+  propDown(e) {
+    const n = e.target.closest('.prop'); if (!n || !Panels.cur) return;
+    const uid = +n.dataset.uid; this.select(uid, true); Snd.tick(.6);
+    const p = this.cur, g = $('#tk-glass'), r = g.getBoundingClientRect();
+    const sx = e.clientX, sy = e.clientY, ox = p.x, oy = p.y; n.classList.add('grab');
+    const mv = ev => { p.x = clamp(ox + (ev.clientX - sx) / r.width * 1, .04, .96); p.y = clamp(oy - (ev.clientY - sy) / STAGE.scale * 1 * (r.width / (this.GW * STAGE.scale)), 0, 260); this.upd(p); FineTune.sync(true); };
+    const up = () => { n.classList.remove('grab'); window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); Snd.pop(); };
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+  },
+};
+
+// ---------------------------------------------------------------------------------------------
+// SLIDER component (chunky track, springy thumb, value pill, detent at the default, double-click to reset)
+// ---------------------------------------------------------------------------------------------
+function Slider(host, o) {
+  const { label, min, max, step = 1, value, def = value, unit = '', icon, onInput } = o;
+  host.innerHTML = `<div class="sl"><div class="sl-top">${icon ? IMG(icon, 'width:26px;height:26px', 'icon plain') : ''}${T(label, { fs: 24, cls: 'l' })}<span class="sl-val"><span class="t" style="--fs:24px"><span class="o">0</span><span class="f">0</span></span></span></div>
+    <div class="sl-track"><div class="sl-fill"></div><i class="sl-tick" style="left:${(def - min) / (max - min) * 100}%"></i><div class="sl-thumb"><i></i><i></i><i></i></div></div></div>`;
+  const track = host.querySelector('.sl-track'), fill = host.querySelector('.sl-fill'), th = host.querySelector('.sl-thumb'), val = host.querySelector('.sl-val .t');
+  let v = value, last = value;
+  const show = () => { const p = (v - min) / (max - min); fill.style.width = (p * 100) + '%'; th.style.left = (p * 100) + '%'; setT(val, (Number.isInteger(step) ? Math.round(v) : v.toFixed(2)) + unit); };
+  const set = (nv, fire = true, snd = true) => {
+    nv = clamp(Math.round(nv / step) * step, min, max);
+    if (Math.abs(nv - def) <= (max - min) * .018) nv = def;       // sticky detent at the default
+    if (nv === v) return; v = nv; show();
+    if (snd && Math.abs(v - last) >= (max - min) * .04) { last = v; Snd.tick((v - min) / (max - min)); }
+    val.parentElement.classList.remove('bump'); void val.offsetWidth; val.parentElement.classList.add('bump');
+    if (v === def) { th.classList.remove('snap'); void th.offsetWidth; th.classList.add('snap'); }
+    if (fire) onInput(v);
+  };
+  const at = e => { const r = track.getBoundingClientRect(); return min + clamp((e.clientX - r.left) / r.width, 0, 1) * (max - min); };
+  drag(track, { start: e => { host.classList.add('active'); set(at(e)); }, move: e => set(at(e)), end: () => host.classList.remove('active') });
+  track.addEventListener('dblclick', () => { v = NaN; set(def); Snd.pop(); });
+  show();
+  return { set(nv) { v = clamp(nv, min, max); last = v; show(); }, get value() { return v; } };
+}
+
+// ---------------------------------------------------------------------------------------------
+// FINE-TUNE overlay: sliders for the selected prop. Toggle with the toolbar button or the T key.
+// ---------------------------------------------------------------------------------------------
+const FineTune = {
+  open: false, sl: {}, built: false,
+  build() {
+    if (this.built) return; this.built = true;
+    const n = html(`<div id="finetune"><div class="ft-head">${skin('green', T('Fine-Tune', { fs: 32 }), { cls: 'ft-title' })}<div class="ft-chips" id="ft-chips"></div>
+      ${skin('gray', T('Reset', { fs: 26 }), { btn: 1, cls: 'ft-btn', attrs: 'data-ft="reset"' })}${skin('red', T('X', { fs: 30 }), { btn: 1, cls: 'ft-x', attrs: 'data-ft="close"' })}</div>
+      <div class="ft-grid"><div id="sl-x"></div><div id="sl-y"></div><div id="sl-s"></div><div id="sl-r"></div></div>
+      <div class="ft-foot">${skin('blue', `${IMG('fluent/water_wave', 'width:30px;height:30px', 'icon plain')}${T('Flip', { fs: 26 })}`, { btn: 1, cls: 'ft-btn', attrs: 'data-ft="flip"' })}${T('Drag props directly in the tank, or use the sliders for precision. Double-click a slider to reset it.', { fs: 18, tf: 'cream', cls: 'l wrap', st: 'width:470px;white-space:normal' })}</div></div>`);
+    $('#stage').appendChild(n);
+    const upd = k => v => { const p = Tank.cur; if (!p) return; if (k === 'x') p.x = .05 + (v + 100) / 200 * .9; if (k === 'y') p.y = v * 2.4; if (k === 's') p.s = v / 100; if (k === 'r') p.r = v; Tank.upd(p); };
+    this.sl.x = Slider($('#sl-x'), { label: 'Position', icon: 'fluent/water_wave', min: -100, max: 100, value: 0, def: 0, unit: '', onInput: upd('x') });
+    this.sl.y = Slider($('#sl-y'), { label: 'Height', min: 0, max: 100, value: 0, def: 0, unit: '%', onInput: upd('y') });
+    this.sl.s = Slider($('#sl-s'), { label: 'Scale', min: 40, max: 220, value: 100, def: 100, unit: '%', onInput: upd('s') });
+    this.sl.r = Slider($('#sl-r'), { label: 'Rotation', min: -180, max: 180, value: 0, def: 0, unit: '°', onInput: upd('r') });
+    n.addEventListener('click', e => {
+      const b = e.target.closest('[data-ft]'); if (b) { Snd.click(); const a = b.dataset.ft, p = Tank.cur;
+        if (a === 'close') this.toggle(false); if (a === 'flip' && p) { p.flip = !p.flip; Tank.upd(p); }
+        if (a === 'reset' && p) { Object.assign(p, { y: 0, s: 1, r: 0, flip: false }); Tank.upd(p); this.sync(); FX.sparkle(...centerOf($(`.prop[data-uid="${p.uid}"]`)), 8); } return; }
+      const c = e.target.closest('[data-pu]'); if (c) { Tank.select(+c.dataset.pu); }
+    });
+  },
+  chips() { $('#ft-chips').innerHTML = Tank.props.map(p => `<div class="ftc ${p.uid === Tank.sel ? 'on' : ''}" data-pu="${p.uid}">${IMG(p.icon, 'width:38px;height:38px')}</div>`).join(''); },
+  sync(fromDrag) {
+    if (!this.built) return; this.chips(); const p = Tank.cur; if (!p) return;
+    this.sl.x.set((p.x - .05) / .9 * 200 - 100); this.sl.y.set(p.y / 2.4); this.sl.s.set(p.s * 100); this.sl.r.set(p.r);
+  },
+  toggle(on) {
+    this.build(); this.open = on === undefined ? !this.open : on;
+    $('#finetune').classList.toggle('in', this.open); $('#ft-toggle')?.classList.toggle('on', this.open); this.sync(); Snd[this.open ? 'open' : 'close']();
+  },
+};
+document.addEventListener('keydown', e => { if ((e.key === 't' || e.key === 'T') && Panels.cur === 'edit') FineTune.toggle(); });
+
+// ---------------------------------------------------------------------------------------------
+// EDIT TANK panel (right side)
+// ---------------------------------------------------------------------------------------------
+const Edit = {
+  tab: 'layers',
+  def: {
+    id: 'edit', dock: 'side', color: 'green', title: 'Edit Tank', icon: 'voxel/Terrarium', left: 1484, top: 130, w: 428, h: 840, dim: false, hud: 'tab-base', body: 'edit-open', dimHud: false, titleSize: 38,
+    build() { return `<div class="edit-tabs stg">${['layers', 'plants', 'decor', 'backdrops'].map(t => skin('green', T(t[0].toUpperCase() + t.slice(1), { fs: 19 }), { btn: 1, cls: 'tab' + (t === 'layers' ? ' on' : ''), attrs: `data-etab="${t}"` })).join('')}</div>
+      <div id="edit-body" class="stg"></div>
+      <div class="edit-tools stg">${skin('dark', IMG('fluent/sparkles', 'width:34px;height:34px', 'icon plain'), { btn: 1, cls: 'etool', attrs: 'data-etool="fine" id="ft-toggle" title="Fine-Tune sliders (T)"' })}
+        ${skin('blue', T('↻', { fs: 36 }), { btn: 1, cls: 'etool', attrs: 'data-etool="rot"' })}${skin('red', IMG('fluent/broom', 'width:34px;height:34px', 'icon plain'), { btn: 1, cls: 'etool', attrs: 'data-etool="del"' })}${skin('green', T('DONE', { fs: 38 }), { btn: 1, cls: 'edone', attrs: 'data-close="1"' })}</div>`; },
+    init(n) {
+      n.addEventListener('click', e => {
+        const t = e.target.closest('[data-etab]'); if (t) { Snd.tab(); Edit.tab = t.dataset.etab; n.querySelectorAll('[data-etab]').forEach(x => x.classList.toggle('on', x === t)); Edit.render(true); return; }
+        const tl = e.target.closest('[data-etool]'); if (tl) { Snd.click(); const k = tl.dataset.etool, p = Tank.cur;
+          if (k === 'fine') FineTune.toggle(); if (k === 'rot' && p) { p.r = (p.r + 45 + 180) % 360 - 180; Tank.upd(p); FineTune.sync(); } if (k === 'del' && p) Tank.removeProp(p.uid); return; }
+      });
+    },
+    onOpen(n) { Tank.show(); Edit.render(true); },
+    onClose() { Tank.hide(); FineTune.toggle(false); },
+  },
+  has(id) { return Tank.props.some(p => p.id === id); },
+  refresh() { if (Panels.cur === 'edit') this.render(false); },
+  render(animate) {
+    const b = $('#edit-body'); if (!b) return;
+    if (this.tab === 'layers') {
+      b.innerHTML = `<div class="yt"><div class="yt-h">${T('YOUR TANK', { fs: 22, tf: 'cream' })}${T('top ↑', { fs: 18, tf: 'muted' })}</div><div class="yt-stack">${Tank.layers.slice().reverse().map(id => { const it = TANK_ITEMS.layers.find(x => x[0] === id); return `<div class="yt-row" style="${LAYER_CSS[id]}" data-rm="${id}">${T(it[1], { fs: 22 })}</div>`; }).join('') || `<div class="yt-empty">${T('Drop a layer here', { fs: 22, tf: 'muted' })}</div>`}</div></div>
+        <div class="egrid scroll">${TANK_ITEMS.layers.map(it => this.card(it, Tank.layers.includes(it[0]))).join('')}</div>`;
+    } else if (this.tab === 'backdrops') {
+      b.innerHTML = `<div class="bdnow"><div class="bdnow-img">${sceneSVG(bdById(Tank.bd).pal)}</div>${T(bdById(Tank.bd).name, { fs: 26 })}</div>
+        <div class="egrid scroll bd">${BACKDROPS.map(bd => { const own = Tank.owned.has(bd.id), eq = Tank.bd === bd.id;
+          return `<div class="ecard bdc ${own ? '' : 'locked'} ${eq ? 'eq' : ''}" data-bd="${bd.id}"><div class="bdthumb2">${sceneSVG(bd.pal)}${own ? '' : `<div class="bdlock">${IMG('fluent/locked', 'width:44px;height:44px', 'icon plain')}</div>`}</div>${T(bd.name.replace(' Backdrop', ''), { fs: 20 })}
+          ${own ? skin(eq ? 'gray' : 'green', T(eq ? 'Equipped' : 'Equip', { fs: 20 }), { btn: !eq, cls: 'ebtn' }) : T(bd.how, { fs: 16, tf: 'muted', cls: 'wrap', st: 'width:150px;white-space:normal;line-height:1' })}</div>`; }).join('')}</div>`;
+    } else {
+      const list = TANK_ITEMS[this.tab];
+      b.innerHTML = `<div class="egrid scroll full">${list.map(it => this.card(it, this.has(it[0]))).join('')}</div>${T('Drag an item into the tank, or click to add. Select a prop in the tank to fine-tune it.', { fs: 19, tf: 'cream', cls: 'wrap', st: 'width:370px;white-space:normal;margin:6px auto 0;display:block' })}`;
+    }
+    if (animate) b.querySelectorAll('.ecard,.yt').forEach((e, i) => { e.classList.add('rin'); e.style.animationDelay = (i * 35 / S.speed + 80 / S.speed) + 'ms'; });
+    this.bindDrag();
+  },
+  card(it, inTank) { return `<div class="ecard ${inTank ? 'in' : ''}" data-it="${it[0]}"><div class="skin r-common ecsk"><div class="content">${IMG(it[2], 'width:84px;height:84px;position:relative', 'icon lg')}${inTank ? `<div class="intank">${T('IN TANK', { fs: 15 })}</div>` : ''}${it[3] ? `<div class="ecnt">${T('x' + it[3], { fs: 20 })}</div>` : ''}</div></div>${T(it[1], { fs: 22 })}</div>`; },
+  bindDrag() {
+    const b = $('#edit-body');
+    b.querySelectorAll('.ecard[data-it]').forEach(c => c.addEventListener('pointerdown', e => this.startDrag(e, c)));
+    b.querySelectorAll('[data-rm]').forEach(r => r.addEventListener('click', () => { Tank.layers = Tank.layers.filter(x => x !== r.dataset.rm); Tank.renderSub(); this.render(false); Snd.close(); }));
+    b.querySelectorAll('[data-bd]').forEach(c => c.addEventListener('click', () => { const id = c.dataset.bd; if (!Tank.owned.has(id)) { Snd.error(); Notify.toast({ kind: 'info', title: 'Backdrop locked', sub: 'Get it from: ' + bdById(id).how, key: 'bdl' }); return; } Tank.bd = id; Tank.renderBd(); Snd.pop(); this.render(false); }));
+  },
+  startDrag(e, card) {
+    const id = card.dataset.it, all = [...TANK_ITEMS.layers, ...TANK_ITEMS.plants, ...TANK_ITEMS.decor], item = all.find(x => x[0] === id), isLayer = this.tab === 'layers';
+    const sx = e.clientX, sy = e.clientY; let ghost = null, over = false; const g = $('#tk-glass'), drop = $('#tk-drop');
+    const mv = ev => {
+      if (!ghost && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 6) { ghost = html(`<div class="ghost">${IMG(item[2], 'width:96px;height:96px', 'icon lg')}</div>`); $('#overlays').appendChild(ghost); drop.classList.add('on'); Snd.pop(); }
+      if (!ghost) return; const [x, y] = toStage(ev.clientX, ev.clientY); ghost.style.transform = `translate(${x - 48}px,${y - 60}px) rotate(${(x - toStage(sx, sy)[0]) * .04}deg)`;
+      const r = g.getBoundingClientRect(); over = ev.clientX > r.left && ev.clientX < r.right && ev.clientY > r.top && ev.clientY < r.bottom; drop.classList.toggle('over', over);
+    };
+    const up = ev => {
+      window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); drop.classList.remove('on', 'over');
+      if (!ghost) { this.clickAdd(item, isLayer); return; }
+      ghost.remove();
+      if (over) { const r = g.getBoundingClientRect(); isLayer ? this.addLayer(id) : Tank.addProp(item, clamp((ev.clientX - r.left) / r.width, .08, .92), 0); }
+    };
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+  },
+  clickAdd(item, isLayer) {
+    if (isLayer) { Tank.layers.includes(item[0]) ? (Tank.layers = Tank.layers.filter(x => x !== item[0]), Snd.close()) : this.addLayer(item[0]); Tank.renderSub(); this.render(false); return; }
+    const ex = Tank.props.find(p => p.id === item[0]); ex ? Tank.removeProp(ex.uid) : Tank.addProp(item);
+  },
+  addLayer(id) { if (!Tank.layers.includes(id)) { if (Tank.layers.length >= 7) { Notify.toast({ kind: 'tank', title: 'Layer limit reached', sub: 'Remove a layer first', key: 'll' }); return; } Tank.layers.push(id); Snd.pop(); } Tank.renderSub(); this.render(false); const [x, y] = centerOf($('#tk-sub')); FX.puff(x, y - 10, '#c9a46a', 6); },
+};
+
+// ---------------------------------------------------------------------------------------------
+// MY TERRARIUM hub (right side): Creatures / Holding / Stats
+// ---------------------------------------------------------------------------------------------
+const Hub = {
+  tab: 'creatures', cap: 8,
+  def: {
+    id: 'hub', dock: 'hub', color: 'blue', title: 'My Terrarium', icon: 'voxel/Terrarium', left: 1244, top: 150, w: 668, h: 740, dim: false, hud: 'tab-base', body: 'hub-open', titleSize: 52,
+    build() { return `<div class="hub-tabs stg">${[['creatures', 'Creatures'], ['holding', 'Holding'], ['decor', 'Decor'], ['stats', 'Stats']].map(([t, l]) => skin('blue', T(l, { fs: 25 }) + (t === 'holding' ? '<span class="cbadge" id="hold-badge"></span>' : ''), { btn: 1, cls: 'tab' + (t === 'creatures' ? ' on' : ''), attrs: `data-htab="${t}"` })).join('')}</div>
+      <div id="hub-body" class="stg"></div><div class="hub-foot stg" id="hub-foot"></div>`; },
+    init(n) {
+      n.addEventListener('click', e => {
+        const t = e.target.closest('[data-htab]'); if (t) { Snd.tab(); if (t.dataset.htab === 'decor') { Panels.open('edit'); return; } Hub.tab = t.dataset.htab; n.querySelectorAll('[data-htab]').forEach(x => x.classList.toggle('on', x === t)); Hub.render(true); return; }
+        const r = e.target.closest('[data-rel]'); if (r) { const s = SPECIES[+r.dataset.rel]; Release.show(['epic', 'legendary', 'mythic'].includes(s.rar) ? (s.rar === 'epic' ? 'epic' : 'legendary') : 'common'); return; }
+        const m = e.target.closest('[data-mv]'); if (m) { Hub.move(+m.dataset.mv, m.dataset.dir); return; }
+        if (e.target.closest('[data-bulk-open]')) { Release.show('bulk'); return; }
+        if (e.target.closest('[data-upg]')) { Panels.open('upgrades'); return; }
+      });
+    },
+    onOpen() { Tank.show(); Hub.render(true); }, onClose() { Tank.hide(); },
+  },
+  render(animate) {
+    const b = $('#hub-body'), f = $('#hub-foot'); if (!b) return;
+    const row = (sid, mode) => { const s = SPECIES[sid], job = JOBS[s.job], full = G.creatures.length >= this.cap;
+      return `<div class="crow"><div class="skin r-${s.rar} crt"><div class="content">${IMG(s.icon, 'width:62px;height:62px', 'icon')}</div></div><div class="cinfo">${T(s.name, { fs: 29, cls: 'l' })}<div class="cp"><span class="pill r-${s.rar}">${T(RNAME[s.rar].toUpperCase(), { fs: 15 })}</span><span class="pill jb">${IMG(job.icon, 'width:20px;height:20px;margin-right:3px', 'icon')}${T(job.label, { fs: 15 })}</span></div></div>
+        ${mode === 'hold' ? skin(full ? 'gray' : 'green', T('To Tank', { fs: 20 }), { btn: !full, cls: 'rbn' + (full ? ' disabled' : ''), attrs: full ? '' : `data-mv="${sid}" data-dir="tank"` }) : skin('dark', T('Hold', { fs: 20 }), { btn: 1, cls: 'rbn', attrs: `data-mv="${sid}" data-dir="hold"` })}
+        ${skin('red', T('Release', { fs: 20 }), { btn: 1, cls: 'rbn', attrs: `data-rel="${sid}"` })}</div>`; };
+    $('#hold-badge').textContent = G.holding.length; $('#hold-badge').style.display = G.holding.length ? 'flex' : 'none';
+    if (this.tab === 'creatures') {
+      b.innerHTML = `<div class="hcap">${T('Creatures', { fs: 26, tf: 'cream' })}<div class="bar green-fill" style="width:220px;height:30px"><div class="fill" style="--p:${G.creatures.length / this.cap * 100}%"></div><div class="content" style="justify-content:center">${T(G.creatures.length + ' / ' + this.cap, { fs: 20 })}</div></div></div><div class="clist scroll">${G.creatures.map(id => row(id, 'tank')).join('')}</div>`;
+      f.innerHTML = `${skin('green', T('Upgrade Tank', { fs: 28 }), { btn: 1, cls: 'fbtn', attrs: 'data-upg="1"' })}${skin('red', T('Release Commons', { fs: 28 }), { btn: 1, cls: 'fbtn', attrs: 'data-bulk-open="1"' })}`;
+    } else if (this.tab === 'holding') {
+      b.innerHTML = `<div class="hnote">${IMG('fluent/hourglass_not_done', 'width:34px;height:34px', 'icon plain')}${T('These creatures are waiting for room. Move them into your tank when there is space.', { fs: 21, tf: 'ink', cls: 'l wrap', st: 'width:500px;white-space:normal' })}</div><div class="clist scroll short">${G.holding.map(id => row(id, 'hold')).join('') || T('Nothing waiting. Nice and tidy!', { fs: 26, tf: 'muted' })}</div>`;
+      f.innerHTML = `${skin('green', T('Upgrade Tank', { fs: 28 }), { btn: 1, cls: 'fbtn', attrs: 'data-upg="1"' })}${skin('red', T('Release Commons', { fs: 28 }), { btn: 1, cls: 'fbtn', attrs: 'data-bulk-open="1"' })}`;
+    } else {
+      const inputs = [['Plants', 'voxel/Decor_Fern', 82], ['Decor', 'voxel/Decor_MossyRock', 54], ['Creature variety', 'voxel/Creature_StagBeetle', 71], ['Humidity', 'fluent/droplet', 38]];
+      b.innerHTML = `<div class="zone"><div class="zl">${T('Bioactivity zone', { fs: 26, tf: 'cream' })}${T('Thriving', { fs: 30, tf: 'green' })}</div><div class="zbar"><i style="--c:#ff5a4a;flex:1"></i><i style="--c:#ffd54a;flex:1.2"></i><i style="--c:#8ae712;flex:1.6"></i><i style="--c:#5fd0f2;flex:1"></i><b style="left:${G.bio}%"></b></div></div>
+        ${inputs.map(([n, ic, v]) => `<div class="sinp">${IMG(ic, 'width:44px;height:44px', 'icon')}${T(n, { fs: 26, cls: 'l', st: 'width:210px' })}<div class="bar green-fill" style="flex:1;height:26px"><div class="fill" style="--p:${v}%"></div></div>${T(v + '%', { fs: 22, tf: 'gold' })}</div>`).join('')}
+        <div class="income2">${T('Income multiplier', { fs: 26, tf: 'cream' })}${T('1.07x', { fs: 44, tf: 'gold' })}</div>`;
+      f.innerHTML = skin('green', T('Edit Tank', { fs: 30 }), { btn: 1, cls: 'fbtn wide2', attrs: 'data-htab-open="1"' });
+      f.querySelector('.fbtn').addEventListener('click', () => Panels.open('edit'));
+    }
+    if (animate) b.querySelectorAll('.crow,.sinp,.zone,.hnote').forEach((e, i) => { e.classList.add('rin'); e.style.animationDelay = (i * 40 / S.speed + 80 / S.speed) + 'ms'; });
+  },
+  move(sid, dir) {
+    if (dir === 'hold') { G.creatures = G.creatures.filter(x => x !== sid); G.holding.push(sid); Notify.toast({ kind: 'info', title: SPECIES[sid].name + ' moved to Holding', icon: SPECIES[sid].icon, key: 'mv' }); }
+    else { G.holding = G.holding.filter(x => x !== sid); G.creatures.push(sid); Notify.toast({ kind: 'ok', title: SPECIES[sid].name + ' is in your tank', icon: SPECIES[sid].icon, key: 'mv' }); }
+    Snd.pop(); this.render(false); Tank.mount();
+  },
+};
+Panels.register(Hub.def); Panels.register(Edit.def);
+Bus.on('init', () => { G.creatures = [3, 2, 4, 20, 21, 8, 6]; G.holding = [13, 9]; Tank.mount(); });
