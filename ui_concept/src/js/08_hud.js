@@ -14,7 +14,6 @@ function raysSVG(n, col = '#fffbe6', a = .55, seed = 3) {
 function hbtn(color, inner, sticker, o = {}) {
   return `<div class="hb btn hbw ${o.cls || ''}" id="${o.id}" ${o.attrs || ''} style="${o.st || ''}"><div class="skin ${color}" style="position:absolute;inset:0"><i class="shine"></i><div class="content">${inner}</div></div>${sticker || ''}</div>`;
 }
-const rbxIcon = (px, col = '#fff') => `<span class="rbx" style="width:${px}px;height:${px}px;color:${col}"></span>`;
 
 // ---------------------------------------------------------------------------------------------
 // WORLD: the faux game viewport behind the HUD. Sky follows the weather theme, hills follow the area.
@@ -53,10 +52,10 @@ const HUD = {
       ${hbtn('green', T('Daily Rewards', { fs: 37 }), `<div class="stickd">${FI.calendar(82)}</div>`, { cls: 'wide', id: 'btn-daily', attrs: 'data-open="daily"' })}
       <div class="badge" id="badge-daily">${T('!', { fs: 34 })}</div>
       ${skin('red', `<span class="wm rbxwm"></span>${rbxIcon(84)}${T('Store', { fs: 40 })}`, { btn: 1, cls: 'hb tile', id: 'tile-store', attrs: 'data-open="store"' }).replace('<span class="wm rbxwm"></span>', '')}
-      ${skin('blue', `${IMG('voxel/FieldGuide_Tilted', '', 'icon lg')}${T('Field\nGuide', { fs: 30, st: 'line-height:.98' })}`, { btn: 1, cls: 'hb tile', id: 'tile-guide', attrs: 'data-open="guide"' })}
+      ${skin('blue', `${PK('book', 92, 'margin-top:-6px')}${T('Field\nGuide', { fs: 30, st: 'line-height:.98' })}`, { btn: 1, cls: 'hb tile', id: 'tile-guide', attrs: 'data-open="guide"' })}
       ${skin('purple', `${FI.rebirth(64)}${T('Rebirth', { fs: 42 })}`, { btn: 1, cls: 'hb wide', id: 'tile-reb', attrs: 'data-open="rebirth"' })}
 
-      <div id="starter" class="hb" data-open="store"><div class="rays">${raysSVG(14, '#fffbe6', .8)}</div><div class="ico">${IMG('misc/gift', 'width:100%;height:100%', 'icon lg')}</div><div class="lbl">${T('Starter Pack', { fs: 30 })}</div><div class="price">${rbxIcon(36, '#7dff3a')}${T('19', { fs: 40, tf: 'green' })}</div></div>
+      <div id="starter" class="hb" data-open="store"><div class="rays">${raysSVG(14, '#fffbe6', .8)}</div><div class="ico">${PK('gift', 150, 'width:100%;height:100%')}</div><div class="lbl">${T('Starter Pack', { fs: 30 })}</div><div class="price">${rbxIcon(36, '#7dff3a')}${T('19', { fs: 40, tf: 'green' })}</div></div>
       <div id="eggs-cnt">${T('12/30', { fs: 24 })}</div>
       ${skin('emerald', `${IMG('voxel/Egg_Moss', '', 'icon lg')}${T('Eggs', { fs: 36 })}`, { btn: 1, cls: 'hb tile', id: 'tile-eggs', attrs: 'data-open="eggs"' })}
 
@@ -70,7 +69,6 @@ const HUD = {
       <div id="prompt"><div class="key"><span>E</span></div><div id="prompt-t"></div></div>
       <div class="hudv" id="hv-front" style="z-index:30"></div>`;
     // the Store tile uses the real Robux symbol (mask) with the shared outline
-    $('#tile-store .rbx').style.filter = 'url(#outline)';
     this.vines();
     this.setArea(G.area, true);
     this.events();
@@ -99,13 +97,15 @@ const HUD = {
   // events list: Server Luck is always on; the weather theme adds its own row
   events() {
     const list = $('#ev-list'), th = THEMES[G.theme];
-    const rows = [{ id: 'luck', icon: 'voxel/Clover_Tier1', name: 'Server Luck', val: 'x2 · 14m', ac: '#7dff3a', p: 70 }];
-    if (G.theme !== 'day') rows.push({ id: G.theme, icon: th.icon, name: th.name, val: G.theme === 'night' ? 'Lasts 3m' : 'Lasts 5m', ac: th.accent, p: 55, pulse: 1 });
+    // each row: a voxel icon on a soft glow, the event name and a live countdown
+    const rows = [{ id: 'luck', icon: 'voxel/Clover_Tier1', name: 'Server Luck', pre: 'x2 \u00b7 ', secs: 14 * 60 + 12, ac: '#7dff3a' }];
+    if (G.theme !== 'day') rows.push({ id: G.theme, icon: th.icon, name: th.name, pre: '', secs: G.theme === 'night' ? 180 : 300, ac: th.accent });
     const have = new Set([...list.children].map(n => n.dataset.id));
     [...list.children].forEach(n => { if (!rows.find(r => r.id === n.dataset.id)) { n.classList.add('out'); setTimeout(() => n.remove(), 240 / S.speed); } });
     for (const r of rows) if (!have.has(r.id)) {
-      list.insertAdjacentHTML('beforeend', `<div class="event" data-id="${r.id}" style="--ac:${r.ac}"><div class="ev-txt">${T(r.name, { fs: 20, tf: 'cream' })}${T(r.val, { fs: 30, st: `--tf:linear-gradient(180deg,#fff,${r.ac} 55%,${r.ac})` })}</div>${IMG(r.icon, '', 'icon ev-icon ' + (r.pulse ? 'pulse' : ''))}</div>`);
+      list.insertAdjacentHTML('beforeend', `<div class="event" data-id="${r.id}" data-end="${Date.now() + r.secs * 1000}" data-pre="${r.pre}" style="--ac:${r.ac}"><div class="ev-txt">${T(r.name, { fs: 20, tf: 'cream' })}${T(r.pre + Timers.fmtMS(r.secs), { fs: 30, cls: 'ev-val', st: `--tf:linear-gradient(180deg,#fff,${r.ac} 55%,${r.ac})` })}</div><div class="ev-ico"><i></i>${IMG(r.icon, '', 'icon ev-icon')}</div></div>`);
     }
+    if (!this._evTick) this._evTick = setInterval(() => $$('#ev-list .event').forEach(n => { const left = Math.max(0, (+n.dataset.end - Date.now()) / 1000); setT(n.querySelector('.ev-val'), n.dataset.pre + Timers.fmtMS(left)); }), 1000);
   },
   setArea(id, instant) { Area.set(id, instant); },
 };

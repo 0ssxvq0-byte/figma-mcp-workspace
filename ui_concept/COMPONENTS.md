@@ -15,14 +15,19 @@ Open **Component Library** in the test sidebar to see all of them live.
 | `UI.Section` | Small cream section label | `TextLabel`, left aligned |
 | `UI.Bar` | Progress bar with centred label | `Frame` (track) + fill `Frame` (Size X = progress) + `TextLabel` |
 | `UI.Toggle` / `MiniSlider` / `Steps` | Settings controls | `ImageButton` toggle with knob tween; slider = track + knob dragged with `UserInputService` |
-| `Notify.strip` (`.strip`) | Horizontal banner that fades out on both ends, text centred (zones, restock, events, toasts) | `Frame` with `UIGradient` Transparency `0→1, .2→0.15, .8→0.15, 1→1`, two 2px accent hairlines, centred `UIListLayout` of labels |
-| Shop item tile (`Shop.rowHTML`) | Rarity + stock row, art with rarity glow, name, full-width price button | `Frame` template in a `UIGridLayout` (3 columns); `SOLD OUT` stamp is a rotated `TextLabel` shown with a scale tween |
+| `Notify.strip` (`.strip`) | Horizontal moss-green band that fades out on both ends, a leafy vine instead of hairlines, leaf sprigs by the label, text centred (zones, restock, events, toasts, hatch popups) | `Frame` with `UIGradient` Transparency `0→1, .2→0.1, .8→0.1, 1→1`; top/bottom vine = tiled `ImageLabel` (ScaleType Tile) with its own fading `UIGradient`; centred `UIListLayout` of labels |
+| Toast `replace` | A toggle notification (PvP Enabled / Disabled) updates the same toast instead of stacking "x20" | Keep one toast per key; on repeat, swap text + colour and restart its timer |
+| Keeper tile (`Shop.rowHTML`) | Name, one "Rarity · N left" line, art on a rarity glow, full-width buy bar inset 14px from the bottom. Sold out = tile dims, bar turns grey "Sold Out" | `Frame` in a 3-column `UIGridLayout` (row 262px); sold out = `TweenService` on ImageTransparency/colour, no stamp |
+| Store wide card + tile (`Store.wide` / `Store.tile`) | Bright two-tone card with diagonal stripes; wide: title, desc, art, tag + strike price + buy row; tile: title, desc, art, buy row | `Frame` + `UIGradient` + striped `ImageLabel`; buy row = green price `ImageButton` + blue gift `ImageButton` in a `UIListLayout` |
+| Store divider (`.sdiv`) | Wooden band with fading ends and a centred section label | `Frame` with a brown `UIGradient` (Transparency fading at both ends) + `TextLabel` |
+| Incubator badge (`Incubators.card`) | Equal-size floating badge with a tail: egg in a circular progress ring, name, status/timer, one button | `BillboardGui` above each incubator; ring = two half-circle `ImageLabel`s rotated by progress (or a radial-progress sprite sheet) |
+| Layer stack (`Edit` > YOUR TANK) | Rows slide apart to open a gap under the pointer; a dashed preview shows where the dragged layer lands | `UIListLayout` rows; on drag, insert an empty `Frame` spacer at the hovered index and tween its Size Y 0→38 |
 | Hatch card (`HatchCard.build`) | Layered 3D card | `ViewportFrame` for the creature + stacked `ImageLabel`s offset by tilt (parallax), see the porting brief |
 | Hold button (`Release`) | Red skin; white fill grows left→right inside the border; label colour wipes red→white | Skin with `ClipsDescendants`; fill `Frame` Size X tweened by hold time; label uses `UIGradient` with a hard stop at the same X (Offset driven every frame) |
 
 ## Rules that keep things aligned
 - Everything is laid out on a **1920×1080** reference; use `Scale` sizes + `UIAspectRatioConstraint` per panel.
 - Centre text with `TextXAlignment Center` **and** let the label fill its parent: never offset text by hand.
-- Icons come from the **Phosphor** pack (MIT, fill weight, white with an ink outline); see `PHOSPHOR_LICENSE.txt`.
+- Icons come from gvesster's **Free Icon Pack 3.0.1 (Basic)** (`assets/pk/`, see `ICON_PACK_LICENSE.txt`). Upload each PNG once and reference its asset id from one Icons module.
   Collectibles (creatures, eggs, decor, currency) keep the voxel art.
 - Motion: entrances 220–600 ms `Quint`/`Back` Out; exits 160–260 ms `Quad` In. All durations divide by the speed setting.

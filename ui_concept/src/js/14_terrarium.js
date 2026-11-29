@@ -176,7 +176,7 @@ const Edit = {
   render(animate) {
     const b = $('#edit-body'); if (!b) return;
     if (this.tab === 'layers') {
-      b.innerHTML = `<div class="yt"><div class="yt-h">${T('YOUR TANK', { fs: 22, tf: 'cream' })}${T('top ↑', { fs: 18, tf: 'muted' })}</div><div class="yt-stack">${Tank.layers.slice().reverse().map(id => { const it = TANK_ITEMS.layers.find(x => x[0] === id); return `<div class="yt-row" style="${LAYER_CSS[id]}" data-rm="${id}">${T(it[1], { fs: 22 })}</div>`; }).join('') || `<div class="yt-empty">${T('Drop a layer here', { fs: 22, tf: 'muted' })}</div>`}</div></div>
+      b.innerHTML = `<div class="yt"><div class="yt-h">${T('YOUR TANK', { fs: 22, tf: 'cream' })}${T('drag to reorder  \u00b7  top \u2191', { fs: 17, tf: 'muted' })}</div><div class="yt-stack">${Tank.layers.slice().reverse().map(id => { const it = TANK_ITEMS.layers.find(x => x[0] === id); return `<div class="yt-row" style="${LAYER_CSS[id]}" data-lr="${id}"><span class="yt-grip"></span>${T(it[1], { fs: 22 })}<span class="yt-x" data-rm="${id}">${T('\u2715', { fs: 18 })}</span></div>`; }).join('') || `<div class="yt-empty">${T('Drag a layer here', { fs: 22, tf: 'muted' })}</div>`}<div class="yt-ph"></div></div></div>
         <div class="egrid scroll">${TANK_ITEMS.layers.map(it => this.card(it, Tank.layers.includes(it[0]))).join('')}</div>`;
     } else if (this.tab === 'tune') { FineTune.render(b); this.bindDrag(); return;
     } else if (this.tab === 'backdrops') {
@@ -195,22 +195,56 @@ const Edit = {
   bindDrag() {
     const b = $('#edit-body');
     b.querySelectorAll('.ecard[data-it]').forEach(c => c.addEventListener('pointerdown', e => this.startDrag(e, c)));
-    b.querySelectorAll('[data-rm]').forEach(r => r.addEventListener('click', () => { Tank.layers = Tank.layers.filter(x => x !== r.dataset.rm); Tank.renderSub(); this.render(false); Snd.close(); }));
+    b.querySelectorAll('[data-rm]').forEach(r => r.addEventListener('pointerdown', e => e.stopPropagation()));
+    b.querySelectorAll('[data-rm]').forEach(r => r.addEventListener('click', () => { const row = r.closest('.yt-row'); row.classList.add('gone'); Snd.close(); setTimeout(() => { Tank.layers = Tank.layers.filter(x => x !== r.dataset.rm); Tank.renderSub(); this.render(false); }, 200 / S.speed); }));
+    b.querySelectorAll('.yt-row[data-lr]').forEach(r => r.addEventListener('pointerdown', e => this.startDrag(e, r, r.dataset.lr)));
     b.querySelectorAll('[data-bd]').forEach(c => c.addEventListener('click', () => { const id = c.dataset.bd; if (!Tank.owned.has(id)) { Demo.start(id); return; } Tank.bd = id; Tank.renderBd(); Snd.pop(); this.render(false); }));
   },
-  startDrag(e, card) {
-    const id = card.dataset.it, all = [...TANK_ITEMS.layers, ...TANK_ITEMS.plants, ...TANK_ITEMS.decor], item = all.find(x => x[0] === id), isLayer = this.tab === 'layers';
-    const sx = e.clientX, sy = e.clientY; let ghost = null, over = false; const g = $('#tk-glass'), drop = $('#tk-drop');
+  // Drag from the item grid (or grab a row of YOUR TANK). Layers: hovering over the stack opens a gap between two
+  // layers (or above the top one) that follows the pointer; dropping there inserts it. Props/layers can also go on the tank.
+  startDrag(e, card, fromRow) {
+    const id = fromRow || card.dataset.it, all = [...TANK_ITEMS.layers, ...TANK_ITEMS.plants, ...TANK_ITEMS.decor], item = all.find(x => x[0] === id), isLayer = !!fromRow || this.tab === 'layers';
+    const sx = e.clientX, sy = e.clientY; let ghost = null, over = false, gap = -1; const g = $('#tk-glass'), drop = $('#tk-drop');
+    const stack = isLayer ? $('#edit-body .yt-stack') : null, ph = stack && stack.querySelector('.yt-ph');
+    let rows = [], centers = [], sRect = null;
+    const begin = () => {
+      ghost = html(`<div class="ghost">${IMG(item[2], 'width:96px;height:96px', 'icon lg')}</div>`); $('#overlays').appendChild(ghost); drop.classList.add('on'); Snd.pop();
+      if (!stack) return;
+      if (fromRow) card.classList.add('lift');   // the grabbed row folds away while you carry it
+      stack.classList.add('dragging'); ph.setAttribute('style', LAYER_CSS[id]); ph.innerHTML = T(item[1], { fs: 20 });
+      rows = [...stack.querySelectorAll('.yt-row')].filter(r => r !== card); sRect = stack.getBoundingClientRect(); const top = sRect.top + 4 * STAGE.scale; centers = rows.map((r, i) => top + (i * 34 + 17) * STAGE.scale);
+    };
+    const setGap = k => {
+      if (k === gap) return; gap = k; if (k >= 0) Snd.tick(.3 + k * .08);
+      const ROW = 34 * STAGE.scale; let y = 0;
+      rows.forEach((r, i) => { r.style.marginTop = i === k ? '38px' : '0px'; });
+      if (k < 0) { ph.classList.remove('on'); stack.style.paddingBottom = '0px'; return; }
+      stack.style.paddingBottom = k === rows.length ? '38px' : '0px';
+      y = k * 34; ph.style.top = (y + 2) + 'px'; ph.classList.add('on');
+    };
     const mv = ev => {
-      if (!ghost && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 6) { ghost = html(`<div class="ghost">${IMG(item[2], 'width:96px;height:96px', 'icon lg')}</div>`); $('#overlays').appendChild(ghost); drop.classList.add('on'); Snd.pop(); }
+      if (!ghost && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 6) begin();
       if (!ghost) return; const [x, y] = toStage(ev.clientX, ev.clientY); ghost.style.transform = `translate(${x - 48}px,${y - 60}px) rotate(${(x - toStage(sx, sy)[0]) * .04}deg)`;
-      const r = g.getBoundingClientRect(); over = ev.clientX > r.left && ev.clientX < r.right && ev.clientY > r.top && ev.clientY < r.bottom; drop.classList.toggle('over', over);
+      if (stack && sRect) {
+        const pad = 46 * STAGE.scale, inStack = ev.clientX > sRect.left - pad && ev.clientX < sRect.right + pad && ev.clientY > sRect.top - pad && ev.clientY < sRect.bottom + pad;
+        setGap(inStack ? centers.filter(c => c < ev.clientY).length : -1);
+      }
+      const r = g.getBoundingClientRect(); over = gap < 0 && ev.clientX > r.left && ev.clientX < r.right && ev.clientY > r.top && ev.clientY < r.bottom; drop.classList.toggle('over', over);
     };
     const up = ev => {
       window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); drop.classList.remove('on', 'over');
-      if (!ghost) { this.clickAdd(item, isLayer); return; }
+      if (!ghost) { if (!fromRow) this.clickAdd(item, isLayer); return; }
       ghost.remove();
-      if (over) { const r = g.getBoundingClientRect(); isLayer ? this.addLayer(id, Math.round(((r.bottom - ev.clientY) / STAGE.scale - 14) / 24)) : Tank.addProp(item, clamp((ev.clientX - r.left) / r.width, .08, .92), 0); }
+      if (stack && gap >= 0) {
+        // the gap is counted from the TOP of the visual stack; Tank.layers is stored bottom -> top
+        const rest = Tank.layers.filter(x => x !== id), at = rest.length - gap;
+        if (!rest.includes(id) && Tank.layers.length >= 7 && !Tank.layers.includes(id)) { Notify.toast({ kind: 'tank', title: 'Layer limit reached', sub: 'Remove a layer first', key: 'll' }); this.render(false); return; }
+        Tank.layers = rest; Tank.layers.splice(clamp(at, 0, rest.length), 0, id); Snd.pop(); Tank.renderSub(); this.render(false);
+        const nr = $(`#edit-body .yt-row[data-lr="${id}"]`); if (nr) nr.classList.add('landed');
+        const [x2, y2] = centerOf($('#tk-sub')); FX.puff(x2, y2 - 10, '#c9a46a', 6); return;
+      }
+      if (over) { const r = g.getBoundingClientRect(); isLayer ? this.addLayer(id, Math.round(((r.bottom - ev.clientY) / STAGE.scale - 14) / 24)) : Tank.addProp(item, clamp((ev.clientX - r.left) / r.width, .08, .92), 0); return; }
+      if (stack) { stack.classList.remove('dragging'); setGap(-1); card.classList.remove('lift'); }
     };
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
   },
@@ -252,7 +286,7 @@ const Hub = {
       b.innerHTML = `<div class="hcap">${T('Creatures', { fs: 26, tf: 'cream' })}<div class="bar green-fill" style="width:220px;height:30px"><div class="fill" style="--p:${G.creatures.length / this.cap * 100}%"></div><div class="content" style="justify-content:center">${T(G.creatures.length + ' / ' + this.cap, { fs: 20 })}</div></div></div><div class="clist scroll">${G.creatures.map(id => row(id, 'tank')).join('')}</div>`;
       f.innerHTML = `${skin('green', T('Upgrade Tank', { fs: 28 }), { btn: 1, cls: 'fbtn', attrs: 'data-upg="1"' })}${skin('red', T('Release Commons', { fs: 28 }), { btn: 1, cls: 'fbtn', attrs: 'data-bulk-open="1"' })}`;
     } else if (this.tab === 'holding') {
-      b.innerHTML = `<div class="hnote">${IMG('fluent/hourglass_not_done', 'width:34px;height:34px', 'icon plain')}${T('These creatures are waiting for room. Move them into your tank when there is space.', { fs: 21, tf: 'ink', cls: 'l wrap', st: 'width:500px;white-space:normal' })}</div><div class="clist scroll short">${G.holding.map(id => row(id, 'hold')).join('') || T('Nothing waiting. Nice and tidy!', { fs: 26, tf: 'muted' })}</div>`;
+      b.innerHTML = `<div class="hnote">${IMG('pk/clock', 'width:34px;height:34px', 'icon plain')}${T('These creatures are waiting for room. Move them into your tank when there is space.', { fs: 21, tf: 'ink', cls: 'l wrap', st: 'width:500px;white-space:normal' })}</div><div class="clist scroll short">${G.holding.map(id => row(id, 'hold')).join('') || T('Nothing waiting. Nice and tidy!', { fs: 26, tf: 'muted' })}</div>`;
       f.innerHTML = `${skin('green', T('Upgrade Tank', { fs: 28 }), { btn: 1, cls: 'fbtn', attrs: 'data-upg="1"' })}${skin('red', T('Release Commons', { fs: 28 }), { btn: 1, cls: 'fbtn', attrs: 'data-bulk-open="1"' })}`;
     } else {
       const tiles = [['Plants', IMG('voxel/Decor_Fern', 'width:50px;height:50px'), 82, 'green'], ['Decor', IMG('voxel/Decor_MossyRock', 'width:50px;height:50px'), 54, 'gold'], ['Variety', IMG('voxel/Creature_StagBeetle', 'width:50px;height:50px'), 71, 'green'], ['Humidity', FI.drop(46), 38, 'blue']];

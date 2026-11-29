@@ -31,13 +31,13 @@ const Daily = {
     const g = $('#dgrid'); if (!g) return;
     g.innerHTML = DAYS.map((d, i) => {
       const st = this.state(d), big = d.n === 7;
-      const btn = st === 'claimed' ? skin('gray', T('CLAIMED', { fs: 32 }), { cls: 'dstat' }) : st === 'ready' ? skin('green', T('CLAIM', { fs: big ? 38 : 34 }), { btn: 1, cls: 'dstat pulse', attrs: `data-claim="${d.n}"` }) : skin('red', `${IMG('fluent/locked', 'width:30px;height:30px', 'icon plain')}${T('LOCKED', { fs: 30 })}`, { cls: 'dstat' });
+      const btn = st === 'claimed' ? skin('gray', T('CLAIMED', { fs: 32 }), { cls: 'dstat' }) : st === 'ready' ? skin('green', T('CLAIM', { fs: big ? 38 : 34 }), { btn: 1, cls: 'dstat pulse', attrs: `data-claim="${d.n}"` }) : skin('dark', `${IMG('pk/lock', 'width:30px;height:30px', 'icon plain')}${T(d.n === G.daily.day + 1 ? 'Tomorrow' : 'Day ' + d.n, { fs: 28, tf: d.n === G.daily.day + 1 ? 'gold' : 'cream' })}`, { cls: 'dstat dlock' });
       return `<div class="dcard ${st} ${big ? 'big' : ''} stg" data-n="${d.n}" style="--i:${i}">
         <div class="skin ${d.skin} dsk" style="--fa:${i * 23}deg"><div class="glow"></div>${big ? `<div class="drays">${raysSVG(16, '#ffffff', .75, 9)}</div>` : ''}
           <div class="content dcont">${T('DAY ' + d.n, { fs: big ? 62 : 44, tf: big ? 'gold' : 'white' })}<div class="dico">${IMG(d.icon, `width:${big ? 200 : 104}px;height:${big ? 200 : 104}px`, 'icon lg dimg')}</div>${T(d.name, { fs: big ? 32 : 25, cls: 'dname' })}${btn}</div>
           ${['a', 'b', 'c', 'd'].map(k => `<i class="spk ${k}"></i>`).join('')}
           <div class="dstamp"><svg viewBox="0 0 24 24"><path d="M4 12.5 L10 18.5 L20 6.5" fill="none" stroke="#0b0f1d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 12.5 L10 18.5 L20 6.5" fill="none" stroke="#8aff2a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
-        ${big ? `<div class="op">${T('OP', { fs: 58, tf: 'red' })}</div>` : ''}</div>`;
+        ${big ? `<div class="op">${T('OP', { fs: 40, tf: 'red' })}</div>` : ''}</div>`;
     }).join('');
     if (Panels.cur === 'daily') g.querySelectorAll('.stg').forEach((e, i) => e.style.setProperty('--i', i));
     // when re-rendering after a claim there is no stagger needed

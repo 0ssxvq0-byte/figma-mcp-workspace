@@ -1,0 +1,56 @@
+/* ======================================================================
+   STORE (Robux): one scrolling column, brown dividers, wide cards + 3-up tiles
+   ====================================================================== */
+.st-scroll { position: absolute; left: 18px; right: 12px; top: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 14px; padding: 4px 10px 24px 4px; scroll-behavior: smooth; }
+/* section divider: a wooden band that fades out at both ends, label centred */
+.sdiv { position: relative; flex: none; height: 50px; display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 2px;
+  background: linear-gradient(90deg, rgba(74,44,20,0), rgba(92,56,26,.95) 18%, rgba(110,68,32,.95) 50%, rgba(92,56,26,.95) 82%, rgba(74,44,20,0)); }
+.sdiv::before, .sdiv::after { content: ""; position: absolute; left: 12%; right: 12%; height: 2px; background: linear-gradient(90deg, transparent, rgba(255,214,140,.55), transparent); }
+.sdiv::before { top: 3px; } .sdiv::after { bottom: 3px; }
+.sdiv > i { width: 46px; height: 4px; border-radius: 2px; background: rgba(255,226,170,.55); }
+.sdiv:first-child { margin-top: 0; }
+
+/* the card surface shared by wide cards and tiles: bright two-tone gradient, diagonal stripes, ink border */
+.sc { position: relative; flex: none; border: 5px solid var(--ink); border-radius: 16px; overflow: hidden; isolation: isolate;
+  background: linear-gradient(180deg, var(--c1), var(--c2)); box-shadow: 0 5px 0 var(--ink), inset 0 4px 0 rgba(255,255,255,.4), inset 0 -6px 0 rgba(0,0,0,.18);
+  transition: transform var(--d-hover) var(--e-out), filter var(--d-hover); }
+.sc:hover { transform: translateY(-4px); filter: brightness(1.05); }
+.sc-pat { position: absolute; inset: 0; z-index: -1; background: repeating-linear-gradient(135deg, rgba(255,255,255,.13) 0 26px, transparent 26px 52px); -webkit-mask: linear-gradient(180deg, #000, rgba(0,0,0,.4)); mask: linear-gradient(180deg, #000, rgba(0,0,0,.4)); }
+.sc-glow { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.75), rgba(255,255,255,0) 66%); pointer-events: none; }
+.sc .shine { z-index: 3; }
+.sc-img, .sc-art .pk { transition: transform calc(320ms / var(--spd)) var(--e-back); filter: drop-shadow(0 6px 0 rgba(0,0,0,.22)); }
+.sc:hover .sc-img, .sc:hover .sc-art .pk { transform: scale(1.08) rotate(-4deg); }
+
+/* buy row: price bar + gift button, always inset from the bottom edge */
+.sc-buy { display: flex; gap: 10px; height: 56px; }
+.sc-buy.big { height: 66px; }
+.sc-price { position: relative; flex: 1; height: 100%; } .sc-price .content { gap: 8px; padding-bottom: 2px; justify-content: center; }
+.sc-gift { position: relative; width: 64px; flex: none; height: 100%; } .sc-buy.big .sc-gift { width: 76px; }
+.sc-price.pop { animation: pop calc(300ms / var(--spd)) var(--e-back); }
+
+/* wide card */
+.sc.wide { height: 214px; display: flex; align-items: stretch; }
+.sc.wide .sc-glow { left: 60px; top: 30px; width: 380px; height: 260px; opacity: .55; }
+.sc-l { position: relative; flex: 1; display: flex; flex-direction: column; align-items: flex-start; padding: 14px 0 0 24px; min-width: 0; }
+.sc-l > .t { text-align: left; }
+.sc-l .sc-art { position: absolute; right: 10px; top: 10px; height: 190px; display: flex; align-items: center; }
+.sc-r { width: 330px; flex: none; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-end; gap: 6px; padding: 14px 20px 20px 0; }
+.sc-tag { text-align: right; margin-bottom: auto; animation: tagp calc(1.6s / var(--spd)) ease-in-out infinite; }
+@keyframes tagp { 50% { transform: scale(1.05); } }
+.sc-old { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; opacity: .9; }
+.sc-old::after { content: ""; position: absolute; left: 34%; right: 30%; top: 50%; height: 4px; margin-top: -2px; border-radius: 2px; background: #ff2a3a; box-shadow: 0 0 0 2px var(--ink); transform: rotate(-6deg); }
+.sc-trio { display: flex; align-items: flex-end; } .sc-trio img:nth-child(1) { margin-right: -34px; transform: rotate(-10deg); } .sc-trio img:nth-child(3) { margin-left: -34px; transform: rotate(10deg); } .sc-trio img:nth-child(2) { position: relative; z-index: 1; }
+.sc.starter .sc-l .sc-art, .sc.luck .sc-l .sc-art { left: 24px; right: auto; top: 86px; height: 120px; }
+.sc.starter .sc-l > .t:nth-child(2), .sc.luck .sc-l > .t:nth-child(2) { display: none; }
+.sc-plus { display: flex; align-items: center; gap: 8px; }
+.sc-luck { display: flex; align-items: center; gap: 18px; } .sc-luck-t { display: flex; flex-direction: column; align-items: flex-start; line-height: 1; }
+.sc.luck .sc-l .sc-art { top: 64px; height: 140px; }
+
+/* tiles */
+.sc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; flex: none; }
+.sc.sct { height: 300px; display: flex; flex-direction: column; align-items: stretch; padding: 12px 14px 16px; }
+.sc-top { display: flex; flex-direction: column; align-items: center; line-height: 1.05; }
+.sc.sct .sc-art { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; }
+.sc.sct .sc-glow { left: 50%; top: 50%; width: 220px; height: 170px; transform: translate(-50%, -50%); opacity: .6; }
+.sc-badge { position: absolute; right: 54px; bottom: 6px; transform: rotate(-8deg); }
+.st-foot { text-align: center; padding: 6px 0 0; flex: none; }

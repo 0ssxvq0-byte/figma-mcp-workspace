@@ -75,8 +75,8 @@ const HatchCard = {
           ${L('creature', 56, 30, `<div class="cr-bob">${IMG(sp.icon, '', 'icon lg cr-img')}</div>`)}
           ${L('fg', 70, 30, `<div class="fgwrap">${dioFg(p, rar)}</div>`)}
           ${L('motes', 62, 38, `<canvas class="motes" width="520" height="740"></canvas>`)}
-          ${L('hdr', 40, 4, `<div class="skin r-${rar} hdr"><div class="content"></div></div>`)}
-          ${L('txt', 60, 8, `<div class="nm">${T(sp.name, { fs: sp.name.length > 14 ? 32 : 36 })}<div class="stars">${Array.from({ length: 5 }, (_, i) => `<span class="${i < stars ? 'on' : ''}" style="--i:${i}">&#9733;</span>`).join('')}</div></div>
+          ${L('hdr', 40, 0, `<div class="skin r-${rar} hdr"><div class="content"></div></div>`)}
+          ${L('txt', 60, 3, `<div class="nm">${T(sp.name, { fs: sp.name.length > 14 ? 32 : 36 })}<div class="stars">${Array.from({ length: 5 }, (_, i) => `<span class="${i < stars ? 'on' : ''}" style="--i:${i}">&#9733;</span>`).join('')}</div></div>
             <div class="pills"><span class="pill r-${rar}">${T(RNAME[rar].toUpperCase(), { fs: 22, st: 'margin-top:-1px' })}</span><span class="pill jb">${IMG(job.icon, 'width:24px;height:24px;margin-right:4px', 'icon')}${T(job.label, { fs: 22 })}</span><span class="pill jb">${T(job.fx, { fs: 19, tf: 'cream' })}</span></div>
             <div class="fnote"><div class="fn-h">${T('FIELD NOTE', { fs: 17, tf: 'gold' })}</div>${T(noteFor(sp), { fs: 21, cls: 'wrap l', st: 'width:420px;white-space:normal;line-height:1.12' })}
               <div class="fn-f">${T('Field Guide #' + sp.no, { fs: 16, tf: 'cream' })}${T(first ? 'First hatched today' : 'Already discovered', { fs: 16, tf: 'cream' })}${T((G.guideFound()) + ' / 30 discovered', { fs: 16, tf: 'cream' })}</div></div>`)}
@@ -109,9 +109,17 @@ const Hatch = {
     Incubators.hide(true); Prompt.hide();
     const items = []; for (let i = 0; i < count; i++) { const r = rars ? rars[i % rars.length] : rar; items.push({ rar: r, first, sp: this.pickSpecies(r, first, items.map(x => x.sp.id)) }); }
     // rule: only a BRAND-NEW Legendary or Mythic gets the full-screen 3D card (max 5, stacked). Everything else slides in at the side.
-    const big = items.filter(i => i.first && RAR.indexOf(i.rar) >= 4).slice(0, 5), small = items.filter(i => !big.includes(i));
-    if (big.length && !this.busy) this.full(big); else small.push(...big.filter(x => this.busy));
-    small.forEach((it, k) => setTimeout(() => SideCard.show(it, k), 120 + k * 260));
+    const big = items.filter(i => RAR.indexOf(i.rar) >= 4).slice(0, 5), small = items.filter(i => !big.includes(i));
+    if (big.length && this.busy) small.push(...big.splice(0));
+    if (big.length) this.full(big);
+    small.forEach((it, k) => setTimeout(() => this.textPop(it), 120 + k * 380));
+  },
+  // below Legendary: no card, just a clean line of text in the rarity colour (and the creature goes to the tank)
+  textPop({ sp, rar, first }) {
+    sp.found = true; (G.creatures.length >= Hub.cap ? G.holding : G.creatures).push(sp.id); HUD.setBio(G.bio + 2);
+    const r = Notify.toast({ kind: 'hatch', title: `You got a ${sp.name}!`, sub: `${RNAME[rar]}${first ? '  \u00b7  New species!' : ''}`, icon: sp.icon, key: 'hatch-' + sp.id + Math.random(), color: rar });
+    if (r && r.el) { const t = r.el.querySelector('.ttxt .t'); if (t) t.style.setProperty('--tf', `linear-gradient(180deg,#fff,${RLIGHT[rar]} 60%,${RCOL[rar]})`); }
+    Snd.pop(); if (RAR.indexOf(rar) >= 2) Snd.shimmer(1);
   },
   // ---------------------------------------------------------------- full-screen reveal (and the stack)
   full(items) {
@@ -121,13 +129,13 @@ const Hatch = {
       <div class="hatch-title"></div><div class="stack"></div><div class="hatch-actions"></div></div>`);
     Overlay.show(dlg, { cls: 'hatch-ovl', closable: false }); dlg.style.cssText += ';position:absolute;inset:0';
     const stack = dlg.querySelector('.stack'), title = dlg.querySelector('.hatch-title'), acts = dlg.querySelector('.hatch-actions');
-    const pose = i => i === 0 ? 'none' : `translate(${-650 + (i - 1) * 64}px, ${30 + (i - 1) * 12}px) scale(.46) rotate(${(i - 1) * 5 - 3}deg)`;   // centre card, then minis on the left
+    const pose = i => i === 0 ? 'none' : `translate(${54 + (i - 1) * 46}px, ${-4 + (i - 1) * 10}px) scale(${.94 - (i - 1) * .04}) rotate(${3 + (i - 1) * 2.5}deg)`;   // queued cards peek out to the right, just behind the front card
     const cards = items.map((it, i) => {
       const host = html(`<div class="hatch-card-host" style="z-index:${20 - i}">${HatchCard.build(it.sp, it.rar, it.first)}</div>`); stack.appendChild(host);
       const c = { ...it, host, c3: host.querySelector('.card3d'), card: host.querySelector('.card'), face: host.querySelector('.cface'), back: host.querySelector('.cback'), i,
         mot: host.querySelector('canvas.motes'), st: { rx: 0, ry: 0, tx: 0, ty: 0, mx: .5, my: .5, tmx: .5, tmy: .5 } };
       c.mctx = c.mot.getContext('2d'); c.motes = Array.from({ length: 14 + RAR.indexOf(it.rar) * 4 }, () => ({ x: rnd(30, 490), y: rnd(100, 470), s: rnd(2, 5), v: rnd(10, 30), p: rnd(0, 6.28) }));
-      if (i > 0) { c.back.style.display = 'none'; c.face.style.display = 'block'; host.style.opacity = 0; host.style.transform = pose(i) + ' translateX(-260px)'; c.host.classList.add('behind'); }
+      if (i > 0) { c.back.style.display = 'none'; c.face.style.display = 'block'; host.style.opacity = 0; host.style.transform = pose(i) + ' translateX(-120px)'; c.host.classList.add('behind'); }
       return c;
     });
     const setTitle = c => { const rar = c.rar, col = RCOL[rar]; title.innerHTML = `<div class="ht"><div class="ht-sub">${T(cards.length > 1 ? 'NEW DISCOVERIES' : 'NEW DISCOVERY', { fs: 22, tf: 'gold' })}</div><div class="ht-main"><i></i>${T(RNAME[rar].toUpperCase() + ' HATCH', { fs: 64, st: `--tf:linear-gradient(180deg,#fff,${RLIGHT[rar]} 40%,${col} 85%)` })}<i></i></div></div>`; };
@@ -135,7 +143,7 @@ const Hatch = {
     setTitle(cards[0]); setAct();
     const sys = new Sys($('#hatch-fx'), 1920, 1080); sys.resize(1); this.sys = sys;
     sys.setAmbient({ rate: 6 + ri0 * 3, spawn: s => s.burst(rnd(560, 1360), rnd(700, 1000), { n: 1, col: [RLIGHT[R0], '#ffffff', col0], shape: ['star', 'px'], speed: [30, 90], ang: [-100, -80], size: [5, 11], life: [1.4, 2.6], g: -20, sway: 30, swayF: 1.5, fade: 'inout', blend: 'lighter' }) });
-    const MAXT = 15, D = 950 / S.speed, ease = { cubic: t => 1 - Math.pow(1 - t, 3), back: t => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); } };
+    const MAXT = 15, D = 1250 / S.speed, ease = { cubic: t => 1 - Math.pow(1 - t, 3), back: t => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); } };
     const g = this.st = { cur: cards[0], phase: 'enter', t0: performance.now(), swapped: false, lastMove: 0, cards, flying: false };
     const onMove = e => { const c = g.cur; if (!c) return; const r = c.host.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, s = c.st;
       s.tx = clamp((e.clientX - cx) / (r.width * .75), -1, 1) * MAXT; s.ty = clamp((e.clientY - cy) / (r.height * .75), -1, 1) * MAXT;
@@ -144,12 +152,15 @@ const Hatch = {
     this.loop = Loop.add((dt, now) => {
       const c = g.cur; if (!c) return; const st = c.st;
       if (g.phase === 'enter') {
-        const t = clamp((performance.now() - g.t0) / D, 0, 1), e = 1 - Math.pow(1 - t, 4), spin = (1 - e) * -180, sc = .78 + .22 * e, y = (1 - e) * 160;
-        if (!g.swapped && Math.abs(spin) < 90) { g.swapped = true; c.back.style.display = 'none'; c.face.style.display = 'block'; Snd.flash(); Snd.fanfare(ri0); this.burst(R0, col0, ri0); }
-        c.host.style.transform = `translateY(${y}px) scale(${sc}) rotateY(${spin}deg)`; c.host.style.opacity = Math.min(1, t * 4);
-        if (t >= 1) { g.phase = 'ready'; c.host.style.transform = pose(0); acts.classList.add('in'); title.classList.add('in'); c.host.querySelector('.stk')?.classList.add('slap'); Snd.stamp(); g.lastMove = performance.now();
+        const t = clamp((performance.now() - g.t0) / D, 0, 1), e = 1 - Math.pow(1 - t, 3.2), u = 1 - e;
+        const z = -1500 * u, spin = -540 * u, tilt = 38 * u * u, y = 180 * u, roll = -8 * u;
+        const facing = Math.cos(spin * Math.PI / 180) > 0;   // show the face or the egg back depending on which side points at us
+        if (facing !== g.facing) { g.facing = facing; c.back.style.display = facing ? 'none' : ''; c.face.style.display = facing ? 'block' : 'none'; }
+        if (!g.swapped && t > .55) { g.swapped = true; Snd.flash(); Snd.fanfare(ri0); this.burst(R0, col0, ri0); }
+        c.host.style.transform = `perspective(1600px) translate3d(0, ${y}px, ${z}px) rotateX(${tilt}deg) rotateY(${spin}deg) rotateZ(${roll}deg)`; c.host.style.opacity = Math.min(1, t * 6);
+        if (t >= 1) { g.phase = 'ready'; c.back.style.display = 'none'; c.face.style.display = 'block'; c.host.style.transform = pose(0); acts.classList.add('in'); title.classList.add('in'); c.host.querySelector('.stk')?.classList.add('slap'); Snd.stamp(); g.lastMove = performance.now();
           cards.slice(1).forEach((o, k) => setTimeout(() => { o.host.style.transform = pose(o.i); o.host.style.opacity = 1; Snd.pop(); }, 100 + k * 90)); }
-      } else if (performance.now() - g.lastMove > 2600) { const a = now * .9; st.tx = Math.sin(a) * 7; st.ty = Math.cos(a * 1.3) * 5; st.tmx = .5 + Math.sin(a) * .25; st.tmy = .5 + Math.cos(a * 1.3) * .25; }
+      } else if (performance.now() - g.lastMove > 2600) { const a = now * .8; st.tx = Math.sin(a) * 4; st.ty = Math.cos(a * 1.3) * 3; st.tmx = .5 + Math.sin(a) * .25; st.tmy = .5 + Math.cos(a * 1.3) * .25; }
       const k = 1 - Math.pow(.0009, dt);
       st.ry = lerp(st.ry, st.tx, k); st.rx = lerp(st.rx, -st.ty, k); st.mx = lerp(st.mx, st.tmx, k); st.my = lerp(st.my, st.tmy, k);
       const nx = st.ry / MAXT, ny = st.rx / MAXT, mag = Math.min(1, Math.hypot(nx, ny)), s = c.c3.style;
@@ -172,45 +183,25 @@ const Hatch = {
     if (ri >= 4 && G.settings.shake) Notify.shakeScreen(ri >= 5 ? 5 : 3, 320);
   },
   finishFront(act, dlg, pose, setTitle, setAct, acts, title) {
-    const g = this.st, c = g.cur; if (!c) return; if (g.flying) { g.pending = act; return; } g.flying = true; Snd.click();   // a click mid-slide is queued, never dropped
+    const g = this.st, c = g.cur; if (!c) return; if (g.flying) { g.pending = act; return; } g.flying = true; Snd.click();   // a click mid-move is queued, never dropped
     const [cx, cy] = centerOf(c.host), [tx, ty] = centerOf($('#tab-base')); Snd.whoosh(); FX.sparkle(cx, cy - 300, 8, [RCOL[c.rar], '#ffffff']);
-    c.host.style.transition = 'none';
-    anim(c.host, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-1150px) rotate(-4deg)', opacity: 1 }], { dur: 520, ease: 'cubic-bezier(.55,0,.85,.35)', fill: 'forwards' }).finished.then(() => {
+    c.host.style.transition = 'none'; c.host.style.zIndex = 30; c.host.classList.add('leaving');
+    const exit = anim(c.host, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-60px) rotate(-1deg)', opacity: 1, offset: .25 }, { transform: 'translateY(-1150px) rotate(-5deg)', opacity: 1 }], { dur: 620, ease: 'cubic-bezier(.45,0,.7,.25)', fill: 'forwards' });
+    const done = () => {
       c.sp.found = true; (G.creatures.length >= Hub.cap || act === 'hold' ? G.holding : G.creatures).push(c.sp.id); HUD.setBio(G.bio + 4); FX.sparkle(tx, ty, 8); Snd.pop();
       Notify.toast({ kind: act === 'add' ? 'ok' : 'tank', title: act === 'add' ? c.sp.name + ' added!' : c.sp.name + ' sent to Holding', sub: act === 'add' ? 'Now living in your Terrarium' : 'Your Terrarium is full', icon: c.sp.icon });
       if (c.first) setTimeout(() => Notify.toast({ kind: 'species', title: 'New species: ' + c.sp.name, sub: 'Added to your Field Guide' }), 300 / S.speed);
-      c.host.remove(); g.cards.shift();
-      if (!g.cards.length) { acts.classList.remove('in'); title.classList.remove('in'); this.cleanup(); Overlay.hide(); this.busy = false; setTimeout(() => { if (Panels.cur == null && G.area === 'plot') { } }, 0); return; }
-      // bring the next card forward with a springy move
-      const n = g.cards[0]; g.cards.forEach((o, i) => { o.i = i; o.host.style.transition = 'transform ' + (620 / S.speed) + 'ms cubic-bezier(.22,1,.36,1), opacity .25s'; o.host.style.transform = pose(i); o.host.style.opacity = 1; o.host.style.zIndex = i === 0 ? 20 : 19 - i; });
-      g.cur = n; setTitle(n); setAct(); Snd.pop(); n.host.classList.remove('behind'); setTimeout(() => { g.flying = false; FX.ring(960, 540, RLIGHT[n.rar], 180); if (g.pending) { const a = g.pending; g.pending = null; this.finishFront(a, dlg, pose, setTitle, setAct, acts, title); } }, 520 / S.speed);
+    };
+    g.cards.shift();
+    if (!g.cards.length) { exit.finished.then(() => { done(); c.host.remove(); acts.classList.remove('in'); title.classList.remove('in'); this.cleanup(); Overlay.hide(); this.busy = false; }); return; }
+    // while the front card is still rising, the next one glides forward out of the stack and brightens
+    setTimeout(() => {
+      g.cards.forEach((o, i) => { o.i = i; o.host.style.transition = `transform ${760 / S.speed}ms cubic-bezier(.22,1,.36,1), opacity .3s`; o.host.style.transform = pose(i); o.host.style.opacity = 1; o.host.style.zIndex = 20 - i; });
+      const n = g.cards[0]; g.cur = n; n.host.classList.remove('behind'); setTitle(n); setAct(); Snd.pop();
       const stk = n.host.querySelector('.stk'); if (stk) { stk.classList.remove('slap'); void stk.offsetWidth; stk.classList.add('slap'); }
-    });
-  },
-};
-
-// ---------------------------------------------------------------------------------------------
-// SIDE CARD: the lighter reveal for everything that is not a brand-new Legendary / Mythic. Slides in at the side of the screen.
-// ---------------------------------------------------------------------------------------------
-const SideCard = {
-  n: 0,
-  show(it, k = 0) {
-    const { sp, rar, first } = it, col = RCOL[rar], idx = this.n++;
-    const wrap = html(`<div class="side-card" style="--rc:${col};top:${250 + k * 34}px;left:${390 + k * 60}px;z-index:${30 + k}"><div class="sc-host">${HatchCard.build(sp, rar, first).replace('class="card3d', 'class="card3d simple')}</div>
-      <div class="sc-label">${T(RNAME[rar] + ' hatch!', { fs: 34, st: `--tf:linear-gradient(180deg,#fff,${RLIGHT[rar]} 50%,${col})` })}</div>${skin('green', T('Add', { fs: 28 }), { btn: 1, cls: 'sc-add' })}</div>`);
-    $('#overlays').appendChild(wrap);
-    const host = wrap.querySelector('.sc-host'), c3 = wrap.querySelector('.card3d');
-    wrap.querySelector('.cback').style.display = 'none'; wrap.querySelector('.cface').style.display = 'block';
-    void wrap.offsetWidth; wrap.classList.add('in'); Snd.whoosh(); setTimeout(() => Snd.pop(), 220 / S.speed);
-    host.addEventListener('pointermove', e => { const r = host.getBoundingClientRect(), nx = clamp((e.clientX - r.left) / r.width * 2 - 1, -1, 1), ny = clamp((e.clientY - r.top) / r.height * 2 - 1, -1, 1);
-      c3.style.setProperty('--ry', (nx * 9).toFixed(1) + 'deg'); c3.style.setProperty('--rx', (-ny * 9).toFixed(1) + 'deg'); c3.style.setProperty('--px', nx.toFixed(2)); c3.style.setProperty('--py', ny.toFixed(2)); });
-    host.addEventListener('pointerleave', () => { ['--ry', '--rx', '--px', '--py'].forEach(p => c3.style.setProperty(p, p.length === 4 && p[2] !== 'x' ? '0' : p === '--ry' || p === '--rx' ? '0deg' : '0')); });
-    let done = false;
-    const add = () => { if (done) return; done = true; clearTimeout(tm); const [cx, cy] = centerOf(host), [tx, ty] = centerOf($('#tab-base')); Snd.click(); Snd.whoosh();
-      anim(wrap, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-140px) scale(.92)', opacity: 0 }], { dur: 460, ease: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).finished.then(() => { wrap.remove();
-        sp.found = true; (G.creatures.length >= Hub.cap || G.tankFull ? G.holding : G.creatures).push(sp.id); HUD.setBio(G.bio + 2); FX.sparkle(tx, ty, 6);
-        Notify.toast({ kind: 'ok', title: sp.name + ' added!', sub: first ? 'New species added to your Field Guide' : 'Now living in your Terrarium', icon: sp.icon, key: 'sc' + idx }); }); };
-    wrap.addEventListener('click', add); const tm = setTimeout(add, 9000 / S.speed);
+      setTimeout(() => { g.flying = false; FX.ring(960, 540, RLIGHT[n.rar], 180); if (g.pending) { const a2 = g.pending; g.pending = null; this.finishFront(a2, dlg, pose, setTitle, setAct, acts, title); } }, 620 / S.speed);
+    }, 170 / S.speed);
+    exit.finished.then(() => { done(); c.host.remove(); });
   },
 };
 
@@ -219,29 +210,44 @@ const SideCard = {
 // ---------------------------------------------------------------------------------------------
 const Incubators = {
   list: [], node: null,
-  reset() { this.list = [{ egg: EGGS[3], left: 0, state: 'ready' }, { egg: EGGS[1], left: 94, total: 180, state: 'incubating' }, { egg: null, state: 'locked' }]; },
+  // three incubators: no "locked" state any more
+  reset() { this.list = [{ egg: EGGS[3], left: 0, state: 'ready' }, { egg: EGGS[1], left: 94, total: 180, state: 'incubating' }, { egg: null, state: 'empty' }]; },
   show() {
     if (!this.list.length) this.reset();
     this.hide(true);
     const wrap = html(`<div class="inc-wrap">${this.list.map((c, i) => this.card(c, i)).join('')}</div>`);
     $('#overlays').appendChild(wrap); this.node = wrap; Snd.open();
-    wrap.querySelectorAll('.inc').forEach((n, i) => setTimeout(() => n.classList.add('in'), i * 70 / S.speed));
+    wrap.querySelectorAll('.inc').forEach((n, i) => setTimeout(() => n.classList.add('in'), i * 80 / S.speed));
     wrap.addEventListener('click', e => {
       const b = e.target.closest('[data-i]'); if (!b) return; const i = +b.dataset.i, c = this.list[i]; Snd.click();
       if (c.state === 'ready') { const rar = this.pickRar(c.egg); this.list[i] = { egg: null, state: 'empty' }; this.show(); Hatch.start({ rar, first: Math.random() < .6 }); }
       else if (c.state === 'incubating') { Notify.toast({ kind: 'ok', title: 'Skipped for Robux', sub: 'Your ' + c.egg.name + ' is ready', icon: c.egg.icon }); c.state = 'ready'; c.left = 0; this.show(); }
-      else if (c.state === 'locked') { Notify.toast({ kind: 'info', title: 'Incubator unlocked!', sub: 'Slot 3 is ready for eggs', icon: 'misc/chest' }); this.list[i] = { egg: EGGS[0], left: 120, total: 120, state: 'incubating' }; this.show(); }
       else if (c.state === 'empty') { const eg = EGGS.find(x => G.eggs[x.id] > 0) || EGGS[0]; G.eggs[eg.id] = Math.max(0, G.eggs[eg.id] - 1); this.list[i] = { egg: eg, left: 150, total: 150, state: 'incubating' }; HUD.setEggs(eggCount()); this.show(); }
     });
   },
   pickRar(egg) { const idx = RAR.indexOf(egg.rar); return RAR[clamp(idx + (Math.random() < .35 ? 1 : 0), 0, 5)]; },
+  // one compact, equal-size badge per incubator: egg inside a progress ring, name, status, one button, and a tail pointing at the incubator
   card(c, i) {
-    const rar = c.egg ? c.egg.rar : 'common', top = c.state === 'ready' ? T('READY!', { fs: 30, tf: 'green' }) : c.state === 'locked' ? T('Locked', { fs: 28 }) : c.state === 'empty' ? T('Empty', { fs: 28 }) : T(c.egg.name, { fs: 26 });
-    const body = c.state === 'locked' ? IMG('misc/chest', 'width:90px;height:90px;filter:grayscale(1) brightness(.7) url(#outline-sm)') : c.state === 'empty' ? `<div class="emptyring">${T('+', { fs: 60, tf: 'muted' })}</div>` : IMG(c.egg.icon, 'width:96px;height:96px;margin:2px 0', `icon lg ${c.state === 'ready' ? 'egg-ready' : 'egg-wob'}`);
-    const bar = c.state === 'incubating' ? `<div class="bar green-fill" style="height:22px;margin:2px 14px"><div class="fill" style="--p:${100 - c.left / c.total * 100}%"></div></div><div class="inc-t">${T(Timers.fmtMS(c.left), { fs: 22, tf: 'cream' })}</div>` : '<div style="height:26px"></div>';
-    const btn = c.state === 'ready' ? skin('green', T('HATCH!', { fs: 36 }), { btn: 1, cls: 'incbtn pulse', attrs: `data-i="${i}"` }) : c.state === 'incubating' ? skin('gold', `${rbxIcon(24, '#3a2a00')}${T('Skip 49', { fs: 28 })}`, { btn: 1, cls: 'incbtn', attrs: `data-i="${i}"` }) : c.state === 'locked' ? skin('purple', `${rbxIcon(24)}${T('Unlock 199', { fs: 26 })}`, { btn: 1, cls: 'incbtn', attrs: `data-i="${i}"` }) : skin('blue', T('Add egg', { fs: 30 }), { btn: 1, cls: 'incbtn', attrs: `data-i="${i}"` });
-    return `<div class="inc ${c.state}" style="left:${[420, 810, 1200][i]}px"><div class="skin r-${rar} inc-head"><div class="content">${top}</div></div><div class="inc-body"><div class="inc-glow"></div>${body}${bar}${btn}</div></div>`;
+    const rar = c.egg ? c.egg.rar : 'common', p = c.state === 'ready' ? 1 : c.state === 'incubating' ? 1 - c.left / c.total : 0;
+    const art = c.state === 'empty' ? `<div class="inc-plus">${T('+', { fs: 64, tf: 'muted' })}</div>` : IMG(c.egg.icon, 'width:104px;height:104px', `icon lg ${c.state === 'ready' ? 'egg-ready' : 'egg-wob'}`);
+    const name = c.state === 'empty' ? 'Empty Incubator' : c.egg.name;
+    const status = c.state === 'ready' ? T('Ready to hatch!', { fs: 21, tf: 'green' }) : c.state === 'incubating' ? T(Timers.fmtMS(c.left), { fs: 22, tf: 'cream', cls: 'inc-time' }) : T('Place an egg to start', { fs: 19, tf: 'muted' });
+    const btn = c.state === 'ready' ? skin('green', T('Hatch!', { fs: 34 }), { btn: 1, cls: 'incbtn pulse', attrs: `data-i="${i}"` })
+      : c.state === 'incubating' ? skin('gold', `${rbxIcon(28)}${T('Skip  49', { fs: 28 })}`, { btn: 1, cls: 'incbtn', attrs: `data-i="${i}"` })
+      : skin('blue', T('Add Egg', { fs: 30 }), { btn: 1, cls: 'incbtn', attrs: `data-i="${i}"` });
+    return `<div class="inc ${c.state}" data-slot="${i}" style="left:${560 + i * 285}px;--rc:${RCOL[rar]};--p:${p}"><div class="inc-card">
+      <div class="inc-ring"><i></i><div class="inc-art">${art}</div></div>${T(name, { fs: 26 })}<div class="inc-st">${status}</div>${btn}</div><div class="inc-tail"></div></div>`;
   },
-  tick() { if (!this.node) return; let ch = false; this.list.forEach((c, i) => { if (c.state === 'incubating') { c.left = Math.max(0, c.left - .5); if (c.left <= 0) { c.state = 'ready'; ch = true; Notify.toast({ kind: 'egg', title: 'Your ' + c.egg.name + ' is ready!', sub: 'Head to your incubator to hatch it', icon: c.egg.icon }); } } }); if (ch) this.show(); else this.node.querySelectorAll('.inc-t .t').forEach((t, k) => { }); },
+  tick() {
+    if (!this.node) return; let ch = false;
+    this.list.forEach((c, i) => {
+      if (c.state !== 'incubating') return;
+      c.left = Math.max(0, c.left - .5);
+      if (c.left <= 0) { c.state = 'ready'; ch = true; Notify.toast({ kind: 'egg', title: 'Your ' + c.egg.name + ' is ready!', sub: 'Head to your incubator to hatch it', icon: c.egg.icon }); return; }
+      const n = this.node.querySelector(`.inc[data-slot="${i}"]`); if (!n) return;
+      n.style.setProperty('--p', 1 - c.left / c.total); const t = n.querySelector('.inc-time'); if (t) setT(t, Timers.fmtMS(c.left));
+    });
+    if (ch) this.show();
+  },
   hide(instant) { if (!this.node) return; const n = this.node; this.node = null; if (instant) n.remove(); else { n.classList.add('out'); setTimeout(() => n.remove(), 220 / S.speed); } },
 };

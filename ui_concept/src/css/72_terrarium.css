@@ -158,3 +158,19 @@ body.demo-on #hud, body.demo-on #toasts, body.demo-on #banners { opacity: .1; po
 .ft-panel .sl { background: rgba(0,0,0,.24); border: 2px solid rgba(255,255,255,.06); border-radius: 12px; padding: 8px 12px 12px; }
 .ft-name { padding: 2px 4px; }
 .yt-row { box-shadow: inset 0 3px 0 rgba(255,255,255,.16), inset 0 -2px 0 rgba(0,0,0,.35); image-rendering: pixelated; }
+
+/* YOUR TANK stack: rows slide apart to open a gap where the dragged layer will land */
+.yt-stack { position: relative; transition: padding-bottom calc(180ms / var(--spd)) var(--e-out); }
+.yt-row { position: relative; gap: 10px; cursor: grab; touch-action: none; transition: margin-top calc(180ms / var(--spd)) var(--e-out), height calc(180ms / var(--spd)) var(--e-out), opacity calc(180ms / var(--spd)), filter var(--d-hover); }
+.yt-row:active { cursor: grabbing; }
+.yt-row.lift { height: 0; opacity: 0; border-bottom-width: 0; overflow: hidden; }
+.yt-row.gone { height: 0; opacity: 0; border-bottom-width: 0; overflow: hidden; }
+.yt-row.landed { animation: ylanded calc(420ms / var(--spd)) var(--e-back); }
+@keyframes ylanded { 0% { filter: brightness(1.9); transform: scaleY(.6); } 100% { filter: none; transform: none; } }
+.yt-grip { width: 14px; height: 16px; flex: none; opacity: .6; background: radial-gradient(circle, #fff 1.6px, transparent 2.2px) 0 0 / 7px 6px; }
+.yt-x { margin-left: auto; margin-right: 8px; width: 26px; height: 26px; border-radius: 7px; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.35); border: 2px solid rgba(0,0,0,.5); opacity: 0; cursor: pointer; transition: opacity var(--d-hover), background var(--d-hover); }
+.yt-row:hover .yt-x { opacity: 1; } .yt-x:hover { background: #d8203c; }
+.yt-ph { position: absolute; left: 4px; right: 4px; height: 32px; border-radius: 4px; border: 3px dashed rgba(255,255,255,.85); display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transform: scaleY(.4);
+  transition: top calc(180ms / var(--spd)) var(--e-out), opacity calc(140ms / var(--spd)), transform calc(180ms / var(--spd)) var(--e-out); box-shadow: 0 0 14px rgba(184,248,46,.6); }
+.yt-ph.on { opacity: .92; transform: none; }
+.yt-stack.dragging { box-shadow: 0 0 0 3px rgba(184,248,46,.55); }

@@ -39,7 +39,7 @@ const Sidebar = {
       <label class="row"><span>Animation speed <b id="sb-spd">1.0x</b></span><input type="range" id="sb-speed" min="50" max="250" value="100"></label>
       <label class="row"><span>Sound</span><input type="checkbox" id="sb-sound" checked></label>
       <label class="row"><span>Volume</span><input type="range" id="sb-vol" min="0" max="100" value="50"></label>
-      <label class="row"><span>Particles</span><select id="sb-q"><option value="1">High</option><option value=".6" selected>Medium</option><option value=".3">Low</option><option value=".001">Off</option></select></label>
+      <label class="row"><span>Particles</span><select id="sb-q"><option value="1">High</option><option value=".6">Medium</option><option value=".3" selected>Low</option><option value=".001">Off</option></select></label>
       <label class="row"><span>Vines</span><input type="checkbox" id="sb-vines" checked></label>
       <label class="row"><span>Screen shake</span><input type="checkbox" id="sb-shake" checked></label>
       <div class="grid one" style="margin-top:10px">${btn('Reset everything (reload)', 'reset', 'warn')}</div>`;

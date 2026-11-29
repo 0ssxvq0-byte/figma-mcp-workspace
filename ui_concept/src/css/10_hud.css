@@ -141,3 +141,12 @@ body.edit-open #starter, body.edit-open #tile-eggs, body.edit-open #eggs-cnt, bo
 #flash.tp { animation: tpflash calc(420ms / var(--spd)) ease-out; }
 @keyframes tpflash { 0% { opacity: 0; } 30% { opacity: .85; } 100% { opacity: 0; } }
 .floater { position: absolute; z-index: 1000; pointer-events: none; transform: translate(-50%, 0); }
+
+/* events polish: voxel icon sits on a soft accent glow and bobs gently; the row has a thin accent edge */
+.event .ev-ico { position: relative; width: 60px; height: 60px; flex: none; display: flex; align-items: center; justify-content: center; }
+.event .ev-ico i { position: absolute; inset: -6px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--ac) 45%, transparent), transparent 68%); animation: evglow calc(2.4s / var(--spd)) ease-in-out infinite; }
+.event .ev-ico .ev-icon { position: relative; width: 58px; height: 58px; animation: evbob calc(2.8s / var(--spd)) ease-in-out infinite; }
+.event:nth-child(2) .ev-icon { animation-delay: -1.2s; }
+@keyframes evbob { 50% { transform: translateY(-4px) rotate(-4deg); } }
+@keyframes evglow { 50% { opacity: .55; transform: scale(.9); } }
+.event::after { content: ""; position: absolute; right: 0; top: 10px; bottom: 10px; width: 4px; border-radius: 2px; background: var(--ac); box-shadow: 0 0 10px var(--ac); opacity: .85; }

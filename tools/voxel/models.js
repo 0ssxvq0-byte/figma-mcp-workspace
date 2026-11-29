@@ -167,6 +167,30 @@ function nightTime() {
   return { voxels: g.v, view: { rx: .22, ry: -.4 } };
 }
 
+function clearDay() {
+  const g = new Grid(71), c = 11;
+  for (let x = 0; x < 23; x++) for (let y = 0; y < 23; y++) {
+    const d = Math.hypot(x + .5 - c - .5, y + .5 - c - .5), a = Math.atan2(y - c, x - c), ray = (Math.cos(a * 8) > .55) && d < 11.2 && d > 7.4;
+    if (d <= 6.6) for (let z = 0; z < 5; z++) g.set(x, y, z, g.jitter(mix('#ffd23a', '#fff6a0', Math.min(1, Math.max(0, (y - 4) / 13))), .05));
+    else if (ray) for (let z = 1; z < 4; z++) g.set(x, y, z, g.jitter(mix('#ff9a1a', '#ffc83a', (d - 7.4) / 4), .05));
+  }
+  return { voxels: g.v, view: { rx: .22, ry: -.4 } };
+}
+function snowfall() {
+  const g = new Grid(72);
+  blob(g, [[6, 13, 5, 4], [11.5, 14.5, 5, 5], [17, 13, 5, 3.8], [9, 10.5, 5, 3.6], [14, 10.5, 5, 3.5]],
+    (x, y) => g.jitter(mix('#b8d4ee', '#ffffff', Math.min(1, Math.max(0, (y - 7) / 10))), .05));
+  for (const [x, y] of [[5, 3], [11, 1], [17, 4], [8, -3], [14, -2]]) for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) g.set(x + dx, y + dy, 5, dx || dy ? '#d8f0ff' : '#ffffff');
+  return { voxels: g.v, view: { rx: .22, ry: -.45 } };
+}
+function blossom() {
+  const g = new Grid(73), c = 10;
+  for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 - Math.PI / 2, px = c + Math.cos(a) * 5.4, py = c - Math.sin(a) * 5.4;
+    ball(g, px, py, 2.5, 3.6, (x, y) => g.jitter(mix('#ff7ab8', '#ffd0e6', Math.min(1, Math.hypot(x - c, y - c) / 9)), .05)); }
+  ball(g, c, c, 4, 2.6, () => g.jitter('#ffd23a', .08));
+  for (const [x, y] of [[c - 1, c + 1], [c + 1, c], [c, c - 1]]) g.set(x, y, 7, '#fff3a0');
+  return { voxels: g.v, view: { rx: .25, ry: -.35 } };
+}
 
 // ---------------------------------------------------------------- helpers for chunky shapes
 function ball(g, cx, cy, cz, r, colorAt) {
@@ -733,6 +757,9 @@ export const MODELS = {
   'Seedling': seedling,
   'Event_ToxicRain': toxicRain,
   'Event_NightTime': nightTime,
+  'Event_ClearDay': clearDay,
+  'Event_Snowfall': snowfall,
+  'Event_Blossom': blossom,
   'Shilling': shilling,
   'Shillings_Tier1': () => coins(0),
   'Shillings_Tier2': () => coins(1),

@@ -7,7 +7,7 @@
 .toast-slot { display: grid; grid-template-rows: 0fr; transition: grid-template-rows calc(240ms / var(--spd)) var(--e-out); position: relative; }
 .toast-slot.in { grid-template-rows: 1fr; }
 .toast-slot.out { grid-template-rows: 0fr; transition-duration: calc(220ms / var(--spd)); }
-.toast-slot > .tw { min-height: 0; overflow: hidden; padding: 3px 12px 7px; pointer-events: none; }
+.toast-slot > .twrap { min-height: 0; overflow: hidden; padding: 3px 12px 7px; pointer-events: none; }
 /* STRIP component: a horizontal band that fades out at both ends, accent hairlines top and bottom, everything centred */
 .strip { position: relative; display: flex; align-items: center; justify-content: center; text-align: center;
   background: linear-gradient(90deg, rgba(8,14,12,0) 0%, rgba(8,14,12,.86) 22%, rgba(8,14,12,.86) 78%, rgba(8,14,12,0) 100%); }
@@ -72,3 +72,21 @@
 .banner.in .strip-in > * { opacity: 1; transform: none; } .banner.in .strip-in > :nth-child(2) { transition-delay: calc(70ms / var(--spd)); } .banner.in .strip-in > :nth-child(3) { transition-delay: calc(140ms / var(--spd)); }
 .s-label { letter-spacing: .3em; } .s-title { display: flex; align-items: center; gap: 14px; } .s-sub { display: flex; align-items: center; gap: 10px; }
 #toasts.bn { padding-top: 272px; }
+
+/* ---- nature theme for every strip (toasts, zones, restocks, events): moss band, a leafy vine instead of plain hairlines, leaf sprigs by the label ---- */
+.strip { background: linear-gradient(90deg, rgba(14,30,14,0) 0%, rgba(20,42,18,.9) 20%, rgba(28,52,22,.92) 50%, rgba(20,42,18,.9) 80%, rgba(14,30,14,0) 100%); }
+.strip::before, .strip::after { height: 14px; left: 10%; right: 10%; opacity: 1; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2264%22%20height%3D%2216%22%20viewBox%3D%220%200%2064%2016%22%3E%3Cpath%20d%3D%22M0%208%20C16%202%2016%2014%2032%208%20S48%202%2064%208%22%20fill%3D%22none%22%20stroke%3D%22%232f5d1c%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M0%208%20C16%202%2016%2014%2032%208%20S48%202%2064%208%22%20fill%3D%22none%22%20stroke%3D%22%237cc23a%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M14%206%20q5%20-7%2011%20-4%20q-4%206%20-11%204z%22%20fill%3D%22%238ae712%22%20stroke%3D%22%231f3d12%22%20stroke-width%3D%221.2%22%2F%3E%3Cpath%20d%3D%22M44%2010%20q6%207%2012%203%20q-5%20-6%20-12%20-3z%22%20fill%3D%22%236bc12a%22%20stroke%3D%22%231f3d12%22%20stroke-width%3D%221.2%22%2F%3E%3C%2Fsvg%3E") 0 50% / 64px 14px repeat-x;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent); mask: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent); }
+.strip::before { top: -7px; } .strip::after { bottom: -7px; transform: scaleX(-1); }
+.toast.strip::before, .toast.strip::after { height: 10px; background-size: 46px 10px; left: 14%; right: 14%; }
+.toast.strip::before { top: -5px; } .toast.strip::after { bottom: -5px; }
+.s-label { display: flex; align-items: center; gap: 10px; }
+.s-label::before, .s-label::after { content: ""; width: 40px; height: 22px; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2222%22%20viewBox%3D%220%200%2040%2022%22%3E%3Cpath%20d%3D%22M2%2011%20H20%22%20stroke%3D%22%234e8a26%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M20%2011%20q8%20-12%2018%20-6%20q-7%2012%20-18%206z%22%20fill%3D%22%238ae712%22%20stroke%3D%22%231f3d12%22%20stroke-width%3D%221.6%22%2F%3E%3Cpath%20d%3D%22M12%2011%20q3%20-8%2010%20-8%20q-2%207%20-10%208z%22%20fill%3D%22%236bc12a%22%20stroke%3D%22%231f3d12%22%20stroke-width%3D%221.4%22%2F%3E%3Cpath%20d%3D%22M22%2010%20l12%20-4%22%20stroke%3D%22%23c9f58a%22%20stroke-width%3D%221.2%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat; }
+.s-label::before { transform: scaleX(-1); }
+.strip .s-title .icon, .strip .s-title .pk { filter: drop-shadow(0 3px 0 rgba(0,0,0,.35)); }
+/* the coloured accent now lives in a soft glow behind the title instead of the hairlines */
+.banner.strip.big .strip-in { position: relative; }
+.banner.strip.big .strip-in::before { content: ""; position: absolute; left: 50%; top: 50%; width: 560px; height: 90px; transform: translate(-50%, -50%); background: radial-gradient(ellipse, color-mix(in srgb, var(--tc) 26%, transparent), transparent 70%); z-index: -1; }
+
+/* hatch text popup (below Legendary): rarity-coloured strip */
+.tk-common { --tc: #c9d2da; } .tk-uncommon { --tc: #8ae712; } .tk-rare { --tc: #2fb6ff; } .tk-epic { --tc: #c070ff; }

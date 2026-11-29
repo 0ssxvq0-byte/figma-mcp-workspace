@@ -2,45 +2,7 @@
 // ====================================================================================================
 // REMAINING SCREENS: Store (Robux), Field Guide, Upgrades, Egg Inventory, Settings + Codes, Rebirth, Welcome Back
 // ====================================================================================================
-const robuxBtn = (px = 28, col = '#fff') => `<span class="rbx" style="width:${px}px;height:${px}px;color:${col}"></span>`;
-
-// ---------------------------------------------------------------- STORE
-const Store = {
-  def: {
-    id: 'store', color: 'red', title: 'Store', icon: 'misc/chest', hud: 'tile-store',
-    build() {
-      const cats = [['feat', 'Featured', 'misc/gift'], ['pass', 'Game Passes', 'voxel/VIP_Crown'], ['luck', 'Server Luck', 'voxel/Clover_Tier2'], ['cash', 'Shillings', 'voxel/Shillings_Tier2']];
-      const buy = (p, id) => skin('green', `${robuxBtn(26, '#fff')}${T(String(p), { fs: 30 })}`, { btn: 1, cls: 'sbuy2', attrs: `data-rb="${id}|${p}"` });
-      return `<div class="st-side stg">${cats.map(([id, l, ic], i) => skin(i === 0 ? 'red' : 'off', `${IMG(ic, 'width:42px;height:42px')}${T(l, { fs: 24 })}`, { btn: 1, cls: 'scat' + (i === 0 ? ' on' : ''), attrs: `data-cat="${id}"` })).join('')}
-        <div class="st-note">${T('Purchases are processed by Roblox. Passes are yours forever.', { fs: 16, tf: 'cream', cls: 'wrap', st: 'width:170px;white-space:normal' })}</div></div>
-      <div class="st-main scroll" id="st-main">
-        <div class="sec" id="sec-feat"><div class="feat skin gold stg"><div class="frays">${raysSVG(14, '#fff', .8, 4)}</div><div class="content" style="justify-content:flex-start;gap:18px;padding:0 22px">${IMG('misc/gift', 'width:112px;height:112px;flex:none', 'icon lg ico-b')}
-          <div class="ftxt">${T('Starter Pack', { fs: 40, cls: 'l' })}${T('5 mixed eggs, 50K Shillings and a Server Luck boost.', { fs: 20, tf: 'cream', cls: 'l' })}<div class="chips">${[['voxel/Egg_Fern', 'x5'], ['voxel/Shilling', '50K'], ['voxel/Clover_Tier1', 'x2']].map(([i, t]) => `<span class="chip">${IMG(i, '')}${T(t, { fs: 19 })}</span>`).join('')}</div></div>${buy(19, 'starter').replace('sbuy2', 'sbuy2 big')}</div>
-          <div class="ribbon">${T('BEST VALUE', { fs: 24, tf: 'gold' })}</div><i class="shine"></i></div></div>
-        <div class="sec" id="sec-pass"><div class="sl2 stg">${T('GAME PASSES', { fs: 22, tf: 'cream' })}</div><div class="passes">${[['voxel/VIP_Crown', 'VIP', '+25% income, exclusive backdrop', 399, 'gold'], ['voxel/PocketWatch', '2x Hatch Speed', 'Eggs hatch twice as fast', 249, 'blue'], ['voxel/Satchel', 'Bigger Satchel', '+20 egg slots', 149, 'green'], ['voxel/Clover_Tier3', 'Lucky Hatch', '+2% rare chance, forever', 299, 'purple']].map(([ic, n, d, p, c], i) =>
-          `<div class="pass skin ${c} stg" style="--i:${i + 2}"><div class="content" style="justify-content:flex-start;gap:12px;padding:0 14px 0 10px">${IMG(ic, 'width:84px;height:84px;flex:none', 'icon lg ico-b')}<div class="ptxt">${T(n, { fs: 29, cls: 'l' })}${T(d, { fs: 16, tf: 'cream', cls: 'l wrap', st: 'width:170px;white-space:normal;line-height:1.05' })}</div>${buy(p, n).replace('sbuy2', 'sbuy2 mid')}</div><i class="shine"></i></div>`).join('')}</div></div>
-        <div class="sec" id="sec-luck"><div class="sl2 stg">${T('SERVER LUCK', { fs: 22, tf: 'cream' })}${T('everyone on the server benefits for 15 minutes', { fs: 17, tf: 'muted' })}</div><div class="lucks">${[['voxel/Clover_Tier1', 'x2', 49, 'green'], ['voxel/Clover_Tier2', 'x3', 99, 'gold'], ['voxel/Clover_Tier3', 'x5', 199, 'rainbow']].map(([ic, m, p, c], i) =>
-          `<div class="luck skin ${c} stg" style="--i:${i + 3}"><div class="content" style="gap:6px;padding:0 10px 0 6px">${IMG(ic, 'width:92px;height:92px;flex:none', 'icon lg ico-b')}<div class="lcol">${T('Server Luck', { fs: 20, tf: 'cream' })}${T(m, { fs: 54, tf: 'gold' })}${buy(p, 'luck' + m).replace('sbuy2', 'sbuy2 sm')}</div></div><i class="shine"></i></div>`).join('')}</div></div>
-        <div class="sec" id="sec-cash"><div class="sl2 stg">${T('SHILLINGS', { fs: 22, tf: 'cream' })}</div><div class="packs">${[['voxel/Shillings_Tier1', '100K', 49, 'blue', ''], ['voxel/Shillings_Tier2', '500K', 149, 'blue', '+10%'], ['voxel/Shillings_Tier3', '2M', 399, 'purple', '+25%'], ['voxel/Shillings_Tier4', '10M', 999, 'gold', '+50%']].map(([ic, a, p, c, b], i) =>
-          `<div class="pack skin ${c} stg" style="--i:${i + 4}"><div class="content" style="flex-direction:column;justify-content:space-between;padding:6px 0 9px">${IMG(ic, 'width:104px;height:84px', 'icon lg ico-b')}${T(a, { fs: 36, tf: 'gold' })}${buy(p, 'cash' + a).replace('sbuy2', 'sbuy2 sm')}</div>${b ? `<div class="bonus">${T(b, { fs: 22, tf: 'gold' })}</div>` : ''}<i class="shine"></i></div>`).join('')}</div></div></div>`;
-    },
-    init(n) {
-      n.addEventListener('click', e => {
-        const c = e.target.closest('[data-cat]'); if (c) { Snd.tab(); n.querySelectorAll('.scat').forEach(x => { x.classList.toggle('on', x === c); x.classList.toggle('red', x === c); x.classList.toggle('off', x !== c); }); $('#sec-' + c.dataset.cat).scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
-        const b = e.target.closest('[data-rb]'); if (b) Store.buy(b);
-      });
-    },
-    onOpen() { },
-  },
-  buy(b) {
-    const [id, p] = b.dataset.rb.split('|'), [x, y] = centerOf(b); Snd.buy();
-    b.classList.add('pop'); setTimeout(() => b.classList.remove('pop'), 300);
-    FX.confetti(x, y, ['#ffd54a', '#8aff2a', '#ffffff', '#5fd0f2'], 26, 160, .7); FX.sparkle(x, y, 10);
-    if (id.startsWith('cash')) { const amt = { '100K': 1e5, '500K': 5e5, '2M': 2e6, '10M': 1e7 }[id.slice(4)]; Fly.to('coin', x, y, $('#money'), { n: 6, onArrive: i => { if (i === 5) Cash.add(amt); } }); }
-    else Notify.toast({ kind: 'gift', title: 'Purchase complete!', sub: 'Thanks for supporting the game', icon: 'misc/gift', key: 'rbuy' });
-  },
-};
-Panels.register(Store.def);
+// (the Robux Store lives in 18_store.js)
 
 // ---------------------------------------------------------------- FIELD GUIDE
 const Guide = {
@@ -145,7 +107,12 @@ const Settings = {
           ${row(FI.spider(40), 'Arachnophobia', 'Spider look', `<div class="st-host" id="st-ara"></div>`)}${row(FI.bug(40), 'Cute Creatures', 'Friendlier-looking creatures', tgl('cute'))}
           ${sec('GAMEPLAY')}
           ${row(FI.swords(40), 'PvP', 'Let other players fight you', tgl('pvp'))}${row(FI.sparkle(40), 'Screen Shake', 'Shake on big hatches', tgl('shake'))}</div></div></div>
-        <div class="codes-ft stg">${skin('earth', `${T('CODES', { fs: 28 })}<input id="code-in" maxlength="20" placeholder="Enter code" spellcheck="false" autocomplete="off">${skin('green', T('Redeem', { fs: 30 }), { btn: 1, cls: 'redeem', attrs: 'data-redeem="1"' })}${skin('gray', T('Credits', { fs: 30 }), { btn: 1, cls: 'redeem cr', attrs: 'data-credits="1"' })}`, { cls: 'cbar' })}<div id="code-res" class="cres"></div></div>`;
+        <div class="codes-ft stg">${skin('earth', `${T('CODES', { fs: 28 })}<input id="code-in" maxlength="20" placeholder="Enter code" spellcheck="false" autocomplete="off">${skin('green', T('Redeem', { fs: 30 }), { btn: 1, cls: 'redeem', attrs: 'data-redeem="1"' })}`, { cls: 'cbar' })}<div id="code-res" class="cres"></div></div>`;
+    },
+    onOpen(n) {
+      const sc = n.querySelector('#set-scroll'); sc.scrollTop = 0;
+      $('#code-res').className = 'cres';
+      n.querySelectorAll('.ms-host, .st-host').forEach(h => h._intro && h._intro());
     },
     init(n) {
       MiniSlider(n.querySelector('#ms-music'), { value: G.settings.music, onInput: v => G.settings.music = v });
@@ -154,17 +121,17 @@ const Settings = {
       Steps(n.querySelector('#st-gfx'), ['Low', 'Medium', 'High', 'Ultra'], 3, i => { G.settings.quality = ['Low', 'Medium', 'High', 'Ultra'][i]; });
       Steps(n.querySelector('#st-ara'), ['Off', 'Mild', 'Moderate', 'Full Safe'], 0, i => { G.settings.arachno = i; });
       n.addEventListener('click', e => {
-        const g = e.target.closest('[data-tg]'); if (g) { const k = g.dataset.tg; G.settings[k] = !G.settings[k]; g.classList.toggle('on', !!G.settings[k]); Snd.click(); if (k === 'vines') HUD.vines(); if (k === 'particles') S.quality = G.settings.particles ? .6 : .001; if (k === 'pvp') Notify.toast({ kind: G.settings.pvp ? 'tank' : 'ok', title: G.settings.pvp ? 'PvP enabled' : 'PvP disabled', sub: G.settings.pvp ? 'Other players can fight you in the Wilds' : 'You are safe from other players', key: 'pvp' }); return; }
+        const g = e.target.closest('[data-tg]'); if (g) { const k = g.dataset.tg; G.settings[k] = !G.settings[k]; g.classList.toggle('on', !!G.settings[k]); Snd.click(); if (k === 'vines') HUD.vines(); if (k === 'particles') S.quality = G.settings.particles ? .6 : .001; if (k === 'pvp') Notify.toast({ kind: G.settings.pvp ? 'pvp' : 'safe', title: G.settings.pvp ? 'PvP Enabled' : 'PvP Disabled', sub: G.settings.pvp ? 'Other players can fight you in the Wilds' : 'You are safe from other players', key: 'pvp', replace: true }); return; }
         if (e.target.closest('[data-redeem]')) Settings.redeem();
-        if (e.target.closest('[data-credits]')) { Snd.click(); Notify.toast({ kind: 'info', title: 'Credits', sub: 'Made with love by the Build a Terrarium team', key: 'cr' }); }
       });
+      n.querySelectorAll('.set-col').forEach((col, c) => [...col.children].forEach((r, j) => r.style.setProperty('--i', j + c * .5)));
       const inp = n.querySelector('#code-in'); inp.addEventListener('keydown', e => { if (e.key === 'Enter') Settings.redeem(); e.stopPropagation(); }); inp.addEventListener('input', e => e.target.value = e.target.value.toUpperCase());
     },
   },
   used: new Set(),
   redeem() {
     const inp = $('#code-in'), v = inp.value.trim().toUpperCase(), res = $('#code-res'), valid = { TERRARIUM: 5000, MOSSY: 2500, HELLO: 1000 };
-    const show = (cls, txt) => { res.className = 'cres show ' + cls; res.innerHTML = (cls === 'good' ? FI.check(26) : FI.warn(26)) + T(txt, { fs: 22, tf: cls === 'good' ? 'green' : 'red' }); anim(res, [{ transform: 'translateY(6px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { dur: 240, ease: 'back', fill: 'none' }); };
+    const show = (cls, txt) => { clearTimeout(this._rt); res.className = 'cres show ' + cls; res.innerHTML = (cls === 'good' ? FI.check(30) : FI.warn(30)) + T(txt, { fs: 24, tf: cls === 'good' ? 'green' : 'white' }); anim(res, [{ transform: 'translate(-50%, 10px) scale(.9)', opacity: 0 }, { transform: 'translate(-50%, 0)', opacity: 1 }], { dur: 260, ease: 'back', fill: 'none' }); this._rt = setTimeout(() => res.classList.remove('show'), 2600 / S.speed); };
     const bad = t => { Snd.error(); inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); show('bad', t); };
     if (!v) return bad('Type a code first'); if (this.used.has(v)) return bad('You already used that code');
     if (valid[v]) { this.used.add(v); const [x, y] = centerOf($('.redeem')); Snd.claim(); FX.confetti(x, y, ['#ffd54a', '#8aff2a', '#fff'], 20, 200, .7); show('good', `Redeemed! +${fmt(valid[v])} Shillings`); setTimeout(() => Cash.add(valid[v]), 300 / S.speed); inp.value = ''; return; }
@@ -179,15 +146,19 @@ function MiniSlider(host, { value, onInput }) {
   const set = x => { x = clamp(Math.round(x), 0, 100); if (x === cur) return; cur = x; show(); if (Math.abs(cur - last) >= 5) { last = cur; Snd.tick(cur / 100); } onInput(cur); };
   const at = e => { const r = t.getBoundingClientRect(); return clamp((e.clientX - r.left) / r.width, 0, 1) * 100; };
   drag(t, { start: e => { host.classList.add('active'); set(at(e)); }, move: e => set(at(e)), end: () => host.classList.remove('active') }); show();
+  host._intro = () => { const target = cur, row = host.closest('.stg'), delay = (parseFloat(row && row.style.getPropertyValue('--i')) || 0) * 55 + 160; cur = 0; show();
+    setTimeout(() => { const t0 = performance.now(), D = 520 / S.speed; const f = Loop.add(() => { const p = clamp((performance.now() - t0) / D, 0, 1); cur = target * (1 - Math.pow(1 - p, 3)); show(); if (p >= 1) { cur = target; show(); Loop.del(f); } }); }, delay / S.speed); };
 }
 function Steps(host, labels, idx, onChange) {
   const n = labels.length;
-  host.innerHTML = `<div class="stp"><div class="stt"><div class="stf"></div>${labels.map((l, i) => `<i class="sn" style="left:${i / (n - 1) * 100}%"></i>`).join('')}<div class="sk"></div></div><div class="sls">${labels.map((l, i) => `<span data-i="${i}">${T(l, { fs: 13, tf: 'cream' })}</span>`).join('')}</div></div>`;
+  host.innerHTML = `<div class="stp"><div class="stt"><div class="stf"></div>${labels.map((l, i) => `<i class="sn" style="left:${i / (n - 1) * 100}%"></i>`).join('')}<div class="sk"></div></div><div class="sls">${labels.map((l, i) => `<span data-i="${i}">${T(l, { fs: 18 })}</span>`).join('')}</div></div>`;
   const t = host.querySelector('.stt'), f = host.querySelector('.stf'), k = host.querySelector('.sk');
   const show = () => { const p = idx / (n - 1) * 100; f.style.width = p + '%'; k.style.left = p + '%'; host.querySelectorAll('.sls span').forEach((s, i) => s.classList.toggle('on', i === idx)); };
   const set = i => { i = clamp(i, 0, n - 1); if (i === idx) return; idx = i; show(); Snd.tick(i / (n - 1)); onChange(i); };
   const at = e => { const r = t.getBoundingClientRect(); return Math.round(clamp((e.clientX - r.left) / r.width, 0, 1) * (n - 1)); };
   drag(t, { start: e => set(at(e)), move: e => set(at(e)) }); host.querySelectorAll('.sls span').forEach(s => s.addEventListener('click', () => set(+s.dataset.i))); show();
+  host._intro = () => { const keep = idx, row = host.closest('.stg'), delay = (parseFloat(row && row.style.getPropertyValue('--i')) || 0) * 55 + 200; f.style.transition = k.style.transition = 'none'; f.style.width = '0%'; k.style.left = '0%'; void f.offsetWidth;
+    setTimeout(() => { f.style.transition = `width ${480 / S.speed}ms cubic-bezier(.22,1,.36,1)`; k.style.transition = `left ${480 / S.speed}ms cubic-bezier(.22,1,.36,1)`; idx = keep; show(); setTimeout(() => { f.style.transition = k.style.transition = ''; }, 520 / S.speed); }, delay / S.speed); };
 }
 Panels.register(Settings.def);
 
@@ -218,7 +189,7 @@ const Welcome = {
     const dlg = html(`<div class="dlg wb-dlg" style="width:640px"><div class="skin purple wb-head"><div class="content" style="justify-content:center">${T('Welcome back!', { fs: 54 })}</div></div>
       <div class="wb-body studs"><div class="wb-watch stg">${IMG('voxel/PocketWatch', 'width:150px;height:150px', 'icon lg wbw')}</div>${T('You were away for', { fs: 28, tf: 'cream' })}${T('2h 14m', { fs: 48, tf: 'gold' })}${T('Your terrarium earned', { fs: 28, tf: 'cream' })}
         <div class="wb-amt">${IMG('voxel/Shillings_Tier2', 'width:84px;height:84px')}<span id="wb-n">${T('0', { fs: 78, tf: 'gold' })}</span></div>
-        <div class="wb-btns">${skin('green', T('Collect', { fs: 46 }), { btn: 1, cls: 'wbb', attrs: 'data-col="1"' })}${skin('gold', `${T('Collect x2', { fs: 38 })}${robuxBtn(30, '#3a2a00')}${T('49', { fs: 36 })}`, { btn: 1, cls: 'wbb', attrs: 'data-col="2"' })}</div></div></div>`);
+        <div class="wb-btns">${skin('green', T('Collect', { fs: 46 }), { btn: 1, cls: 'wbb', attrs: 'data-col="1"' })}${skin('gold', `${T('Collect x2', { fs: 38 })}${rbxIcon(30)}${T('49', { fs: 36 })}`, { btn: 1, cls: 'wbb', attrs: 'data-col="2"' })}</div></div></div>`);
     Overlay.show(dlg, { closable: false }); dlg.querySelectorAll('.stg').forEach((e, i) => e.style.setProperty('--i', i)); Snd.open();
     setTimeout(() => countTo($('#wb-n .t', dlg), 0, amt, 1500, commas), 400 / S.speed);
     let tk = 0; const lp = Loop.add(dt => { tk += dt; if (tk > .07) { tk = 0; Snd.tick(Math.random()); } }); setTimeout(() => Loop.del(lp), 1500 / S.speed);

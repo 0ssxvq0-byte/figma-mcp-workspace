@@ -6,16 +6,19 @@
 const TOAST = {   // flat glyph (fi) unless an icon asset is given
   egg: { c: 'green', icon: 'voxel/Egg_Moss' }, species: { c: 'blue', icon: 'voxel/FieldGuide' }, money: { c: 'red', fi: 'warn' },
   tank: { c: 'red', fi: 'warn' }, inv: { c: 'red', fi: 'warn' }, ok: { c: 'green', fi: 'check' }, info: { c: 'blue', fi: 'info' },
-  shop: { c: 'orange', icon: 'voxel/Decor_Fern' }, gift: { c: 'gold', icon: 'misc/gift' }, code: { c: 'purple', icon: 'misc/ticket' },
+  shop: { c: 'orange', icon: 'voxel/Decor_Fern' }, pvp: { c: 'red', icon: 'voxel/PvP_Swords' }, safe: { c: 'green', icon: 'voxel/Safe_Shield' }, gift: { c: 'gold', icon: 'pk/gift' }, code: { c: 'purple', icon: 'pk/codes' },
 };
 const Notify = {
   live: [],
   toast(o) {
-    const k = TOAST[o.kind || 'info'], key = o.key || o.title;
+    const k = o.color ? { c: o.color, icon: o.icon } : (TOAST[o.kind || 'info'] || TOAST.info), key = o.key || o.title;
     const dup = this.live.find(t => t.key === key);
+    if (dup && o.replace) { dup.el.className = `toast strip sm tk-${k.c}`; const art2 = (o.icon || k.icon) ? IMG(o.icon || k.icon, 'width:38px;height:38px') : (FI[k.fi] || FI.info)(34);
+      dup.el.querySelector('.srow1').innerHTML = `${art2}<div class="ttxt">${T(o.title, { fs: 25 })}${o.sub ? T(o.sub, { fs: 17, tf: 'cream', cls: 'sub' }) : ''}</div><div class="tcount"></div>`; dup.count = dup.el.querySelector('.tcount');
+      anim(dup.el, [{ transform: 'scale(.96)', filter: 'brightness(1.6)' }, { transform: 'none', filter: 'none' }], { dur: 260, ease: 'out', fill: 'none' }); dup.restart(); Snd.toast(); return dup; }
     if (dup) { dup.n++; dup.count.textContent = 'x' + dup.n; dup.count.classList.add('on'); dup.el.classList.remove('shake'); void dup.el.offsetWidth; dup.el.classList.add('shake'); dup.restart(); Snd.tick(.4); return; }
-    const art = o.icon ? IMG(o.icon, 'width:38px;height:38px') : (FI[k.fi] || FI.info)(34);
-    const slot = html(`<div class="toast-slot"><div class="tw"><div class="toast strip sm tk-${k.c}"><div class="srow1">${art}<div class="ttxt">${T(o.title, { fs: 25 })}${o.sub ? T(o.sub, { fs: 17, tf: 'cream', cls: 'sub' }) : ''}</div><div class="tcount"></div></div></div></div></div>`);
+    const art = (o.icon || k.icon) ? IMG(o.icon || k.icon, 'width:38px;height:38px') : (FI[k.fi] || FI.info)(34);
+    const slot = html(`<div class="toast-slot"><div class="twrap"><div class="toast strip sm tk-${k.c}"><div class="srow1">${art}<div class="ttxt">${T(o.title, { fs: 25 })}${o.sub ? T(o.sub, { fs: 17, tf: 'cream', cls: 'sub' }) : ''}</div><div class="tcount"></div></div></div></div></div>`);
     const el = slot.querySelector('.toast'), count = slot.querySelector('.tcount');
     const rec = { key, n: 1, el, count, slot };
     const dur = o.dur || 3400;
@@ -51,7 +54,7 @@ const Notify = {
   },
   announce(who, species) {
     const col = RCOL[species.rar];
-    const n = html(`<div class="banner ann" style="--rc:${col}"><div class="ann-in">${IMG('misc/star', 'width:40px;height:40px;filter:none')}
+    const n = html(`<div class="banner ann" style="--rc:${col}"><div class="ann-in">${IMG('pk/star', 'width:40px;height:40px;filter:none')}
       ${T(who + ' hatched a', { fs: 30 })}${T(RNAME[species.rar] + ' ' + species.name + '!', { fs: 34, st: `--tf:linear-gradient(180deg,${RLIGHT[species.rar]},${col} 55%,${RDARK[species.rar]})` })}
       ${IMG(species.icon, 'width:46px;height:46px;margin:-4px 0')}</div><i class="shine"></i></div>`);
     this.banner(n, 4800); Snd.fanfare(RAR.indexOf(species.rar));

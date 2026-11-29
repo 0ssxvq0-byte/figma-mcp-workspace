@@ -42,3 +42,11 @@
 .dcard.claimed.stamping .dstamp { animation: stampin calc(420ms / var(--spd)) var(--e-back) both; }
 @keyframes stampin { from { transform: scale(3.4) rotate(-40deg); opacity: 0; } to { transform: scale(1) rotate(-8deg); opacity: 1; } }
 .dcard.claimed:not(.stamping) .dstamp { transition: none; }
+
+/* polish: calm locked bars (the claimable card is the loud one), OP as a corner ribbon, gentle hover lift */
+.dstat.dlock .content { gap: 8px; } .dstat.dlock { opacity: .92; }
+.op { right: -10px; top: -14px; transform: rotate(14deg); padding: 2px 14px 6px; border-radius: 12px; border: 4px solid var(--ink); background: linear-gradient(180deg, #ffe45c, #ffbf1f); box-shadow: 0 4px 0 var(--ink); }
+@keyframes opw { 50% { transform: rotate(10deg) scale(1.08); } }
+.dcard .dsk { transition: transform var(--d-hover) var(--e-out), filter var(--d-hover); }
+.dcard.ready:hover .dsk { transform: translateY(-5px); }
+.dcard.claimed .dsk { filter: saturate(.55) brightness(.85); }

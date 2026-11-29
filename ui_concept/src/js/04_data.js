@@ -11,7 +11,7 @@ const RDARK = { common: '#8c8672', uncommon: '#4a7c3c', rare: '#2f5f94', epic: '
 const RSTARS = { common: 1, uncommon: 2, rare: 3, epic: 4, legendary: 5, mythic: 5 };
 const JOBS = {
   cleaner: { label: 'CLEANER', icon: 'fluent/broom', fx: 'Eats waste' }, forager: { label: 'FORAGER', icon: 'fluent/herb', fx: 'Finds extra Shillings' },
-  hunter: { label: 'HUNTER', icon: 'fluent/bullseye', fx: 'Eats excess insects' }, pollinator: { label: 'POLLINATOR', icon: 'fluent/blossom', fx: 'Boosts plant growth' },
+  hunter: { label: 'HUNTER', icon: 'fluent/bullseye', fx: 'Eats excess insects' }, pollinator: { label: 'POLLINATOR', icon: 'voxel/Event_Blossom', fx: 'Boosts plant growth' },
   keystone: { label: 'KEYSTONE', icon: 'fluent/gem_stone', fx: 'Boosts Bioactivity' },
 };
 // name, rarity, icon, found, job
@@ -104,11 +104,11 @@ const AREAS = {
 
 // weather / daily themes. They drive the shop background, the world sky and the HUD event list.
 const THEMES = {
-  day: { name: 'Clear Day', icon: 'fluent/sun', sky: ['#6cc4ff', '#cfeeff'], tint: 'rgba(255,230,160,.0)', body: ['#173324', '#102a1c'], accent: '#ffe27a' },
+  day: { name: 'Clear Day', icon: 'voxel/Event_ClearDay', sky: ['#6cc4ff', '#cfeeff'], tint: 'rgba(255,230,160,.0)', body: ['#173324', '#102a1c'], accent: '#ffe27a' },
   night: { name: 'Night Time', icon: 'voxel/Event_NightTime', sky: ['#0b1432', '#2a3f78'], tint: 'rgba(20,40,110,.30)', body: ['#0f1c30', '#0a1424'], accent: '#9fb8ff' },
-  snow: { name: 'Snowfall', icon: 'fluent/cloud', sky: ['#a8c4e0', '#eaf4ff'], tint: 'rgba(190,225,255,.20)', body: ['#1b3140', '#14273a'], accent: '#d8f0ff' },
+  snow: { name: 'Snowfall', icon: 'voxel/Event_Snowfall', sky: ['#a8c4e0', '#eaf4ff'], tint: 'rgba(190,225,255,.20)', body: ['#1b3140', '#14273a'], accent: '#d8f0ff' },
   toxic: { name: 'Toxic Rain', icon: 'voxel/Event_ToxicRain', sky: ['#35502a', '#8aa84a'], tint: 'rgba(120,230,60,.16)', body: ['#16301a', '#0f2410'], accent: '#a6ff4a' },
-  blossom: { name: 'Blossom Bloom', icon: 'fluent/blossom', sky: ['#ffc2dc', '#fff0f6'], tint: 'rgba(255,170,210,.16)', body: ['#33202e', '#261622'], accent: '#ff9fc9' },
+  blossom: { name: 'Blossom Bloom', icon: 'voxel/Event_Blossom', sky: ['#ffc2dc', '#fff0f6'], tint: 'rgba(255,170,210,.16)', body: ['#33202e', '#261622'], accent: '#ff9fc9' },
 };
 
 // ---------------------------------------------------------------------------------------------
