@@ -6,19 +6,19 @@
 const TOAST = {   // flat glyph (fi) unless an icon asset is given
   egg: { c: 'green', icon: 'voxel/Egg_Moss' }, species: { c: 'blue', icon: 'voxel/FieldGuide' }, money: { c: 'red', fi: 'warn' },
   tank: { c: 'red', fi: 'warn' }, inv: { c: 'red', fi: 'warn' }, ok: { c: 'green', fi: 'check' }, info: { c: 'blue', fi: 'info' },
-  shop: { c: 'orange', icon: 'voxel/Decor_Fern' }, pvp: { c: 'red', icon: 'voxel/PvP_Swords' }, safe: { c: 'green', icon: 'voxel/Safe_Shield' }, gift: { c: 'gold', icon: 'pk/gift' }, code: { c: 'purple', icon: 'pk/codes' },
+  shop: { c: 'orange', icon: 'voxel/Decor_Fern' }, pvp: { c: 'red', icon: 'pk/sword' }, safe: { c: 'green', icon: 'pk/shield' }, gift: { c: 'gold', icon: 'pk/gift' }, code: { c: 'purple', icon: 'pk/codes' },
 };
 const Notify = {
   live: [],
   toast(o) {
     const k = o.color ? { c: o.color, icon: o.icon } : (TOAST[o.kind || 'info'] || TOAST.info), key = o.key || o.title;
     const dup = this.live.find(t => t.key === key);
-    if (dup && o.replace) { dup.el.className = `toast strip sm tk-${k.c}`; const art2 = (o.icon || k.icon) ? IMG(o.icon || k.icon, 'width:38px;height:38px') : (FI[k.fi] || FI.info)(34);
-      dup.el.querySelector('.srow1').innerHTML = `${art2}<div class="ttxt">${T(o.title, { fs: 25 })}${o.sub ? T(o.sub, { fs: 17, tf: 'cream', cls: 'sub' }) : ''}</div><div class="tcount"></div>`; dup.count = dup.el.querySelector('.tcount');
+    if (dup && o.replace) { dup.el.className = `toast tns tk-${k.c}`; const art2 = (o.icon || k.icon) ? IMG(o.icon || k.icon, 'width:38px;height:38px') : (FI[k.fi] || FI.info)(34);
+      dup.el.querySelector('.srow1').innerHTML = `${art2}<div class="ttxt">${T(o.title, { fs: 24 })}${o.sub ? T(o.sub, { fs: 16, tf: 'cream', cls: 'sub' }) : ''}</div><div class="tcount"></div>`; dup.count = dup.el.querySelector('.tcount');
       anim(dup.el, [{ transform: 'scale(.96)', filter: 'brightness(1.6)' }, { transform: 'none', filter: 'none' }], { dur: 260, ease: 'out', fill: 'none' }); dup.restart(); Snd.toast(); return dup; }
     if (dup) { dup.n++; dup.count.textContent = 'x' + dup.n; dup.count.classList.add('on'); dup.el.classList.remove('shake'); void dup.el.offsetWidth; dup.el.classList.add('shake'); dup.restart(); Snd.tick(.4); return; }
     const art = (o.icon || k.icon) ? IMG(o.icon || k.icon, 'width:38px;height:38px') : (FI[k.fi] || FI.info)(34);
-    const slot = html(`<div class="toast-slot"><div class="twrap"><div class="toast strip sm tk-${k.c}"><div class="srow1">${art}<div class="ttxt">${T(o.title, { fs: 25 })}${o.sub ? T(o.sub, { fs: 17, tf: 'cream', cls: 'sub' }) : ''}</div><div class="tcount"></div></div></div></div></div>`);
+    const slot = html(`<div class="toast-slot"><div class="twrap"><div class="toast tns tk-${k.c}"><div class="srow1">${art}<div class="ttxt">${T(o.title, { fs: 24 })}${o.sub ? T(o.sub, { fs: 16, tf: 'cream', cls: 'sub' }) : ''}</div><div class="tcount"></div></div><i class="tn-line"></i></div></div></div>`);
     const el = slot.querySelector('.toast'), count = slot.querySelector('.tcount');
     const rec = { key, n: 1, el, count, slot };
     const dur = o.dur || 3400;
@@ -44,15 +44,15 @@ const Notify = {
     node.addEventListener('click', hide);
     return node;
   },
-  // PvP on / off and hatch announcements use the same plaque as every other top announcement
+  // PvP on / off and hatch announcements use the same top notice as everything else
   wilds(entering) {
     const e = entering;
-    this.plaque({ label: e ? 'DANGER ZONE' : 'SAFE ZONE', title: e ? 'PvP is ON' : 'PvP is OFF', sub: e ? "You've entered the Wilds" : "You're safe again", color: e ? 'red' : 'green', icon: IMG(e ? 'voxel/PvP_Swords' : 'voxel/Safe_Shield', '', 'icon'), ms: 3400 });
+    this.plaque({ label: e ? 'DANGER ZONE' : 'SAFE ZONE', title: e ? 'PvP is ON' : 'PvP is OFF', sub: e ? "You've entered the Wilds" : "You're safe again", color: e ? 'red' : 'green', icon: PK(e ? 'sword' : 'shield', 48), ms: 3400 });
     if (e) { Snd.boom(); this.vignette('#ff2a3a', .28); if (G.settings.shake) this.shakeScreen(3, 260); } else { Snd.shimmer(2); FX.sparkle(960, 190, 8, ['#b8f82e', '#ffffff', '#fff3a0']); }
   },
   announce(who, species) {
     const r = species.rar, col = RCOL[r];
-    this.plaque({ label: who + ' hatched', title: RNAME[r] + ' ' + species.name + '!', color: { c1: RLIGHT[r], c2: col, c3: RDARK[r], td: 'color-mix(in srgb, ' + RDARK[r] + ' 70%, #000)' }, icon: IMG(species.icon, '', 'icon'), ms: 4800 });
+    this.plaque({ label: who + ' hatched', title: RNAME[r] + ' ' + species.name + '!', color: { c2: col }, icon: IMG(species.icon, '', 'icon'), ms: 4800 });
     Snd.fanfare(RAR.indexOf(r));
     setTimeout(() => FX.confetti(960, 210, [col, '#fff3a0', '#ffffff', RLIGHT[r]], 36, 110, .7), 150 / S.speed);
   },
@@ -62,22 +62,17 @@ const Notify = {
       <div class="acard-t">${T(a.pvp ? 'DANGER ZONE' : 'NOW ENTERING', { fs: 20, tf: a.pvp ? 'red' : 'gold' })}${T(a.name, { fs: 46 })}</div></div></div>`);
     this.banner(n, 2300);
   },
-  // PLAQUE: the one top-announcement component (restock, zones, events, PvP, hatches, admin broadcasts).
-  // A glossy colour plaque that springs open from the centre, a round icon badge on its left, a dark label tab on its
-  // top edge, a big title with a colour-matched outline, and an optional sub line (with live timer) hanging below.
-  PLQ: { gold: ['#ffe866', '#ffc21f', '#f08c0a', '#6e3700'], green: ['#c8fb52', '#72d61a', '#2f9a0c', '#174705'], red: ['#ff8080', '#f2334a', '#b8102a', '#560312'],
-    purple: ['#ec96ff', '#b444f6', '#7a1ee0', '#36096a'], blue: ['#86e4ff', '#26a8f5', '#0d6fdd', '#062c66'] },
-  // TOP NOTICE: one compact bar for every top announcement (restock, zones, events, PvP, hatches, admin broadcasts).
-  // Dark panel like the rest of the UI, a small coloured icon tile, a tiny label over the title, an optional timer chip,
-  // and a thin bar along the bottom that drains while it is shown.
+  // TOP NOTICE: every top announcement (restock, zones, events, PvP, hatches, admin broadcasts).
+  // No box and no plaque: a soft dark band that fades out at both ends (the look you liked in round 3), a 2.5D icon,
+  // a small accent label over a clean title, and one accent hairline under it that shrinks to the centre while it is up.
+  ACC: { gold: '#ffd23a', green: '#8ae712', red: '#ff4a5c', purple: '#c070ff', blue: '#2fb6ff', orange: '#ff9a1a' },
   plaque({ label = '', title, sub = '', color = 'gold', icon = '', ms = 3400, timer = 0 }) {
-    const c = typeof color === 'string' ? this.PLQ[color] || this.PLQ.gold : [color.c1, color.c2, color.c3, color.td];
-    const st = `--p1:${c[0]};--p2:${c[1]};--p3:${c[2]};--pd:${c[3]};--ms:${ms / S.speed}ms`;
-    const n = html(`<div class="banner ntf" style="${st}"><div class="ntf-in">
-      <div class="ntf-ico">${icon || PK('megaphone', 34)}</div>
-      <div class="ntf-txt">${label ? T(label.toUpperCase(), { fs: 13, cls: 'ntf-l l' }) : ''}${T(title, { fs: 26, cls: 'ntf-t l' })}</div>
-      ${sub || timer ? `<div class="ntf-sub">${sub ? T(sub, { fs: 16, tf: 'cream' }) : ''}${timer ? `<span class="s-timer">${T(Timers.fmtMS(timer), { fs: 17, tf: 'gold' })}</span>` : ''}</div>` : ''}
-      <i class="ntf-bar"></i></div></div>`);
+    const acc = typeof color === 'string' ? this.ACC[color] || this.ACC.gold : color.c2;
+    const n = html(`<div class="banner tn" style="--tc:${acc};--ms:${ms / S.speed}ms"><div class="tn-band">
+      ${icon ? `<div class="tn-ico">${icon}</div>` : ''}
+      <div class="tn-txt">${label ? T(label.toUpperCase(), { fs: 15, cls: 'tn-l l' }) : ''}<div class="tn-row">${T(title, { fs: 30, cls: 'tn-t l' })}
+      ${sub || timer ? `<span class="tn-sub">${sub ? T(sub, { fs: 18, tf: 'cream' }) : ''}${timer ? `<span class="s-timer">${T(Timers.fmtMS(timer), { fs: 19, tf: 'gold' })}</span>` : ''}</span>` : ''}</div></div>
+      <i class="tn-line"></i></div></div>`);
     this.banner(n, ms);
     if (timer) { const t0 = Date.now(), tt = n.querySelector('.s-timer .t'); const iv = setInterval(() => { if (!n.isConnected) return clearInterval(iv); setT(tt, Timers.fmtMS(Math.max(0, timer - (Date.now() - t0) / 1000))); }, 250); }
     return n;
