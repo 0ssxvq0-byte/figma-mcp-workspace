@@ -168,7 +168,7 @@ const Shop = {
   },
   restock(announce) {
     G.shop.items = this.pickItems();
-    if (announce) { Snd.shimmer(2); Snd.shimmer(1); Notify.strip({ label: 'THE KEEPER', title: 'The Keeper has restocked his shop!', sub: 'Next restock in', timer: 300, color: 'gold', icon: IMG('voxel/Decor_Fern', 'width:50px;height:50px'), ms: 4200 }); }
+    if (announce) { Snd.shimmer(2); Snd.shimmer(1); Notify.strip({ label: 'THE KEEPER', title: 'Fresh stock is in!', sub: 'Next restock in', timer: 300, color: 'gold', icon: IMG('voxel/Keeper', '', 'icon'), ms: 4200 }); }
     if (Panels.cur === 'keeper' && this.tab === 'rotating') {
       const rows = $$('#shop-grid .srow');
       rows.forEach((r, i) => setTimeout(() => r.classList.add('rout'), i * 40 / S.speed));

@@ -101,7 +101,7 @@ const Admin = {
       if (!msg) { Snd.error(); inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); inp.focus(); return; }
       pop(); Snd.buy(); inp.value = ''; const g = this.scope === 'global';
       this.status(g ? 'Sent to every server' : 'Sent to this server');
-      Notify.strip({ label: g ? 'GLOBAL ANNOUNCEMENT' : 'SERVER MESSAGE', title: msg, color: g ? 'purple' : 'blue', icon: PK('megaphone', 50), ms: 4200 });
+      Notify.strip({ label: g ? 'GLOBAL ANNOUNCEMENT' : 'SERVER MESSAGE', title: msg, color: g ? 'purple' : 'blue', icon: PK('megaphone', 80), ms: 4200 });
       return;
     }
     if (k === 'ev') { pop(); Snd.click();

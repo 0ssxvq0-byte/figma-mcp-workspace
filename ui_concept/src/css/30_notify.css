@@ -90,3 +90,53 @@
 
 /* hatch text popup (below Legendary): rarity-coloured strip */
 .tk-common { --tc: #c9d2da; } .tk-uncommon { --tc: #8ae712; } .tk-rare { --tc: #2fb6ff; } .tk-epic { --tc: #c070ff; }
+
+/* ======================================================================
+   PLAQUE: every top announcement (restock, zones, events, PvP, hatches, admin broadcasts)
+   ====================================================================== */
+.banner.plq { left: 0; right: 0; top: 166px; width: auto; height: auto; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; background: none; border: 0; box-shadow: none; overflow: visible;
+  pointer-events: none; transform: none; opacity: 1; transition: none; }
+.banner.plq.out { transform: translateY(-26px); opacity: 0; transition: transform calc(300ms / var(--spd)) var(--e-in), opacity calc(260ms / var(--spd)); }
+.plq-body { position: relative; pointer-events: auto; min-width: 560px; height: 88px; padding: 0 64px; display: flex; align-items: center; justify-content: center; border-radius: 22px;
+  border: 3px solid var(--ink); background: linear-gradient(180deg, var(--p1) 0%, var(--p2) 50%, var(--p3) 100%);
+  box-shadow: 0 6px 0 var(--ink), 0 16px 26px rgba(0,0,0,.35), inset 0 -7px 0 rgba(0,0,0,.16), inset 0 0 0 2px rgba(255,255,255,.28);
+  transform: scale(.3, .5); opacity: 0; transition: transform calc(460ms / var(--spd)) var(--e-back), opacity calc(150ms / var(--spd)); }
+.banner.plq.in .plq-body { transform: none; opacity: 1; }
+.plq.has-ico .plq-body { padding-left: 116px; }
+.plq-fx { position: absolute; inset: 0; border-radius: 19px; overflow: hidden; pointer-events: none; }
+.plq-stripes { position: absolute; inset: 0; background: repeating-linear-gradient(115deg, rgba(255,255,255,.13) 0 20px, transparent 20px 40px); background-size: 80px 100%; animation: plqst calc(2.2s / var(--spd)) linear infinite; }
+@keyframes plqst { to { background-position: 80px 0; } }
+.plq-gloss { position: absolute; left: 6px; right: 6px; top: 4px; height: 42%; border-radius: 16px 16px 50% 50% / 16px 16px 14px 14px; background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.06)); }
+.plq-shine { position: absolute; top: -20%; bottom: -20%; left: -30%; width: 18%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.7), transparent); transform: skewX(-18deg); opacity: 0; }
+.banner.plq.in .plq-shine { animation: plqshine calc(900ms / var(--spd)) var(--e-out) calc(420ms / var(--spd)); }
+@keyframes plqshine { 0% { left: -30%; opacity: 1; } 100% { left: 120%; opacity: 1; } }
+/* title: white with a colour-matched outline and a solid drop, so it reads like part of the plaque */
+.plq-t { position: relative; z-index: 2; letter-spacing: .02em; --tf: linear-gradient(180deg, #ffffff 0%, #ffffff 56%, color-mix(in srgb, var(--p1) 45%, #fff) 100%); opacity: 0; transform: translateY(10px) scale(.92);
+  transition: opacity calc(240ms / var(--spd)) calc(110ms / var(--spd)), transform calc(380ms / var(--spd)) var(--e-back) calc(110ms / var(--spd)); }
+.plq-t > .o { -webkit-text-stroke: 7px var(--pd); color: var(--pd); text-shadow: 0 4px 0 var(--pd), 0 5px 10px rgba(0,0,0,.25); }
+.banner.plq.in .plq-t { opacity: 1; transform: none; }
+/* label: a dark tab on the top edge */
+.plq-label { position: absolute; z-index: 3; left: 50%; top: -17px; padding: 3px 18px 4px; border-radius: 12px; background: linear-gradient(180deg, #24304a, #10162a); border: 2.5px solid var(--ink); box-shadow: 0 3px 0 rgba(0,0,0,.35);
+  white-space: nowrap; transform: translate(-50%, 8px); opacity: 0; transition: transform calc(320ms / var(--spd)) var(--e-back) calc(190ms / var(--spd)), opacity calc(200ms / var(--spd)) calc(190ms / var(--spd)); }
+.plq.has-ico .plq-label { left: calc(50% + 26px); }
+.plq-lt { letter-spacing: .16em; --tf: linear-gradient(180deg, #fff, var(--p1)); }
+.banner.plq.in .plq-label { transform: translate(-50%, 0); opacity: 1; }
+/* icon badge on the left, overlapping the edge */
+.plq-ico { position: absolute; z-index: 4; left: -28px; top: 50%; width: 120px; height: 120px; margin-top: -60px; border-radius: 50%; border: 3px solid var(--ink); display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 40% 32%, #ffffff 0%, var(--p1) 34%, var(--p2) 70%, var(--p3) 100%); box-shadow: 0 6px 0 var(--ink), 0 10px 18px rgba(0,0,0,.3), inset 0 -7px 0 rgba(0,0,0,.18);
+  transform: scale(0); transition: transform calc(440ms / var(--spd)) var(--e-back) calc(150ms / var(--spd)); }
+.banner.plq.in .plq-ico { transform: none; }
+.plq-ico > i { position: absolute; inset: -22px; z-index: -1; border-radius: 50%; background: repeating-conic-gradient(rgba(255,255,255,.5) 0 9deg, transparent 9deg 30deg);
+  -webkit-mask: radial-gradient(circle, #000 40%, transparent 70%); mask: radial-gradient(circle, #000 40%, transparent 70%); animation: spin calc(9s / var(--spd)) linear infinite; }
+.plq-ico .icon, .plq-ico .pk { position: relative; width: 88px !important; height: 88px !important; filter: drop-shadow(0 4px 0 rgba(0,0,0,.25)); animation: plqbob calc(2.2s / var(--spd)) ease-in-out infinite; }
+@keyframes plqbob { 50% { translate: 0 -4px; } }
+/* little leaves sprouting from the top corners (nature theme) */
+.plq-leaf { position: absolute; z-index: 1; top: -15px; width: 42px; height: 26px; transform: scale(0); transition: transform calc(360ms / var(--spd)) var(--e-back) calc(260ms / var(--spd)); }
+.plq-leaf svg { width: 100%; height: 100%; display: block; }
+.plq-leaf.l { left: 16px; } .plq.has-ico .plq-leaf.l { left: 98px; } .plq-leaf.r { right: 16px; }
+.plq-leaf.l svg { transform: scaleX(-1); }
+.banner.plq.in .plq-leaf { transform: none; }
+/* sub line hangs under the plaque */
+.plq-sub { pointer-events: auto; margin-top: 12px; display: flex; align-items: center; gap: 10px; padding: 4px 20px 6px; border-radius: 16px; background: rgba(10,16,24,.82); border: 2.5px solid rgba(0,0,0,.6); box-shadow: 0 4px 10px rgba(0,0,0,.3);
+  opacity: 0; transform: translateY(-12px); transition: opacity calc(240ms / var(--spd)) calc(240ms / var(--spd)), transform calc(360ms / var(--spd)) var(--e-out) calc(240ms / var(--spd)); }
+.banner.plq.in .plq-sub { opacity: 1; transform: none; }
