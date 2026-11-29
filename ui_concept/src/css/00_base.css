@@ -172,3 +172,7 @@ body.sb-hidden #sbToggle { right: 8px; }
 #sidebar input[type=range] { width: 130px; accent-color: #6d96ff; }
 #sidebar select { background: #17233a; color: #dbe7ff; border: 1px solid #263756; border-radius: 6px; padding: 4px 6px; font: inherit; }
 #sidebar kbd { background: #1d2c47; border: 1px solid #2c4068; border-radius: 4px; padding: 0 5px; font-size: 11px; }
+
+/* flat icons (Robux-reference style) carry no outline in the art; on a surface they get the same soft ink drop as text */
+.pk:not(.pk3d) { filter: drop-shadow(0 2px 0 rgba(11,15,29,.6)) drop-shadow(0 0 1.2px rgba(11,15,29,.7)); }
+.pk.pk3d { filter: drop-shadow(0 3px 2px rgba(0,0,0,.3)); }

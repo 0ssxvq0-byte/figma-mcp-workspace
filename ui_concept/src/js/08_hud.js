@@ -133,9 +133,9 @@ const Area = {
   set(id, instant) {
     const prev = G.area; G.area = id; G.pvp = id === 'wilds';
     World.set(id, G.theme, instant); if (instant) return;
-    if (id === 'wilds') { Notify.zone('The Wilds', 'PvP is on', 'red'); Snd.boom(); if (G.settings.shake) Notify.shakeScreen(3, 260); }
-    else if (prev === 'wilds') Notify.zone('Safe Zone', 'PvP is off', 'green');
-    else if (id !== 'plot') Notify.zone(AREAS[id].name.replace(/^The /, ''), '', 'gold');
+    if (id === 'wilds') { Notify.zone('The Wilds', 'PvP is on', 'red', 'voxel/PvP_Swords'); Snd.boom(); if (G.settings.shake) Notify.shakeScreen(3, 260); }
+    else if (prev === 'wilds') Notify.zone('Safe Zone', 'PvP is off', 'green', 'voxel/Safe_Shield');
+    else if (id !== 'plot') Notify.zone(AREAS[id].name.replace(/^The /, ''), '', 'gold', AREAS[id].icon);
   },
 };
 

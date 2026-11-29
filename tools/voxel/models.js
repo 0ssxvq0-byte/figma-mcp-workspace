@@ -746,7 +746,50 @@ function pocketWatch() {
   return { voxels: g.v, view: { rx: .14, ry: -.4 } };
 }
 
+// ---------------------------------------------------------------- UI 3D icons (same renderer + lighting as the shop items)
+function giftBox() {
+  const g = new Grid(901), W = 14, H = 10, D = 12, P = '#a64cf0', PD = '#7a2ad0', R = '#ffd23a', RD = '#e8a414';
+  for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) for (let z = 0; z < D; z++) {
+    const rib = (x === 6 || x === 7) || (z === 5 || z === 6);
+    g.set(x, y, z, rib ? g.jitter(y < 1 ? RD : R, .05) : g.jitter(y < 1 ? PD : P, .06));
+  }
+  for (let x = -1; x <= W; x++) for (let y = H; y < H + 3; y++) for (let z = -1; z <= D; z++) {       // lid
+    const rib = (x === 6 || x === 7) || (z === 5 || z === 6);
+    g.set(x, y, z, rib ? g.jitter(R, .05) : g.jitter(y === H ? PD : '#b866ff', .06));
+  }
+  // bow: two loops + knot on top
+  const loop = sgn => { for (let a = 0; a < 26; a++) { const t = a / 26 * Math.PI * 2, x = 6.5 + sgn * (3 + Math.cos(t) * 2.6), y = H + 5 + Math.sin(t) * 2.4; for (let z = 4; z <= 7; z++) g.set(Math.round(x), Math.round(y), z, g.jitter(a % 6 ? R : RD, .04)); } };
+  loop(-1); loop(1);
+  for (let x = 6; x <= 7; x++) for (let y = H + 3; y <= H + 6; y++) for (let z = 4; z <= 7; z++) g.set(x, y, z, RD);
+  return { voxels: g.v, view: { rx: .34, ry: -.42 } };
+}
+function calendar3d() {
+  const g = new Grid(902), W = 16, H = 16, D = 3;
+  for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) for (let z = 0; z < D; z++) {
+    if ((x === 0 || x === W - 1) && (y === 0 || y === H - 1)) continue;
+    g.set(x, y, z, y >= H - 5 ? g.jitter(y === H - 5 ? '#c41d2e' : '#ef3446', .05) : g.jitter('#f4f6f8', .03));
+  }
+  for (const rx of [4, 11]) for (let y = H - 3; y <= H + 1; y++) for (let x = rx; x <= rx + 1; x++) g.set(x, y, D, y > H - 1 ? '#c9d2dc' : '#9aa6b2');   // rings
+  const F = { 3: ['XXX', '..X', '.XX', '..X', 'XXX'], 1: ['.X.', 'XX.', '.X.', '.X.', 'XXX'] };
+  // big blocky "31": each font pixel = 2x2 voxels, stamped one voxel proud of the page
+  [[3, 1], [1, 9]].forEach(([dgt, ox]) => F[dgt].forEach((row, i) => [...row].forEach((c, j) => { if (c !== 'X') return; for (const dx of [0, 1]) for (const dy of [0, 1]) g.set(ox + j * 2 + dx, 9 - i * 2 + dy, D, '#2b3352'); })));
+  return { voxels: g.v, view: { rx: .26, ry: -.36 } };
+}
+function potion3d(col) {
+  const g = new Grid(903), L = mix(col, '#ffffff', .45);
+  ball(g, 0, 0, 0, 6.6, (x, y, z) => (x - y < -6 && z > 1) ? L : g.jitter(y > 2 ? mix(col, '#ffffff', .18) : col, .06));
+  for (let x = -2; x <= 1; x++) for (let y = 6; y <= 10; y++) for (let z = -2; z <= 1; z++) g.set(x, y, z, (x === -2 || z === 1) ? '#e8f8ff' : '#bfe6f6');   // glass neck
+  for (let x = -3; x <= 2; x++) for (let y = 11; y <= 12; y++) for (let z = -3; z <= 2; z++) g.set(x, y, z, g.jitter('#a8682e', .08));                // cork
+  for (const [x, y, z] of [[-3, 3, 6], [-4, 2, 5], [-3, 2, 6], [-4, 3, 5]]) g.set(x, y, z, '#ffffff');                                                  // shine
+  return { voxels: g.v, view: { rx: .26, ry: -.4 } };
+}
+
 export const MODELS = {
+  'UI_Gift': giftBox,
+  'UI_Calendar': calendar3d,
+  'UI_PotionGreen': () => potion3d('#5fd420'),
+  'UI_PotionBlue': () => potion3d('#2f9bff'),
+  'UI_PotionPurple': () => potion3d('#a64cf0'),
   'Clover_Tier1': () => clover(0),
   'Clover_Tier2': () => clover(1),
   'Clover_Tier3': () => clover(2),

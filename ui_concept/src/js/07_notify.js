@@ -67,23 +67,23 @@ const Notify = {
   // top edge, a big title with a colour-matched outline, and an optional sub line (with live timer) hanging below.
   PLQ: { gold: ['#ffe866', '#ffc21f', '#f08c0a', '#6e3700'], green: ['#c8fb52', '#72d61a', '#2f9a0c', '#174705'], red: ['#ff8080', '#f2334a', '#b8102a', '#560312'],
     purple: ['#ec96ff', '#b444f6', '#7a1ee0', '#36096a'], blue: ['#86e4ff', '#26a8f5', '#0d6fdd', '#062c66'] },
+  // TOP NOTICE: one compact bar for every top announcement (restock, zones, events, PvP, hatches, admin broadcasts).
+  // Dark panel like the rest of the UI, a small coloured icon tile, a tiny label over the title, an optional timer chip,
+  // and a thin bar along the bottom that drains while it is shown.
   plaque({ label = '', title, sub = '', color = 'gold', icon = '', ms = 3400, timer = 0 }) {
     const c = typeof color === 'string' ? this.PLQ[color] || this.PLQ.gold : [color.c1, color.c2, color.c3, color.td];
-    const st = `--p1:${c[0]};--p2:${c[1]};--p3:${c[2]};--pd:${c[3]}`;
-    const leaf = `<svg viewBox="0 0 40 24"><path d="M2,20C10,4 26,0 38,4C30,16 16,22 2,20Z" fill="#6fd418" stroke="#163f08" stroke-width="2.5" stroke-linejoin="round"/><path d="M6,18C16,12 26,8 34,6" fill="none" stroke="#2e7a10" stroke-width="2" stroke-linecap="round"/></svg>`;
-    const n = html(`<div class="banner plq ${icon ? 'has-ico' : ''}" style="${st}">
-      <div class="plq-body"><span class="plq-fx"><i class="plq-stripes"></i><i class="plq-gloss"></i><i class="plq-shine"></i></span>
-        <span class="plq-leaf l">${leaf}</span><span class="plq-leaf r">${leaf}</span>
-        ${T(title, { fs: 46, cls: 'plq-t' })}
-        ${label ? `<div class="plq-label">${T(label.toUpperCase(), { fs: 18, cls: 'plq-lt' })}</div>` : ''}
-        ${icon ? `<div class="plq-ico"><i></i>${icon}</div>` : ''}</div>
-      ${sub || timer ? `<div class="plq-sub">${sub ? T(sub, { fs: 21, tf: 'cream' }) : ''}${timer ? `<span class="s-timer">${T(Timers.fmtMS(timer), { fs: 22, tf: 'gold' })}</span>` : ''}</div>` : ''}</div>`);
+    const st = `--p1:${c[0]};--p2:${c[1]};--p3:${c[2]};--pd:${c[3]};--ms:${ms / S.speed}ms`;
+    const n = html(`<div class="banner ntf" style="${st}"><div class="ntf-in">
+      <div class="ntf-ico">${icon || PK('megaphone', 34)}</div>
+      <div class="ntf-txt">${label ? T(label.toUpperCase(), { fs: 13, cls: 'ntf-l l' }) : ''}${T(title, { fs: 26, cls: 'ntf-t l' })}</div>
+      ${sub || timer ? `<div class="ntf-sub">${sub ? T(sub, { fs: 16, tf: 'cream' }) : ''}${timer ? `<span class="s-timer">${T(Timers.fmtMS(timer), { fs: 17, tf: 'gold' })}</span>` : ''}</div>` : ''}
+      <i class="ntf-bar"></i></div></div>`);
     this.banner(n, ms);
     if (timer) { const t0 = Date.now(), tt = n.querySelector('.s-timer .t'); const iv = setInterval(() => { if (!n.isConnected) return clearInterval(iv); setT(tt, Timers.fmtMS(Math.max(0, timer - (Date.now() - t0) / 1000))); }, 250); }
     return n;
   },
   strip(o) { return this.plaque(o); },
-  zone(name, sub, color) { Snd.whoosh(); return this.plaque({ label: 'Now entering', title: name, sub, color, ms: 2600 }); },
+  zone(name, sub, color, icon) { Snd.whoosh(); return this.plaque({ label: 'Now entering', title: name, sub, color, icon: icon ? IMG(icon, '', 'icon') : '', ms: 2600 }); },
   event(o) { Snd.toast(); return this.plaque({ label: 'Server event', title: o.title, sub: o.sub, color: o.c || 'green', icon: IMG(o.icon, '', 'icon'), ms: 3600 }); },
   vignette(col, a = .5) {
     const v = html(`<div class="vign" style="--vc:${col};--va:${a}"></div>`); $('#stage').appendChild(v);
