@@ -37,7 +37,7 @@ const Shop = {
       <div class="tl tl-night"><div class="stars"></div></div><div class="tl tl-snow"><div class="fog f1"></div><div class="fog f2"></div></div><div class="tl tl-toxic"></div><div class="tl tl-blossom"></div>
       <canvas class="shopcv back" width="${SHOP_W}" height="${SHOP_H}"></canvas>
       <div class="shop-in">
-        <div class="shop-tabs stg">${[['rotating', 'Rotating'], ['perm', 'Permanent'], ['bd', 'Backdrops']].map(([id, l]) => skin(id === 'rotating' ? 'green' : 'green', T(l, { fs: 28 }), { btn: 1, cls: 'tab' + (id === 'rotating' ? ' on' : ''), attrs: `data-stab="${id}"` })).join('')}
+        <div class="shop-tabs stg">${[['rotating', 'Rotating'], ['bd', 'Backdrops']].map(([id, l]) => skin(id === 'rotating' ? 'green' : 'green', T(l, { fs: 28 }), { btn: 1, cls: 'tab' + (id === 'rotating' ? ' on' : ''), attrs: `data-stab="${id}"` })).join('')}
           </div>
         <div class="shop-grid" id="shop-grid"></div></div>
       <canvas class="shopcv front" width="${SHOP_W}" height="${SHOP_H}"></canvas>`;
@@ -54,7 +54,6 @@ const Shop = {
     return `<div class="deco d-snow"><svg width="1168" height="684" style="position:absolute;left:0;top:0;overflow:visible">${cap}${piles}</svg></div>
       <div class="deco d-toxic"><svg width="1168" height="760" style="position:absolute;left:0;top:0;overflow:visible">${drips}</svg></div>
       <div class="deco d-night"><svg width="1168" height="140" style="position:absolute;left:0;top:0;overflow:visible">${stars}<circle cx="1060" cy="-16" r="30" fill="#eef4ff" stroke="#0b0f1d" stroke-width="4"/><circle cx="1074" cy="-24" r="26" fill="#2a3f78"/></svg></div>
-      <div class="deco d-day"><div class="sunwrap">${raysSVG(12, '#fff6b0', .9, 5)}<div class="sunc"></div></div></div>
       <div class="deco d-blossom"><svg width="520" height="120" style="position:absolute;left:150px;top:-44px;overflow:visible"><path d="M0 30 C120 6 220 40 380 8" fill="none" stroke="#0b0f1d" stroke-width="12" stroke-linecap="round"/><path d="M0 30 C120 6 220 40 380 8" fill="none" stroke="#7a4a2a" stroke-width="7" stroke-linecap="round"/>
         ${[[60, 20], [130, 22], [200, 34], [270, 28], [340, 10], [100, 8], [240, 18]].map(([x, y]) => `<g transform="translate(${x} ${y})" stroke="#0b0f1d" stroke-width="3"><circle r="13" fill="#ffb3d1"/><circle r="5" fill="#fff3a0" stroke="none"/></g>`).join('')}</svg></div>`;
   },
@@ -105,21 +104,25 @@ const Shop = {
     if (it.bd) return `<div class="skin r-${it.rar} swell"><div class="content"><div class="bdthumb">${sceneSVG(bdById(it.bd).pal)}</div></div></div>`;
     return `<div class="skin r-${it.rar} swell"><div class="glow"></div><div class="content">${IMG(it.icon, 'width:96px;height:96px;position:relative', 'icon sicon')}</div></div>`;
   },
+  // ITEM TILE (one reusable card): rarity + stock on top, big art with a soft glow, name, full-width price button
+  check: `<div class="sdone"><svg viewBox="0 0 24 24"><path d="M4 12 L10 18 L20 6" fill="none" stroke="#0b0f1d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 12 L10 18 L20 6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`,
+  stockText: it => it.stock <= 0 ? 'Sold out' : it.stock === 1 ? '1 left' : 'x' + it.stock + ' stock',
+  priceBtn(it) {
+    if (it.stock <= 0) return skin('gray', T('SOLD OUT', { fs: 28 }), { cls: 'sbuy disabled' });
+    return skin(G.shillings >= it.price ? 'green' : 'gray', `${IMG('voxel/Shilling', 'width:34px;height:34px')}${T(fmt(it.price), { fs: 32 })}`, { btn: 1, cls: 'sbuy', attrs: 'data-buy="1"' });
+  },
   rowHTML(it, i) {
-    const afford = G.shillings >= it.price, out = it.stock <= 0;
-    return `<div class="srow ${out ? 'out' : ''} ${afford ? '' : 'poor'}" data-i="${i}" style="--i:${i}">
-      ${this.well(it)}
-      <div class="sinfo">${T(it.name, { fs: 31, cls: 'l' })}<div class="sline"><span class="pill r-${it.rar}">${T(RNAME[it.rar].toUpperCase(), { fs: 14 })}</span><span class="sstock">${T(out ? 'No stock' : it.stock === 1 ? '1 left' : 'x' + it.stock + ' Stock', { fs: 19, tf: out ? 'red' : 'cream', cls: 'l' })}</span></div>
-        <div class="sprice">${IMG('voxel/Shilling', 'width:30px;height:30px')}${T(fmt(it.price), { fs: 32, tf: afford ? 'gold' : 'red' })}</div></div>
-      ${skin(out ? 'gray' : 'green', T(out ? 'Sold Out' : 'Buy', { fs: 30 }), { btn: !out, cls: 'sbuy' + (out ? ' disabled' : ''), attrs: out ? '' : 'data-buy="1"' })}
-      <div class="sdone"><svg viewBox="0 0 24 24"><path d="M4 12 L10 18 L20 6" fill="none" stroke="#0b0f1d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 12 L10 18 L20 6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>`;
+    const out = it.stock <= 0, art = it.bd ? `<div class="tbd">${sceneSVG(bdById(it.bd).pal)}</div>` : IMG(it.icon, 'width:128px;height:128px', 'icon lg sicon');
+    return `<div class="srow stile ${out ? 'out' : ''}" data-i="${i}" style="--i:${i};--rc:${RCOL[it.rar]}">
+      <div class="ttop"><span class="pill r-${it.rar}">${T(RNAME[it.rar].toUpperCase(), { fs: 17 })}</span><span class="sstock">${T(this.stockText(it), { fs: 18, tf: out ? 'red' : 'cream' })}</span></div>
+      <div class="tart"><div class="tglow"></div>${art}</div>${T(it.name, { fs: 30, cls: 'tname' })}<div class="tbtn">${this.priceBtn(it)}</div>${this.check}</div>`;
   },
   bdHTML(bd, i) {
     const own = Tank.owned.has(bd.id), price = BD_PRICE[bd.id] || 49;
-    return `<div class="srow bdrow" data-bd="${bd.id}" style="--i:${i}"><div class="bdbig">${sceneSVG(bd.pal)}</div>
-      <div class="sinfo">${T(bd.name.replace(' Backdrop', ''), { fs: 30, cls: 'l' })}<div class="sline"><span class="pill r-${bd.rar}">${T(RNAME[bd.rar].toUpperCase(), { fs: 14 })}</span></div>
-        <div class="sprice">${own ? T('Owned', { fs: 28, tf: 'green' }) : `${rbxIcon(28, '#7dff3a')}${T(String(price), { fs: 32, tf: 'green' })}`}</div></div>
-      <div class="bdbtns">${skin('blue', T('Demo', { fs: 26 }), { btn: 1, cls: 'bdbtn', attrs: 'data-demo="1"' })}${own ? skin('gray', T('Owned', { fs: 24 }), { cls: 'bdbtn disabled' }) : skin('green', `${rbxIcon(22, '#fff')}${T(String(price), { fs: 26 })}`, { btn: 1, cls: 'bdbtn', attrs: 'data-bdbuy="1"' })}</div></div>`;
+    return `<div class="srow stile bdt" data-bd="${bd.id}" style="--i:${i};--rc:${RCOL[bd.rar]}">
+      <div class="ttop"><span class="pill r-${bd.rar}">${T(RNAME[bd.rar].toUpperCase(), { fs: 17 })}</span>${own ? `<span>${T('Owned', { fs: 18, tf: 'green' })}</span>` : ''}</div>
+      <div class="tart"><div class="tbd wide">${sceneSVG(bd.pal)}</div></div>${T(bd.name.replace(' Backdrop', ''), { fs: 30, cls: 'tname' })}
+      <div class="tbtn two">${skin('blue', T('Demo', { fs: 26 }), { btn: 1, cls: 'sbuy', attrs: 'data-demo="1"' })}${own ? skin('gray', T('Owned', { fs: 24 }), { cls: 'sbuy disabled' }) : skin('green', `${rbxIcon(24, '#fff')}${T(String(price), { fs: 28 })}`, { btn: 1, cls: 'sbuy', attrs: 'data-bdbuy="1"' })}</div>${this.check}</div>`;
   },
   permHTML(p, i) {
     const afford = G.shillings >= p.price, maxed = p.lv >= p.max;
@@ -143,17 +146,15 @@ const Shop = {
     }
     const [bx, by] = centerOf(btn); Snd.buy();
     Cash.add(-it.price); FX.coins(bx, by, 8);
-    row.classList.add('bought'); setTimeout(() => row.classList.remove('bought'), 800 / S.speed);
+    row.classList.remove('bought'); void row.offsetWidth; row.classList.add('bought'); setTimeout(() => row.classList.remove('bought'), 1300 / S.speed);
     if (perm) { it.lv++; it.price = Math.round(it.price * 1.5 / 1000) * 1000; setTimeout(() => this.render(false), 420 / S.speed); Notify.toast({ kind: 'ok', title: it.name + ' upgraded', sub: `Level ${it.lv} / ${it.max}`, icon: it.icon }); return; }
     it.stock--;
     Fly.to(it.icon || 'voxel/Terrarium', bx, by, $('#tab-base'), { size: 64, dur: 800 });
-    const st = row.querySelector('.sstock'); st.classList.remove('bump'); void st.offsetWidth; st.classList.add('bump');
-    setT(st.querySelector('.t'), it.stock <= 0 ? 'No stock' : it.stock === 1 ? '1 left' : 'x' + it.stock + ' Stock');
+    const st = row.querySelector('.sstock'); setT(st.querySelector('.t'), this.stockText(it)); st.classList.remove('bump'); void st.offsetWidth; st.classList.add('bump');
     Notify.toast({ kind: 'ok', title: it.name + ' bought', sub: 'Added to your inventory', icon: it.icon || 'voxel/Terrarium', key: 'bought-' + it.id });
-    setTimeout(() => {
-      if (it.stock <= 0) { row.classList.add('out'); const i = +row.dataset.i; const nr = html(this.rowHTML(it, i)).outerHTML; row.outerHTML = nr; const r2 = $(`.srow[data-i="${i}"]`); r2.classList.add('slam'); Snd.stamp(); const [sx, sy] = centerOf(r2.querySelector('.swell')); FX.puff(sx, sy, '#ffffff', 8); }
-      else this.render(false);
-    }, 500 / S.speed);
+    if (it.stock <= 0) setTimeout(() => { row.classList.add('out', 'slam'); row.querySelector('.tbtn').innerHTML = this.priceBtn(it); Snd.stamp(); }, 700 / S.speed);
+    // the other tiles: grey out buttons you can no longer afford (updated in place, no re-render)
+    $$('#shop-grid .stile[data-i]').forEach(t => { const x = G.shop.items[+t.dataset.i]; if (x && x.stock > 0 && t !== row) t.querySelector('.tbtn').innerHTML = this.priceBtn(x); });
   },
   tickTimer(left) {
     const t = $('#sh-time .t'); if (t) setT(t, Timers.fmtMS(left));
@@ -161,7 +162,7 @@ const Shop = {
   },
   restock(announce) {
     G.shop.items = this.pickItems();
-    if (announce) { Snd.shimmer(2); Notify.toast({ kind: 'shop', title: 'The Keeper has restocked his shop!', sub: 'Fresh items are on the shelves', key: 'restock', icon: 'voxel/Decor_Fern' }); }
+    if (announce) { Snd.shimmer(2); Snd.shimmer(1); Notify.strip({ label: 'THE KEEPER', title: 'The Keeper has restocked his shop!', sub: 'Next restock in', timer: 300, color: 'gold', icon: IMG('voxel/Decor_Fern', 'width:50px;height:50px'), ms: 4200 }); }
     if (Panels.cur === 'keeper' && this.tab === 'rotating') {
       const rows = $$('#shop-grid .srow');
       rows.forEach((r, i) => setTimeout(() => r.classList.add('rout'), i * 40 / S.speed));

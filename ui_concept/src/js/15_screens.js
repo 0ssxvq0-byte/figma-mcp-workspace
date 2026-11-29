@@ -77,7 +77,7 @@ const Upg = {
   list: [{ n: 'Tank Tier', d: 'Room for 2 more creatures', ic: 'voxel/Terrarium', lv: 2, max: 6, p: 150000 }, { n: 'Incubator Slot', d: 'Hatch another egg at once', ic: 'voxel/Egg_Moss', lv: 1, max: 4, p: 400000 }, { n: 'Satchel Size', d: '+5 egg slots', ic: 'voxel/Satchel', lv: 3, max: 8, p: 90000 },
     { n: 'Faster Hatching', d: 'Eggs hatch 5% faster', ic: 'voxel/PocketWatch', lv: 2, max: 10, p: 60000 }, { n: 'Keeper Discount', d: '3% off in the shop', ic: 'voxel/Keeper', lv: 0, max: 6, p: 250000 }, { n: 'Compost Bin', d: '+8% Bioactivity gain', ic: 'voxel/Seedling', lv: 1, max: 8, p: 120000 }],
   def: {
-    id: 'upgrades', color: 'green', title: 'Upgrades', iconHTML: FI.upgrade(140), hud: 'tab-upg',
+    id: 'upgrades', color: 'green', title: 'Upgrades', icon: 'voxel/Satchel', hud: 'tab-upg',
     build() { return `<div class="upg-grid" id="upg-grid"></div>`; },
     init(n) { n.addEventListener('click', e => { const b = e.target.closest('[data-u]'); if (b) Upg.buy(+b.dataset.u, b); }); },
     onOpen() { Upg.render(true); },

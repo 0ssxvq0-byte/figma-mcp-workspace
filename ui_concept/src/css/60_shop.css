@@ -9,7 +9,7 @@
 .shop-tabs .tab:nth-child(2) { width: 210px; }
 .shop-tabs .tab:nth-child(3) { width: 200px; }
 .shop-note { margin-left: auto; opacity: .85; }
-.shop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; grid-auto-rows: 148px; align-content: start; }
+.shop-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px 16px; grid-auto-rows: 236px; align-content: start; }
 .shopcv { position: absolute; left: 0; top: 0; width: 1158px; height: 586px; pointer-events: none; z-index: 1; }
 .shopcv.front { z-index: 6; }
 
@@ -43,9 +43,9 @@
 @keyframes soldin { from { transform: translateY(-50%) scaleY(0); } to { transform: translateY(-50%) scaleY(1); } }
 .sdone { position: absolute; inset: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: rgba(120,230,40,.55); opacity: 0; pointer-events: none; z-index: 9; }
 .sdone svg { width: 74px; height: 74px; transform: scale(0); }
-.srow.bought .sdone { animation: doneb calc(780ms / var(--spd)) linear both; }
+.srow.bought .sdone { animation: doneb calc(1250ms / var(--spd)) ease-out both; }
 .srow.bought .sdone svg { animation: donec calc(500ms / var(--spd)) var(--e-back) both; }
-@keyframes doneb { 0% { opacity: 0; } 15% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes doneb { 0% { opacity: 0; } 12% { opacity: 1; } 45% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes donec { to { transform: scale(1); } }
 .pips { display: flex; gap: 4px; margin-top: 2px; }
 .pips i { width: 20px; height: 12px; border-radius: 3px; background: rgba(255,255,255,.18); border: 2px solid var(--ink); }
@@ -87,3 +87,20 @@
 .bdbig { width: 150px; height: 108px; flex: none; border: 4px solid var(--ink); border-radius: 8px; overflow: hidden; box-shadow: 0 3px 0 rgba(0,0,0,.4); }
 .bdbtns { position: absolute; right: 14px; top: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 8px; justify-content: center; }
 .bdbtn { width: 128px; height: 46px; position: relative; }
+
+/* ---- item tile (reusable shop card) ---- */
+.stile { flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; padding: 10px 12px 12px; }
+.stile:hover { transform: translateY(-4px); }
+.ttop { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 26px; }
+.ttop .pill { padding: 0 8px 2px; border-width: 2px; }
+.tart { position: relative; width: 100%; height: 122px; display: flex; align-items: center; justify-content: center; }
+.tglow { position: absolute; left: 50%; top: 50%; width: 220px; height: 150px; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(ellipse, color-mix(in srgb, var(--rc) 55%, transparent), transparent 70%); }
+.tart .icon { position: relative; transition: transform calc(300ms / var(--spd)) var(--e-back); } .stile:hover .tart .icon { transform: scale(1.08) rotate(-4deg); }
+.tbd { position: relative; width: 150px; height: 104px; border: 4px solid var(--ink); border-radius: 8px; overflow: hidden; } .tbd.wide { width: 220px; height: 112px; }
+.tname { margin-top: -2px; }
+.tbtn { width: 100%; margin-top: auto; display: flex; gap: 8px; } .tbtn .sbuy { position: relative !important; right: auto; bottom: auto; flex: 1; width: auto; height: 50px; } .tbtn .sbuy .content { gap: 6px; }
+.stile.out .tart { filter: saturate(.25) brightness(.7); } .stile.out .tname { opacity: .6; }
+.stile.out .tart::after { content: "SOLD OUT"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-6deg); padding: 4px 18px 6px; white-space: nowrap; font-size: 26px; letter-spacing: .05em; background: rgba(168,26,44,.95); border: 3px solid var(--ink); border-radius: 8px; color: #fff; text-shadow: 0 2px 0 var(--ink); }
+.stile.slam .tart::after { animation: soldin2 calc(340ms / var(--spd)) cubic-bezier(.22,1,.36,1) both; }
+@keyframes soldin2 { from { transform: translate(-50%, -50%) rotate(-6deg) scale(1.8); opacity: 0; } to { transform: translate(-50%, -50%) rotate(-6deg) scale(1); opacity: 1; } }
+.srow.out .swell::after { content: none; }

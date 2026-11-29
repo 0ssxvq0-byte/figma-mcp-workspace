@@ -36,8 +36,7 @@ const Release = {
         ${hold ? `<div class="warn stg">${T(kind === 'legendary' ? 'Legendary creatures are much harder to find again.' : 'Epic creatures are harder to find again.', { fs: 24, tf: 'ink', cls: 'l wrap', st: 'width:540px;white-space:normal;line-height:1.1' })}</div>` : ''}
         <div class="rel-keep stg">${IMG('voxel/FieldGuide', 'width:38px;height:38px')}${T('Releasing keeps your Field Guide entry.', { fs: 23 })}</div>
         <div class="rel-btns stg">${skin('gray', T(hold ? 'Keep' : 'Cancel', { fs: 42 }), { btn: 1, cls: 'rbtn', attrs: 'data-x="1"' })}
-          ${hold ? `<div class="holdwrap" id="holdwrap"><div class="skin red holdskin"><i class="shine"></i><div class="content" style="z-index:3">${T('Hold to Release', { fs: 42 })}</div>
-            <div class="hfill"><div class="content hl2">${T('Hold to Release', { fs: 42, st: '--tf:linear-gradient(180deg,#ff6a7e,#d4122e)' }).replace('<span class="o">', '<span class="o" style="display:none">')}</div></div></div><div class="hline"></div></div></div>`
+          ${hold ? `<div class="holdwrap" id="holdwrap"><div class="skin red holdskin"><i class="shine"></i><div class="hfill"></div><div class="content hcont">${T('Hold to Release', { fs: 42, cls: 'hl' })}</div></div></div>`
             : skin('red', `${T('Release', { fs: 40 })}${IMG('voxel/Shilling', 'width:36px;height:36px')}${T(fmt(worth), { fs: 40, tf: 'gold' })}`, { btn: 1, cls: 'rbtn big', attrs: 'data-confirm="1"' })}</div>
         ${hold ? `<div class="hint stg">${T('Press and hold. Let go to cancel.', { fs: 20, tf: 'muted' })}</div>` : ''}
       </div>`;

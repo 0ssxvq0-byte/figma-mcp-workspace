@@ -3,10 +3,6 @@
    ====================================================================== */
 #tankview { left: 400px; top: 196px; width: 800px; height: 560px; opacity: 0; transform: translateX(-60px) scale(.88); pointer-events: none; transition: transform var(--d-close) var(--e-in), opacity var(--d-close); }
 #tankview.demo { left: 480px !important; top: 150px !important; }
-#demobar { position: absolute; left: 50%; top: auto; bottom: 60px; width: max-content; z-index: 30; display: flex; align-items: center; gap: 14px; padding: 10px 16px 14px 24px; border: 4px solid var(--ink); border-radius: 16px; background: rgba(12,22,18,.94); box-shadow: 0 5px 0 var(--ink); transform: translate(-50%, 140px); opacity: 0; transition: transform calc(340ms / var(--spd)) var(--e-back), opacity .15s; }
-#demobar.in { transform: translate(-50%, 0); opacity: 1; }
-.dbi { display: flex; flex-direction: column; align-items: flex-start; margin-right: 20px; line-height: 1; } .dbi .t { text-align: left; }
-.dbb { width: 190px; height: 64px; position: relative; }
 #tankview.show { opacity: 1; transform: none; pointer-events: auto; transition: transform calc(300ms / var(--spd)) var(--e-back), opacity calc(150ms / var(--spd)); }
 .tank { position: absolute; inset: 0; }
 .tk-lid { position: absolute; left: 0; right: 0; top: 0; height: 40px; border: 5px solid var(--ink); border-radius: 12px 12px 0 0; background: linear-gradient(180deg, #4a5566, #2b3340); display: flex; justify-content: space-evenly; align-items: center; z-index: 5; box-shadow: inset 0 3px 0 rgba(255,255,255,.2); }
@@ -17,9 +13,10 @@
 .tk-props, .tk-crit { position: absolute; inset: 0; }
 .tk-crit { pointer-events: none; }
 .tc { position: absolute; width: 62px; height: 62px; }
-.tk-sub { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column-reverse; padding-top: 12px; border-top: 5px solid #2a1a0c; background: #2a1a0c; }
-.tk-sub::before { content: ""; position: absolute; left: 0; right: 0; top: -12px; height: 14px; background: repeating-linear-gradient(90deg, #6bb83a 0 12px, #4f9a2c 12px 22px, #86d048 22px 30px); border-radius: 6px 6px 0 0; }
-.tl-band { height: 24px; flex: none; border-top: 3px solid rgba(0,0,0,.35); }
+.tk-sub { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column-reverse; padding-top: 0; background: #1c120a; }
+
+.tl-band { height: 24px; flex: none; image-rendering: pixelated; box-shadow: inset 0 3px 0 rgba(255,255,255,.16), inset 0 -2px 0 rgba(0,0,0,.35); }
+.tl-band:last-child { box-shadow: inset 0 4px 0 rgba(255,255,255,.26), inset 0 -2px 0 rgba(0,0,0,.35); }
 .tk-refl { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(112deg, transparent 0 56%, rgba(255,255,255,.06) 56% 62%, transparent 62% 66%, rgba(255,255,255,.04) 66% 69%, transparent 69%), radial-gradient(ellipse at 20% 0, rgba(255,255,255,.14), transparent 50%); }
 .prop { position: absolute; width: 130px; height: 130px; margin-left: -65px; transform-origin: 50% 90%; transform: rotate(var(--r)) scale(calc(var(--s) * var(--fx)), var(--s)); transition: left 60ms linear, bottom 60ms linear, transform 90ms var(--e-out); cursor: grab; }
 .prop .icon { width: 100%; height: 100%; filter: url(#outline-sm) drop-shadow(0 10px 6px rgba(0,0,0,.35)); }
@@ -146,3 +143,18 @@
 .st-r { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; } .st-r .t { text-align: left; } .zchip { padding: 0 14px 3px; border-radius: 8px; background: rgba(0,0,0,.4); border: 3px solid var(--ink); }
 .inc3 { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
 .st-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .st-tile { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: linear-gradient(180deg, rgba(40,78,56,.55), rgba(26,52,38,.65)); border: 3px solid rgba(0,0,0,.35); } .st-tt { flex: 1; display: flex; flex-direction: column; gap: 4px; } .st-tt .t { text-align: left; }
+
+/* demo mode: everything else fades to ~10% so the tank is the focus */
+body.demo-on #hud, body.demo-on #toasts, body.demo-on #banners { opacity: .1; pointer-events: none; }
+#hud, #toasts, #banners { transition: opacity calc(400ms / var(--spd)); }
+#tankview.demo { left: 560px !important; top: 220px !important; }
+#demobar { position: absolute; left: 0; top: 0; width: 1920px; height: 0; z-index: 30; opacity: 0; transition: opacity calc(350ms / var(--spd)); }
+#demobar.in { opacity: 1; }
+.dmt { position: absolute; left: 460px; top: 70px; width: 1000px; padding: 12px 0; }
+.dmt .strip-in > * { opacity: 1; transform: none; }
+.dmx { position: absolute !important; right: 28px; top: 24px; width: 78px; height: 70px; }
+
+/* fine-tune polish: each slider sits on its own soft card */
+.ft-panel .sl { background: rgba(0,0,0,.24); border: 2px solid rgba(255,255,255,.06); border-radius: 12px; padding: 8px 12px 12px; }
+.ft-name { padding: 2px 4px; }
+.yt-row { box-shadow: inset 0 3px 0 rgba(255,255,255,.16), inset 0 -2px 0 rgba(0,0,0,.35); image-rendering: pixelated; }

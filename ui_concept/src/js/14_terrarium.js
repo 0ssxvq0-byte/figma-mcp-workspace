@@ -8,15 +8,26 @@ const TANK_ITEMS = {
   plants: [['fern', 'Fern', 'voxel/Decor_Fern', 3], ['toadstool', 'Toadstool', 'voxel/Decor_Mushroom', 2], ['seedling', 'Seedling', 'voxel/Seedling', 2]],
   decor: [['driftwood', 'Driftwood', 'voxel/Decor_Branch', 2], ['mossrock', 'Mossy Rock', 'voxel/Decor_MossyRock', 3]],
 };
-const LAYER_CSS = {
-  soil: 'background:#6b4427;background-image:radial-gradient(#4a2d17 2px,transparent 2.5px),radial-gradient(#8a5a35 1.5px,transparent 2px);background-size:14px 14px,9px 9px;',
-  filter: 'background:#59687a;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.18) 0 3px,transparent 3px 8px),repeating-linear-gradient(-45deg,rgba(0,0,0,.2) 0 3px,transparent 3px 8px);',
-  clay: 'background:#c9632b;background-image:radial-gradient(circle at 35% 35%,#ee8a4a 0 5px,transparent 6px),radial-gradient(circle at 70% 70%,#a84a1c 0 5px,transparent 6px);background-size:16px 16px;',
-  pebbles: 'background:#8a949b;background-image:radial-gradient(ellipse at 40% 40%,#c4ccd0 0 5px,transparent 6px),radial-gradient(ellipse at 75% 70%,#69737a 0 4px,transparent 5px);background-size:15px 13px;',
-  charcoal: 'background:#26262b;background-image:radial-gradient(#45454d 2px,transparent 2.5px);background-size:10px 10px;',
-  litter: 'background:#a8662a;background-image:linear-gradient(115deg,#cf8a3a 0 30%,transparent 30%),linear-gradient(60deg,#7a4a1e 0 24%,transparent 24%);background-size:18px 18px,13px 13px;',
-  moss: 'background:#4f8a2c;background-image:radial-gradient(#7ab845 2px,transparent 3px),radial-gradient(#356a1e 2px,transparent 3px);background-size:11px 9px,7px 8px;',
+// Substrate layers: crisp pixel textures (one 96x24 tile per layer, repeated) + a light top edge and dark bottom edge.
+const LAYER_PAL = {
+  soil: ['#6b4427', '#5a371e', '#7c5232', '#4a2d17'], filter: ['#6f7e90', '#5d6b7c', '#4e5b6b', '#82909f'], clay: ['#b85a28', '#a04a1e', '#c8682f', '#8e401a'],
+  pebbles: ['#7f898f', '#6a747a', '#8d979c', '#5d666b'], charcoal: ['#2c2c31', '#3a3a41', '#1f1f24', '#34343a'], litter: ['#8c5624', '#6e421a', '#a0642a', '#5e3814'], moss: ['#4a8426', '#3a6c1e', '#5a9a30', '#44792a'],
 };
+function layerTex(id) {
+  const pal = LAYER_PAL[id], r = rngSeed(id.length * 31 + id.charCodeAt(0)), c = 6; let s = '';
+  for (let y = 0; y < 4; y++) for (let x = 0; x < 16; x++) s += `<rect x="${x * c}" y="${y * c}" width="${c}" height="${c}" fill="${pal[Math.floor(r() * pal.length)]}"/>`;
+  if (id === 'clay') for (let i = 0; i < 6; i++) { const x = 8 + i * 16, y = 7 + (i % 2) * 9; s += `<circle cx="${x}" cy="${y}" r="6" fill="#e07a3c"/><circle cx="${x - 2}" cy="${y - 2}" r="2.2" fill="#f6a066"/>`; }
+  if (id === 'pebbles') for (let i = 0; i < 7; i++) { const x = 2 + i * 14, y = 4 + (i % 3) * 6; s += `<rect x="${x}" y="${y}" width="11" height="8" rx="4" fill="${['#b8c0c2', '#a2abb0', '#c9cfcf'][i % 3]}"/><rect x="${x + 2}" y="${y + 1}" width="4" height="2" rx="1" fill="#e6eaea"/>`; }
+  if (id === 'filter') for (let x = 0; x < 96; x += 8) s += `<rect x="${x}" y="0" width="2" height="24" fill="#9aa8b8" opacity=".55"/>`;
+  if (id === 'litter') for (let i = 0; i < 8; i++) s += `<rect x="${i * 12 + 2}" y="${(i * 7) % 18}" width="7" height="4" fill="${['#d08a3a', '#b8722e', '#e0a050'][i % 3]}" transform="rotate(${(i % 2 ? 20 : -15)} ${i * 12 + 5} ${(i * 7) % 18 + 2})"/>`;
+  if (id === 'moss') for (let i = 0; i < 10; i++) s += `<rect x="${i * 10 + 2}" y="${(i * 5) % 16 + 2}" width="4" height="4" fill="#7ecb46"/>`;
+  if (id === 'soil') for (let i = 0; i < 6; i++) s += `<rect x="${i * 16 + 5}" y="${(i * 9) % 18 + 3}" width="3" height="3" fill="#a07048"/>`;
+  // unquoted url with every risky character escaped, so it is safe inside an inline style="..." attribute
+  return `url(data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='96' height='24' shape-rendering='crispEdges'>${s}</svg>`).replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29')})`;
+}
+const LAYER_CSS = {};
+for (const id of Object.keys(LAYER_PAL)) LAYER_CSS[id] = `background:${layerTex(id)} 0 0 / 96px 24px;`;
+
 const Tank = {
   W: 800, H: 520, GW: 772, GH: 490,
   layers: ['soil', 'filter', 'clay', 'pebbles'], bd: 'meadow', owned: new Set(['meadow', 'bog', 'dunes', 'moonlit']),
@@ -27,7 +38,7 @@ const Tank = {
     { uid: 4, id: 'toadstool', name: 'Toadstool', icon: 'voxel/Decor_Mushroom', x: 0.44, y: 0, s: .8, r: -4, flip: false },
   ],
   sel: 1, uid: 10, creatures: [], shown: false,
-  subH() { return this.layers.length * 24 + 12; },
+  subH() { return this.layers.length * 24; },
   html() {
     return `<div class="tank"><div class="tk-lid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div class="tk-glass" id="tk-glass"><div class="tk-bd" id="tk-bd">${sceneSVG(bdById(this.bd).pal)}</div><div class="tk-props" id="tk-props"></div><div class="tk-crit" id="tk-crit"></div>
@@ -146,7 +157,7 @@ document.addEventListener('keydown', e => { if ((e.key === 't' || e.key === 'T')
 const Edit = {
   tab: 'layers',
   def: {
-    id: 'edit', dock: 'side', color: 'green', title: 'Edit Tank', iconHTML: FI.tank(146), left: 1432, top: 130, w: 480, h: 840, dim: false, hud: 'tab-base', body: 'edit-open', dimHud: false, titleSize: 38, closeTo: 'hub',
+    id: 'edit', dock: 'side', color: 'green', title: 'Edit Tank', icon: 'voxel/Terrarium', left: 1432, top: 130, w: 480, h: 840, dim: false, hud: 'tab-base', body: 'edit-open', dimHud: false, titleSize: 38, closeTo: 'hub',
     build() { return `<div class="edit-tabs stg">${[['layers', 'Layers'], ['plants', 'Plants'], ['decor', 'Decor'], ['backdrops', 'Backdrops'], ['tune', 'Fine-Tune']].map(([t, l]) => skin('green', T(l, { fs: 17 }), { btn: 1, cls: 'tab' + (t === 'layers' ? ' on' : ''), attrs: `data-etab="${t}"` })).join('')}</div>
       <div id="edit-body" class="stg"></div>
       <div class="edit-tools stg">${skin('blue', FI.rotate(40), { btn: 1, cls: 'etool', attrs: 'data-etool="rot" title="Rotate"' })}${skin('red', FI.trash(40), { btn: 1, cls: 'etool', attrs: 'data-etool="del" title="Remove"' })}${skin('green', T('DONE', { fs: 38 }), { btn: 1, cls: 'edone', attrs: 'data-close="1"' })}</div>`; },
@@ -216,7 +227,7 @@ const Edit = {
 const Hub = {
   tab: 'creatures', cap: 8,
   def: {
-    id: 'hub', dock: 'hub', color: 'blue', title: 'My Terrarium', iconHTML: FI.tank(146), left: 1244, top: 150, w: 668, h: 740, dim: false, hud: 'tab-base', body: 'hub-open', titleSize: 52,
+    id: 'hub', dock: 'hub', color: 'blue', title: 'My Terrarium', icon: 'voxel/Terrarium', left: 1244, top: 150, w: 668, h: 740, dim: false, hud: 'tab-base', body: 'hub-open', titleSize: 52,
     build() { return `<div class="hub-tabs stg">${[['creatures', 'Creatures'], ['holding', 'Holding'], ['decor', 'Decor'], ['stats', 'Stats']].map(([t, l]) => skin('blue', T(l, { fs: 25 }) + (t === 'holding' ? '<span class="cbadge" id="hold-badge"></span>' : ''), { btn: 1, cls: 'tab' + (t === 'creatures' ? ' on' : ''), attrs: `data-htab="${t}"` })).join('')}</div>
       <div id="hub-body" class="stg"></div><div class="hub-foot stg" id="hub-foot"></div>`; },
     init(n) {

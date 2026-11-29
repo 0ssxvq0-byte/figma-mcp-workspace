@@ -30,9 +30,7 @@
 .holdwrap:hover .holdskin { filter: brightness(1.08); }
 .holdwrap.holding .holdskin { box-shadow: 0 2px 0 var(--ink), 0 0 26px rgba(255,255,255,.55); }
 /* the white fill: a clipped layer that lives INSIDE the skin, so it can never pass the border */
-.hfill { position: absolute; inset: 0; z-index: 4; background: linear-gradient(180deg, #ffffff, #f0f4f8 60%, #dde6ee); clip-path: inset(0 calc(100% - var(--p) * 100%) 0 0); pointer-events: none; }
-.hfill .hl2 { z-index: 5; }
-.hline { position: absolute; top: 0; bottom: 0; left: calc(var(--p) * 100%); width: 7px; margin-left: -7px; z-index: 5; background: linear-gradient(90deg, #fff, #ffd1d8); box-shadow: 0 0 14px 4px rgba(255,255,255,.9); opacity: min(1, calc(var(--p) * 40)); pointer-events: none; }
+.hfill { position: absolute; inset: 0; z-index: 2; background: linear-gradient(180deg, #ffffff, #f0f4f8 60%, #dde6ee); clip-path: inset(0 calc(100% - var(--p) * 100%) 0 0); pointer-events: none; }
 .holdskin::after { z-index: 6 !important; }
 .hint { text-align: center; margin-top: -4px; }
 .brow { display: flex; align-items: center; gap: 12px; padding: 6px 14px; border-radius: 10px; background: rgba(0,0,0,.28); border: 3px solid transparent; cursor: pointer; transition: background var(--d-hover), opacity calc(260ms / var(--spd)), transform calc(260ms / var(--spd)); }
@@ -45,3 +43,8 @@
 .brow.on .chk { background: linear-gradient(180deg, #b8f82e, #4caf10); }
 .brow.on .chk svg { transform: scale(1); }
 .blist { display: flex; flex-direction: column; gap: 8px; }
+
+/* one label only: it spans the full button, so a hard gradient stop at --p lines up exactly with the white fill edge */
+.holdskin > .hcont { z-index: 5; }
+.holdskin .t.hl { width: 100%; }
+.holdskin .t.hl > .f { background: linear-gradient(90deg, #e8203c 0, #c40b2c calc(var(--p) * 100%), #ffffff calc(var(--p) * 100%), #f2f2f2 100%); -webkit-background-clip: text; background-clip: text; }

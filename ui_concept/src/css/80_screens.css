@@ -111,3 +111,22 @@
 #code-in { flex: 1; height: 56px; border: 4px solid var(--ink); border-radius: 8px; background: #f2f5ee; color: #243022; font: 700 30px "CNA", sans-serif; letter-spacing: .08em; padding: 0 16px; outline: none; box-shadow: inset 0 3px 5px rgba(0,0,0,.25); min-width: 0; }
 #code-in:focus { box-shadow: inset 0 3px 5px rgba(0,0,0,.25), 0 0 0 4px #b8f82e; } #code-in::placeholder { color: #9aa597; }
 .redeem { width: 170px; height: 56px; flex: none; position: relative; } .cres { position: absolute; left: 130px; top: 94px; display: flex; align-items: center; gap: 8px; opacity: 0; } .cres.show { opacity: 1; }
+
+/* field guide polish */
+.gc .gcs { transition: box-shadow var(--d-hover), filter var(--d-hover); }
+.gc:hover .gcs { box-shadow: 0 4px 0 var(--ink), 0 0 16px rgba(255,255,255,.35); filter: brightness(1.08); }
+.gc.sel .gcs { animation: gsel calc(1.6s / var(--spd)) ease-in-out infinite; }
+@keyframes gsel { 50% { box-shadow: 0 4px 0 var(--ink), 0 0 0 4px #fff, 0 0 26px rgba(255,255,255,.8); } }
+.gd-tile { box-shadow: 0 4px 0 var(--ink), 0 10px 20px rgba(0,0,0,.35); }
+
+/* ---- component library ---- */
+.ui-btn { position: relative; flex: none; }
+.ui-btn .content { gap: 8px; }
+.ui-frame { border: 5px solid var(--ink); border-top: 0; border-radius: 0 0 12px 12px; background-color: #14281c; }
+.ui-header { height: 74px; border-radius: 12px 12px 0 0; } .ui-header .content { justify-content: flex-start; padding-left: 20px; }
+.ui-header .dots { position: absolute; inset: 0; background: radial-gradient(circle, rgba(255,255,255,.24) 2.6px, transparent 3.1px) 0 0 / 16px 16px; -webkit-mask: linear-gradient(100deg, transparent 20%, #000 55%, transparent); mask: linear-gradient(100deg, transparent 20%, #000 55%, transparent); }
+.ui-strip { width: 700px; height: auto; padding: 10px 0; margin: 4px 0; } .ui-strip .strip-in > * { opacity: 1; transform: none; }
+.lib { position: absolute; inset: 0; padding: 16px 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-content: start; overflow-y: auto; }
+.lib-card { border-radius: 12px; background: rgba(0,0,0,.25); border: 2px solid rgba(255,255,255,.06); padding: 10px 14px 14px; display: flex; flex-direction: column; gap: 8px; }
+.lib-name { display: flex; align-items: baseline; gap: 12px; } .lib-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.lib-tiles { grid-template-columns: 220px 220px !important; grid-auto-rows: 236px; display: grid; gap: 12px; }

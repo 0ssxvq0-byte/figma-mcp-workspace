@@ -219,18 +219,7 @@ body.edit-open #starter, body.edit-open #tile-eggs, body.edit-open #eggs-cnt, bo
 #btn-settings.sel .fi { transform: rotate(90deg); }
 
 /* section indicator */
-#area { left: 108px; top: 20px; width: 372px; height: 74px; z-index: 3; }
-#area .skin.pillbg { position: absolute; inset: 0; }
-#area .tile { position: absolute; left: 4px; top: 4px; width: 66px; height: 66px; z-index: 5; perspective: 400px; }
-#area .tile .skin { width: 100%; height: 100%; border-radius: 9px; }
-#area .tile .icon { width: 54px; height: 54px; }
-#area .txt { position: absolute; left: 84px; right: 14px; top: 0; bottom: 0; z-index: 5; display: flex; flex-direction: column; justify-content: center; gap: 0; overflow: hidden; }
-#area .tag { display: flex; align-items: center; gap: 8px; height: 22px; }
-#area .tag .dot { width: 9px; height: 9px; border-radius: 2px; background: var(--ac, #7dff3a); box-shadow: 0 0 8px var(--ac, #7dff3a); animation: dotp calc(1.4s / var(--spd)) ease-in-out infinite; }
 @keyframes dotp { 50% { opacity: .35; transform: scale(.7); } }
-#area .nm { height: 38px; display: flex; align-items: center; }
-#area .swap { display: block; }
-#area.pvp .pillbg { filter: hue-rotate(-30deg) saturate(1.3); }
 
 
 /* top tabs */
@@ -297,7 +286,7 @@ body.edit-open #starter, body.edit-open #tile-eggs, body.edit-open #eggs-cnt, bo
 @keyframes coinspin { 0% { transform: rotateY(0) scale(1); } 50% { transform: rotateY(180deg) scale(1.25); } 100% { transform: rotateY(360deg) scale(1); } }
 #money { transition: transform calc(160ms / var(--spd)) var(--e-back); transform-origin: left center; }
 #money.bump { transform: scale(1.14); }
-#btn-add { position: relative; width: 58px; height: 58px; top: -12px; }
+#btn-add { position: relative; width: 58px; height: 58px; }
 #bio-icon { position: absolute; left: 544px; top: 982px; width: 86px; height: 86px; z-index: 6; transform-origin: 50% 90%; }
 #bio-icon.bounce { animation: plantb calc(600ms / var(--spd)) var(--e-back); }
 @keyframes plantb { 0% { transform: scale(1); } 25% { transform: scale(1.25, .8); } 55% { transform: scale(.88, 1.3) translateY(-12px); } 100% { transform: scale(1); } }
@@ -309,19 +298,19 @@ body.edit-open #starter, body.edit-open #tile-eggs, body.edit-open #eggs-cnt, bo
 #income { position: absolute; left: 1222px; top: 1000px; width: 126px; height: 70px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 10px; background: rgba(10,22,12,.5); border: 2px solid rgba(255,255,255,.06); }
 
 /* events */
-#events { position: absolute; right: 20px; bottom: 22px; width: 268px; }
+#events { position: absolute; left: 1600px; top: 862px; width: 312px; }
 #events .head { display: flex; justify-content: flex-end; padding-right: 10px; opacity: .9; }
-.event { position: relative; height: 56px; display: flex; align-items: center; justify-content: flex-start; gap: 10px; padding: 0 12px 0 14px; margin-top: 6px; border: 3px solid var(--ink); border-radius: 12px; background: rgba(12,22,18,.82); box-shadow: 0 3px 0 var(--ink); overflow: hidden; animation: evin calc(380ms / var(--spd)) var(--e-back) both; }
-.event::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--ac, #7dff3a); }
+.event { position: relative; height: 62px; display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding-right: 12px; margin-top: 4px; animation: evin calc(380ms / var(--spd)) var(--e-out) both; }
 .event::before { content: ""; position: absolute; inset: 4px 0; z-index: -1; border-radius: 6px; background: linear-gradient(90deg, rgba(10,18,8,0) 0%, rgba(10,18,8,.4) 38%, rgba(10,18,8,.62) 100%); }
 .event.out { animation: evout calc(220ms / var(--spd)) var(--e-in) both; }
 @keyframes evin { from { transform: translateX(120px); opacity: 0; } }
 @keyframes evout { to { transform: translateX(120px); opacity: 0; } }
-.event .ev-icon { width: 42px; height: 42px; flex: none; }
+.event .ev-icon { width: 52px; height: 52px; flex: none; }
 .event .ev-icon.pulse { animation: evp calc(1.8s / var(--spd)) ease-in-out infinite; }
-@keyframes evp { 50% { transform: scale(1.1) rotate(-4deg); } }
-.event .ev-txt { display: flex; flex-direction: column; align-items: flex-start; line-height: 1; } .event .ev-txt .t { text-align: left; }
-
+@keyframes evp { 50% { transform: scale(1.08) rotate(-4deg); } }
+.event .ev-txt { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.02; }
+.tabwm { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-6deg); z-index: 2; font-size: 96px; letter-spacing: .04em; color: #fff; opacity: .1; white-space: nowrap; pointer-events: none; }
+.tabbtn .content { padding: 0; }
 
 /* interaction prompt: "[E] Talk to the Keeper" */
 #prompt { position: absolute; left: 50%; bottom: 150px; transform: translate(-50%, 30px) scale(.8); opacity: 0; pointer-events: none; display: flex; align-items: center; gap: 14px; padding: 8px 26px 8px 10px; border-radius: 40px;
@@ -402,17 +391,17 @@ body.edit-open #starter, body.edit-open #tile-eggs, body.edit-open #eggs-cnt, bo
 .toast-slot.in { grid-template-rows: 1fr; }
 .toast-slot.out { grid-template-rows: 0fr; transition-duration: calc(220ms / var(--spd)); }
 .toast-slot > .tw { min-height: 0; overflow: hidden; padding: 3px 12px 7px; pointer-events: none; }
-.toast { position: relative; width: 500px; height: 60px; display: flex; align-items: center; gap: 12px; padding: 0 16px 0 20px; border-radius: 12px; overflow: hidden; pointer-events: auto; cursor: pointer;
-  border: 3px solid var(--ink); background: rgba(14,24,20,.94); box-shadow: 0 4px 0 var(--ink);
-  transform: translateY(-24px); opacity: 0; transition: transform calc(280ms / var(--spd)) var(--e-back), opacity calc(120ms / var(--spd)); }
+/* STRIP component: a horizontal band that fades out at both ends, accent hairlines top and bottom, everything centred */
+.strip { position: relative; display: flex; align-items: center; justify-content: center; text-align: center;
+  background: linear-gradient(90deg, rgba(8,14,12,0) 0%, rgba(8,14,12,.86) 22%, rgba(8,14,12,.86) 78%, rgba(8,14,12,0) 100%); }
+.strip::before, .strip::after { content: ""; position: absolute; left: 6%; right: 6%; height: 2px; background: linear-gradient(90deg, transparent, var(--tc, #ffd23a) 30%, var(--tc, #ffd23a) 70%, transparent); opacity: .9; }
+.strip::before { top: 0; } .strip::after { bottom: 0; }
+.toast { width: 700px; height: 60px; pointer-events: auto; cursor: pointer; opacity: 0; transform: translateY(-10px) scaleX(.85); transition: transform calc(380ms / var(--spd)) var(--e-out), opacity calc(260ms / var(--spd)); }
 .toast-slot.in .toast { transform: none; opacity: 1; }
-.toast-slot.out .toast { transform: translateY(-14px); opacity: 0; transition: transform calc(160ms / var(--spd)) var(--e-in), opacity calc(150ms / var(--spd)); }
-.acc { position: absolute; left: 0; top: 0; bottom: 0; width: 7px; background: var(--tc, #6ada12); }
-.toast .tico { flex: none; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; transform: scale(0); transition: transform calc(320ms / var(--spd)) var(--e-back) calc(90ms / var(--spd)); }
-.toast-slot.in .toast .tico { transform: none; }
-.toast .ttxt { display: flex; flex-direction: column; align-items: flex-start; flex: 1; line-height: 1; min-width: 0; }
-.toast .ttxt .sub { margin-top: 1px; }
-.toast .tcount { min-width: 40px; height: 30px; border-radius: 15px; background: #ffd54a; color: #3a2400; display: none; align-items: center; justify-content: center; font-size: 19px; border: 3px solid var(--ink); }
+.toast-slot.out .toast { opacity: 0; transform: scaleX(.9); transition: opacity calc(360ms / var(--spd)) ease, transform calc(360ms / var(--spd)) ease; }
+.srow1 { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.toast .ttxt { display: flex; flex-direction: column; align-items: center; line-height: 1; }
+.toast .tcount { min-width: 40px; height: 28px; border-radius: 14px; background: #ffd54a; color: #3a2400; display: none; align-items: center; justify-content: center; font-size: 18px; border: 3px solid var(--ink); }
 .toast .tcount.on { display: flex; animation: pop var(--d-pop) var(--e-back); }
 .tk-green { --tc: #8ae712; } .tk-blue { --tc: #2fb6ff; } .tk-red { --tc: #ff4a5c; } .tk-orange { --tc: #ff9a1a; } .tk-gold { --tc: #ffd23a; } .tk-purple { --tc: #c070ff; }
 
@@ -456,6 +445,16 @@ body.edit-open #starter, body.edit-open #tile-eggs, body.edit-open #eggs-cnt, bo
 .evt { display: flex; flex-direction: column; align-items: flex-start; line-height: 1; } .evt .t { text-align: left; }
 .vign { position: absolute; inset: 0; z-index: 70; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at 50% 50%, transparent 66%, var(--vc) 140%); --va: .5; }
 .flier { position: absolute; left: 0; top: 0; z-index: 800; pointer-events: none; will-change: transform; }
+
+.banner.strip.big { width: 1000px; margin-left: -500px; height: auto; min-height: 104px; padding: 12px 0; top: 150px; border: 0; border-radius: 0; box-shadow: none; overflow: visible;
+  transform: scaleX(.6); opacity: 0; transition: transform calc(520ms / var(--spd)) var(--e-out), opacity calc(320ms / var(--spd)) ease; }
+.banner.strip.big.in { transform: none; opacity: 1; }
+.banner.strip.big.out { transform: none; opacity: 0; transition: opacity calc(500ms / var(--spd)) ease; }
+.strip-in { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.strip-in > * { opacity: 0; transform: translateY(8px); transition: opacity calc(360ms / var(--spd)) ease, transform calc(420ms / var(--spd)) var(--e-out); }
+.banner.in .strip-in > * { opacity: 1; transform: none; } .banner.in .strip-in > :nth-child(2) { transition-delay: calc(70ms / var(--spd)); } .banner.in .strip-in > :nth-child(3) { transition-delay: calc(140ms / var(--spd)); }
+.s-label { letter-spacing: .3em; } .s-title { display: flex; align-items: center; gap: 14px; } .s-sub { display: flex; align-items: center; gap: 10px; }
+#toasts.bn { padding-top: 272px; }
 
 /* ---- css/40_hatch.css ---- */
 /* ======================================================================
@@ -545,22 +544,21 @@ body.edit-open #starter, body.edit-open #tile-eggs, body.edit-open #eggs-cnt, bo
 .fgwrap svg { transform: translateY(0); }
 .motes { position: absolute; inset: 0; width: 520px; height: 740px; }
 .hdr { position: absolute !important; left: 22px; top: 14px; width: 476px; height: 74px; border-radius: 14px; border-width: 5px; }
-.lyr
-.lyr.txt .stars { position: absolute; left: 0; right: 0; top: 70px; text-align: center; font-size: 30px; letter-spacing: 6px; color: rgba(0,0,0,.3); display: flex; justify-content: center; gap: 4px; text-shadow: 0 2px 0 rgba(255,255,255,.2); }
 .lyr.txt .stars span.on { color: #ffd54a; text-shadow: 0 0 0 #0b0f1d, -2px 0 0 #0b0f1d, 2px 0 0 #0b0f1d, 0 -2px 0 #0b0f1d, 0 2px 0 #0b0f1d, 0 0 14px rgba(255,213,74,.9); transform: scale(0); animation: starin calc(380ms / var(--spd)) var(--e-back) calc(900ms / var(--spd) + var(--i) * 90ms / var(--spd)) forwards; }
 @keyframes starin { to { transform: scale(1); } }
-.lyr.txt .stars { top: 82px; }
 .lyr.txt .no { position: absolute; right: 34px; top: 24px; }
-.lyr.txt .nm { position: absolute; left: 22px; width: 476px; top: 20px; height: 62px; display: flex; align-items: center; justify-content: center; }
+.lyr.txt .nm { position: absolute; left: 22px; width: 476px; top: 19px; height: 70px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; }
+.lyr.txt .stars { display: flex; gap: 5px; font-size: 26px; line-height: 1; margin-top: 0; color: rgba(0,0,0,.3); }
+.lyr.txt .stars span { display: inline-block; }
 .lyr.txt .pills { position: absolute; left: 30px; right: 30px; top: 494px; display: flex; gap: 8px; align-items: center; justify-content: center; }
 .lyr.txt .pills .pill { white-space: nowrap; }
 .lyr.txt .pills .pill.jb { background: rgba(10,15,30,.7); }
 .fnote { position: absolute; left: 38px; top: 546px; width: 444px; }
 .fn-h { margin-bottom: 0; text-align: left; } .fn-h .t { text-align: left; }
 .fn-f { display: flex; justify-content: space-between; margin-top: 8px; gap: 8px; }
-.stk { position: absolute; right: -56px; top: 30px; transform: rotate(13deg) scale(0); padding: 4px 18px 6px; border-radius: 8px; background: linear-gradient(180deg, #ffd84a, #ff9a14); border: 4px solid var(--ink); box-shadow: 0 4px 0 var(--ink); }
-.stk.slap { animation: slap calc(420ms / var(--spd)) var(--e-back) forwards; }
-@keyframes slap { 0% { transform: rotate(40deg) scale(3); opacity: 0; } 60% { transform: rotate(10deg) scale(.9); opacity: 1; } 100% { transform: rotate(13deg) scale(1); opacity: 1; } }
+.stk { position: absolute; left: -30px; top: 106px; transform: rotate(-12deg) scale(0); padding: 4px 18px 6px; border-radius: 8px; background: linear-gradient(180deg, #ffd84a, #ff9a14); border: 4px solid var(--ink); box-shadow: 0 4px 0 var(--ink); }
+.stk.slap { animation: slap calc(360ms / var(--spd)) cubic-bezier(.22,1,.36,1) forwards; }
+@keyframes slap { 0% { transform: rotate(-30deg) scale(2.4); opacity: 0; } 100% { transform: rotate(-12deg) scale(1); opacity: 1; } }
 /* holo foil: a rainbow band slides (transform only) under a FIXED star-pattern mask, and only shows when the card is tilted */
 .foilwrap { border-radius: 28px; overflow: hidden; }
 .foil, .foil2, .sheen, .glare { position: absolute; inset: 6px; border-radius: 22px; overflow: hidden; pointer-events: none; }
@@ -591,16 +589,17 @@ body.edit-open #starter, body.edit-open #tile-eggs, body.edit-open #eggs-cnt, bo
 .ht-main { display: flex; align-items: center; gap: 22px; margin-top: -2px; letter-spacing: .08em; }
 .ht-main i { width: 150px; height: 5px; border-radius: 3px; background: linear-gradient(90deg, transparent, var(--rc), #fff); } .ht-main i:last-child { transform: scaleX(-1); }
 .stack { position: absolute; inset: 0; pointer-events: none; }
-.stack .hatch-card-host { pointer-events: none; transition: transform calc(300ms / var(--spd)) var(--e-back), opacity .2s; cursor: pointer; }
+.stack .hatch-card-host { pointer-events: none; transition: transform calc(600ms / var(--spd)) cubic-bezier(.22,1,.36,1), opacity .3s; cursor: pointer; }
 .stack .hatch-card-host:not(.behind) { pointer-events: auto; }
-.stack .hatch-card-host.behind .card3d { filter: brightness(.7) saturate(.85); }
+.stack .hatch-card-host.behind .card3d { filter: brightness(.8) saturate(.9); }
+.stack .hatch-card-host.behind .foilwrap, .stack .hatch-card-host.behind .glarewrap, .stack .hatch-card-host.behind .motes, .stack .hatch-card-host.behind .stk { display: none; }
 .card3d.simple .foilwrap, .card3d.simple .glarewrap, .card3d.simple .motes, .card3d.simple .w-rays { display: none; }
 /* side card */
-.side-card { position: absolute; left: 1560px; width: 330px; transform: translateX(520px); opacity: 0; transition: transform calc(420ms / var(--spd)) var(--e-back), opacity calc(160ms / var(--spd)); pointer-events: auto; cursor: pointer; }
+.side-card { position: absolute; width: 390px; transform: translateX(-760px); opacity: 0; transition: transform calc(700ms / var(--spd)) cubic-bezier(.16,1,.3,1), opacity calc(300ms / var(--spd)) ease; pointer-events: auto; cursor: pointer; }
 .side-card.in { transform: none; opacity: 1; }
-.sc-host { position: relative; width: 330px; height: 470px; }
-.sc-host .card3d { position: absolute; left: 0; top: 0; width: 520px; height: 740px; transform: scale(.635); transform-origin: 0 0; }
-.sc-label { position: absolute; left: 0; right: 0; top: -40px; text-align: center; }
+.sc-host { position: relative; width: 390px; height: 555px; }
+.sc-host .card3d { position: absolute; left: 0; top: 0; width: 520px; height: 740px; transform: scale(.75); transform-origin: 0 0; }
+.sc-label { position: absolute; left: 0; right: 0; top: -50px; text-align: center; }
 .sc-add { position: relative; width: 200px; height: 52px; margin: 6px auto 0; }
 .cnt { margin-left: 14px; padding: 0 12px 2px; border-radius: 14px; background: rgba(0,0,0,.35); }
 
@@ -637,9 +636,7 @@ body.edit-open #starter, body.edit-open #tile-eggs, body.edit-open #eggs-cnt, bo
 .holdwrap:hover .holdskin { filter: brightness(1.08); }
 .holdwrap.holding .holdskin { box-shadow: 0 2px 0 var(--ink), 0 0 26px rgba(255,255,255,.55); }
 /* the white fill: a clipped layer that lives INSIDE the skin, so it can never pass the border */
-.hfill { position: absolute; inset: 0; z-index: 4; background: linear-gradient(180deg, #ffffff, #f0f4f8 60%, #dde6ee); clip-path: inset(0 calc(100% - var(--p) * 100%) 0 0); pointer-events: none; }
-.hfill .hl2 { z-index: 5; }
-.hline { position: absolute; top: 0; bottom: 0; left: calc(var(--p) * 100%); width: 7px; margin-left: -7px; z-index: 5; background: linear-gradient(90deg, #fff, #ffd1d8); box-shadow: 0 0 14px 4px rgba(255,255,255,.9); opacity: min(1, calc(var(--p) * 40)); pointer-events: none; }
+.hfill { position: absolute; inset: 0; z-index: 2; background: linear-gradient(180deg, #ffffff, #f0f4f8 60%, #dde6ee); clip-path: inset(0 calc(100% - var(--p) * 100%) 0 0); pointer-events: none; }
 .holdskin::after { z-index: 6 !important; }
 .hint { text-align: center; margin-top: -4px; }
 .brow { display: flex; align-items: center; gap: 12px; padding: 6px 14px; border-radius: 10px; background: rgba(0,0,0,.28); border: 3px solid transparent; cursor: pointer; transition: background var(--d-hover), opacity calc(260ms / var(--spd)), transform calc(260ms / var(--spd)); }
@@ -653,6 +650,11 @@ body.edit-open #starter, body.edit-open #tile-eggs, body.edit-open #eggs-cnt, bo
 .brow.on .chk svg { transform: scale(1); }
 .blist { display: flex; flex-direction: column; gap: 8px; }
 
+/* one label only: it spans the full button, so a hard gradient stop at --p lines up exactly with the white fill edge */
+.holdskin > .hcont { z-index: 5; }
+.holdskin .t.hl { width: 100%; }
+.holdskin .t.hl > .f { background: linear-gradient(90deg, #e8203c 0, #c40b2c calc(var(--p) * 100%), #ffffff calc(var(--p) * 100%), #f2f2f2 100%); -webkit-background-clip: text; background-clip: text; }
+
 /* ---- css/60_shop.css ---- */
 /* ======================================================================
    KEEPER'S SHOP (living, themed)
@@ -665,7 +667,7 @@ body.edit-open #starter, body.edit-open #tile-eggs, body.edit-open #eggs-cnt, bo
 .shop-tabs .tab:nth-child(2) { width: 210px; }
 .shop-tabs .tab:nth-child(3) { width: 200px; }
 .shop-note { margin-left: auto; opacity: .85; }
-.shop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; grid-auto-rows: 148px; align-content: start; }
+.shop-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px 16px; grid-auto-rows: 236px; align-content: start; }
 .shopcv { position: absolute; left: 0; top: 0; width: 1158px; height: 586px; pointer-events: none; z-index: 1; }
 .shopcv.front { z-index: 6; }
 
@@ -699,9 +701,9 @@ body.edit-open #starter, body.edit-open #tile-eggs, body.edit-open #eggs-cnt, bo
 @keyframes soldin { from { transform: translateY(-50%) scaleY(0); } to { transform: translateY(-50%) scaleY(1); } }
 .sdone { position: absolute; inset: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: rgba(120,230,40,.55); opacity: 0; pointer-events: none; z-index: 9; }
 .sdone svg { width: 74px; height: 74px; transform: scale(0); }
-.srow.bought .sdone { animation: doneb calc(780ms / var(--spd)) linear both; }
+.srow.bought .sdone { animation: doneb calc(1250ms / var(--spd)) ease-out both; }
 .srow.bought .sdone svg { animation: donec calc(500ms / var(--spd)) var(--e-back) both; }
-@keyframes doneb { 0% { opacity: 0; } 15% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes doneb { 0% { opacity: 0; } 12% { opacity: 1; } 45% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes donec { to { transform: scale(1); } }
 .pips { display: flex; gap: 4px; margin-top: 2px; }
 .pips i { width: 20px; height: 12px; border-radius: 3px; background: rgba(255,255,255,.18); border: 2px solid var(--ink); }
@@ -743,6 +745,23 @@ body.edit-open #starter, body.edit-open #tile-eggs, body.edit-open #eggs-cnt, bo
 .bdbig { width: 150px; height: 108px; flex: none; border: 4px solid var(--ink); border-radius: 8px; overflow: hidden; box-shadow: 0 3px 0 rgba(0,0,0,.4); }
 .bdbtns { position: absolute; right: 14px; top: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 8px; justify-content: center; }
 .bdbtn { width: 128px; height: 46px; position: relative; }
+
+/* ---- item tile (reusable shop card) ---- */
+.stile { flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; padding: 10px 12px 12px; }
+.stile:hover { transform: translateY(-4px); }
+.ttop { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 26px; }
+.ttop .pill { padding: 0 8px 2px; border-width: 2px; }
+.tart { position: relative; width: 100%; height: 122px; display: flex; align-items: center; justify-content: center; }
+.tglow { position: absolute; left: 50%; top: 50%; width: 220px; height: 150px; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(ellipse, color-mix(in srgb, var(--rc) 55%, transparent), transparent 70%); }
+.tart .icon { position: relative; transition: transform calc(300ms / var(--spd)) var(--e-back); } .stile:hover .tart .icon { transform: scale(1.08) rotate(-4deg); }
+.tbd { position: relative; width: 150px; height: 104px; border: 4px solid var(--ink); border-radius: 8px; overflow: hidden; } .tbd.wide { width: 220px; height: 112px; }
+.tname { margin-top: -2px; }
+.tbtn { width: 100%; margin-top: auto; display: flex; gap: 8px; } .tbtn .sbuy { position: relative !important; right: auto; bottom: auto; flex: 1; width: auto; height: 50px; } .tbtn .sbuy .content { gap: 6px; }
+.stile.out .tart { filter: saturate(.25) brightness(.7); } .stile.out .tname { opacity: .6; }
+.stile.out .tart::after { content: "SOLD OUT"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-6deg); padding: 4px 18px 6px; white-space: nowrap; font-size: 26px; letter-spacing: .05em; background: rgba(168,26,44,.95); border: 3px solid var(--ink); border-radius: 8px; color: #fff; text-shadow: 0 2px 0 var(--ink); }
+.stile.slam .tart::after { animation: soldin2 calc(340ms / var(--spd)) cubic-bezier(.22,1,.36,1) both; }
+@keyframes soldin2 { from { transform: translate(-50%, -50%) rotate(-6deg) scale(1.8); opacity: 0; } to { transform: translate(-50%, -50%) rotate(-6deg) scale(1); opacity: 1; } }
+.srow.out .swell::after { content: none; }
 
 /* ---- css/70_daily.css ---- */
 /* ======================================================================
@@ -796,10 +815,6 @@ body.edit-open #starter, body.edit-open #tile-eggs, body.edit-open #eggs-cnt, bo
    ====================================================================== */
 #tankview { left: 400px; top: 196px; width: 800px; height: 560px; opacity: 0; transform: translateX(-60px) scale(.88); pointer-events: none; transition: transform var(--d-close) var(--e-in), opacity var(--d-close); }
 #tankview.demo { left: 480px !important; top: 150px !important; }
-#demobar { position: absolute; left: 50%; top: auto; bottom: 60px; width: max-content; z-index: 30; display: flex; align-items: center; gap: 14px; padding: 10px 16px 14px 24px; border: 4px solid var(--ink); border-radius: 16px; background: rgba(12,22,18,.94); box-shadow: 0 5px 0 var(--ink); transform: translate(-50%, 140px); opacity: 0; transition: transform calc(340ms / var(--spd)) var(--e-back), opacity .15s; }
-#demobar.in { transform: translate(-50%, 0); opacity: 1; }
-.dbi { display: flex; flex-direction: column; align-items: flex-start; margin-right: 20px; line-height: 1; } .dbi .t { text-align: left; }
-.dbb { width: 190px; height: 64px; position: relative; }
 #tankview.show { opacity: 1; transform: none; pointer-events: auto; transition: transform calc(300ms / var(--spd)) var(--e-back), opacity calc(150ms / var(--spd)); }
 .tank { position: absolute; inset: 0; }
 .tk-lid { position: absolute; left: 0; right: 0; top: 0; height: 40px; border: 5px solid var(--ink); border-radius: 12px 12px 0 0; background: linear-gradient(180deg, #4a5566, #2b3340); display: flex; justify-content: space-evenly; align-items: center; z-index: 5; box-shadow: inset 0 3px 0 rgba(255,255,255,.2); }
@@ -810,9 +825,10 @@ body.edit-open #starter, body.edit-open #tile-eggs, body.edit-open #eggs-cnt, bo
 .tk-props, .tk-crit { position: absolute; inset: 0; }
 .tk-crit { pointer-events: none; }
 .tc { position: absolute; width: 62px; height: 62px; }
-.tk-sub { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column-reverse; padding-top: 12px; border-top: 5px solid #2a1a0c; background: #2a1a0c; }
-.tk-sub::before { content: ""; position: absolute; left: 0; right: 0; top: -12px; height: 14px; background: repeating-linear-gradient(90deg, #6bb83a 0 12px, #4f9a2c 12px 22px, #86d048 22px 30px); border-radius: 6px 6px 0 0; }
-.tl-band { height: 24px; flex: none; border-top: 3px solid rgba(0,0,0,.35); }
+.tk-sub { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column-reverse; padding-top: 0; background: #1c120a; }
+
+.tl-band { height: 24px; flex: none; image-rendering: pixelated; box-shadow: inset 0 3px 0 rgba(255,255,255,.16), inset 0 -2px 0 rgba(0,0,0,.35); }
+.tl-band:last-child { box-shadow: inset 0 4px 0 rgba(255,255,255,.26), inset 0 -2px 0 rgba(0,0,0,.35); }
 .tk-refl { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(112deg, transparent 0 56%, rgba(255,255,255,.06) 56% 62%, transparent 62% 66%, rgba(255,255,255,.04) 66% 69%, transparent 69%), radial-gradient(ellipse at 20% 0, rgba(255,255,255,.14), transparent 50%); }
 .prop { position: absolute; width: 130px; height: 130px; margin-left: -65px; transform-origin: 50% 90%; transform: rotate(var(--r)) scale(calc(var(--s) * var(--fx)), var(--s)); transition: left 60ms linear, bottom 60ms linear, transform 90ms var(--e-out); cursor: grab; }
 .prop .icon { width: 100%; height: 100%; filter: url(#outline-sm) drop-shadow(0 10px 6px rgba(0,0,0,.35)); }
@@ -940,6 +956,21 @@ body.edit-open #starter, body.edit-open #tile-eggs, body.edit-open #eggs-cnt, bo
 .inc3 { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
 .st-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .st-tile { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: linear-gradient(180deg, rgba(40,78,56,.55), rgba(26,52,38,.65)); border: 3px solid rgba(0,0,0,.35); } .st-tt { flex: 1; display: flex; flex-direction: column; gap: 4px; } .st-tt .t { text-align: left; }
 
+/* demo mode: everything else fades to ~10% so the tank is the focus */
+body.demo-on #hud, body.demo-on #toasts, body.demo-on #banners { opacity: .1; pointer-events: none; }
+#hud, #toasts, #banners { transition: opacity calc(400ms / var(--spd)); }
+#tankview.demo { left: 560px !important; top: 220px !important; }
+#demobar { position: absolute; left: 0; top: 0; width: 1920px; height: 0; z-index: 30; opacity: 0; transition: opacity calc(350ms / var(--spd)); }
+#demobar.in { opacity: 1; }
+.dmt { position: absolute; left: 460px; top: 70px; width: 1000px; padding: 12px 0; }
+.dmt .strip-in > * { opacity: 1; transform: none; }
+.dmx { position: absolute !important; right: 28px; top: 24px; width: 78px; height: 70px; }
+
+/* fine-tune polish: each slider sits on its own soft card */
+.ft-panel .sl { background: rgba(0,0,0,.24); border: 2px solid rgba(255,255,255,.06); border-radius: 12px; padding: 8px 12px 12px; }
+.ft-name { padding: 2px 4px; }
+.yt-row { box-shadow: inset 0 3px 0 rgba(255,255,255,.16), inset 0 -2px 0 rgba(0,0,0,.35); image-rendering: pixelated; }
+
 /* ---- css/80_screens.css ---- */
 /* ======================================================================
    STORE
@@ -1054,6 +1085,25 @@ body.edit-open #starter, body.edit-open #tile-eggs, body.edit-open #eggs-cnt, bo
 #code-in { flex: 1; height: 56px; border: 4px solid var(--ink); border-radius: 8px; background: #f2f5ee; color: #243022; font: 700 30px "CNA", sans-serif; letter-spacing: .08em; padding: 0 16px; outline: none; box-shadow: inset 0 3px 5px rgba(0,0,0,.25); min-width: 0; }
 #code-in:focus { box-shadow: inset 0 3px 5px rgba(0,0,0,.25), 0 0 0 4px #b8f82e; } #code-in::placeholder { color: #9aa597; }
 .redeem { width: 170px; height: 56px; flex: none; position: relative; } .cres { position: absolute; left: 130px; top: 94px; display: flex; align-items: center; gap: 8px; opacity: 0; } .cres.show { opacity: 1; }
+
+/* field guide polish */
+.gc .gcs { transition: box-shadow var(--d-hover), filter var(--d-hover); }
+.gc:hover .gcs { box-shadow: 0 4px 0 var(--ink), 0 0 16px rgba(255,255,255,.35); filter: brightness(1.08); }
+.gc.sel .gcs { animation: gsel calc(1.6s / var(--spd)) ease-in-out infinite; }
+@keyframes gsel { 50% { box-shadow: 0 4px 0 var(--ink), 0 0 0 4px #fff, 0 0 26px rgba(255,255,255,.8); } }
+.gd-tile { box-shadow: 0 4px 0 var(--ink), 0 10px 20px rgba(0,0,0,.35); }
+
+/* ---- component library ---- */
+.ui-btn { position: relative; flex: none; }
+.ui-btn .content { gap: 8px; }
+.ui-frame { border: 5px solid var(--ink); border-top: 0; border-radius: 0 0 12px 12px; background-color: #14281c; }
+.ui-header { height: 74px; border-radius: 12px 12px 0 0; } .ui-header .content { justify-content: flex-start; padding-left: 20px; }
+.ui-header .dots { position: absolute; inset: 0; background: radial-gradient(circle, rgba(255,255,255,.24) 2.6px, transparent 3.1px) 0 0 / 16px 16px; -webkit-mask: linear-gradient(100deg, transparent 20%, #000 55%, transparent); mask: linear-gradient(100deg, transparent 20%, #000 55%, transparent); }
+.ui-strip { width: 700px; height: auto; padding: 10px 0; margin: 4px 0; } .ui-strip .strip-in > * { opacity: 1; transform: none; }
+.lib { position: absolute; inset: 0; padding: 16px 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-content: start; overflow-y: auto; }
+.lib-card { border-radius: 12px; background: rgba(0,0,0,.25); border: 2px solid rgba(255,255,255,.06); padding: 10px 14px 14px; display: flex; flex-direction: column; gap: 8px; }
+.lib-name { display: flex; align-items: baseline; gap: 12px; } .lib-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.lib-tiles { grid-template-columns: 220px 220px !important; grid-auto-rows: 236px; display: grid; gap: 12px; }
 
 </style>
 </head>
@@ -1545,28 +1595,23 @@ const FI = (() => {
       for (let i = 0; i < n; i++) { const a = i * 2 * Math.PI / n; [[-.3, 21], [-.17, 28.5], [.17, 28.5], [.3, 21]].forEach(([t, r]) => p += `${p ? 'L' : 'M'}${(32 + Math.cos(a + t) * r).toFixed(1)} ${(32 + Math.sin(a + t) * r).toFixed(1)}`); }
       return wrap(`<path fill-rule="evenodd" d="${p}ZM32 23.5a8.5 8.5 0 1 0 .01 0Z" fill="${fill}" ${S}/><circle cx="32" cy="32" r="14" fill="none" stroke="#c7d2e0" stroke-width="3"/>`, px);
     },
-    shop(px = 56) { return wrap(`<path d="M10 28 H54 V54 H10Z" fill="#fff" ${S}/><path d="M6 14 H58 L54 28 H10Z" fill="#ff4a6c" ${S}/><path d="M19 14 L17 28 M32 14 V28 M45 14 L47 28" stroke="#fff" stroke-width="5" fill="none"/><path d="M6 14 H58 L54 28 H10Z" fill="none" ${S}/><rect x="24" y="36" width="16" height="18" rx="2" fill="#7ad4ff" ${S}/>`, px); },
-    tank(px = 56) { return wrap(`<rect x="8" y="16" width="48" height="38" rx="4" fill="#bfe6ff" ${S}/><rect x="8" y="42" width="48" height="12" fill="#8a5a35" ${S}/><path d="M32 42 C30 32 22 30 20 24 C28 24 32 30 32 36 C32 30 36 24 44 24 C42 30 34 32 32 42Z" fill="#5fd02a" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><rect x="5" y="9" width="54" height="9" rx="3" fill="#fff" ${S}/>`, px); },
-    upgrade(px = 56) { return wrap(`<path d="M32 6 L56 30 H42 V56 H22 V30 H8Z" fill="#fff" ${S}/><path d="M32 14 L46 28 H38 V50 H26 V28 H18Z" fill="#8ae712" stroke="none"/>`, px); },
-    calendar(px = 56) { return wrap(`<rect x="8" y="12" width="48" height="44" rx="6" fill="#fff" ${S}/><path d="M8 18 a6 6 0 0 1 6 -6 H50 a6 6 0 0 1 6 6 V26 H8Z" fill="#ff4a6c" ${S}/><path d="M20 6 V16 M44 6 V16" ${S} fill="none"/><path d="M32 49 C24 43 21 39 24 35 C27 32 30 34 32 37 C34 34 37 32 40 35 C43 39 40 43 32 49Z" fill="#ff4a6c" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`, px); },
-    rebirth(px = 56) { return wrap(`${arrow('M49 26 A19 19 0 0 0 15 26', 'M55 12 L56 34 L36 25Z', '#ff4a6c')}${arrow('M15 38 A19 19 0 0 0 49 38', 'M9 52 L8 30 L28 39Z')}<path d="M32 38 C31 33 27 32 25 29 C30 29 32 32 32 35 C32 32 34 29 39 29 C37 32 33 33 32 38Z" fill="#8ae712" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`, px); },
-    trash(px = 44) { return wrap(`<path d="M16 22 L19 56 H45 L48 22Z" fill="#fff" ${S}/><path d="M26 30 V48 M32 30 V48 M38 30 V48" stroke="#9aa8bc" stroke-width="3.5" stroke-linecap="round"/><rect x="11" y="13" width="42" height="8" rx="3" fill="#fff" ${S}/><path d="M25 13 V9 a2 2 0 0 1 2 -2 H37 a2 2 0 0 1 2 2 V13" fill="#fff" ${S}/>`, px); },
-    rotate(px = 44) { return wrap(arrow('M50 30 A18 18 0 1 0 40 48', 'M56 18 L54 38 L38 28Z'), px); },
-    drop(px = 44) { return wrap(`<path d="M32 6 C40 20 50 28 50 40 A18 18 0 0 1 14 40 C14 28 24 20 32 6Z" fill="#5fd0f2" ${S}/><path d="M24 40 a8 8 0 0 0 8 8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`, px); },
-    check(px = 40, c = '#8ae712') { return wrap(`<circle cx="32" cy="32" r="26" fill="${c}" ${S}/><path d="M19 33 L28 42 L45 23" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`, px); },
-    info(px = 40, c = '#2fb6ff') { return wrap(`<circle cx="32" cy="32" r="26" fill="${c}" ${S}/><rect x="28" y="28" width="8" height="20" rx="3" fill="#fff"/><circle cx="32" cy="19" r="4.5" fill="#fff"/>`, px); },
-    warn(px = 40, c = '#ff4a5c') { return wrap(`<circle cx="32" cy="32" r="26" fill="${c}" ${S}/><rect x="28" y="14" width="8" height="24" rx="3" fill="#fff"/><circle cx="32" cy="47" r="4.5" fill="#fff"/>`, px); },
-    music(px = 40) { return wrap(`<path d="M24 46 V14 L50 8 V40" fill="none" stroke="${INK}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 46 V14 L50 8 V40" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="17" cy="47" rx="10" ry="8" fill="#fff" ${S}/><ellipse cx="43" cy="41" rx="10" ry="8" fill="#fff" ${S}/>`, px); },
-    leaf(px = 40) { return wrap(`<path d="M10 54 C8 28 24 10 56 8 C56 38 40 56 10 54Z" fill="#7bd83a" ${S}/><path d="M12 52 C24 40 36 28 46 18" fill="none" stroke="#2f7d1c" stroke-width="4" stroke-linecap="round"/>`, px); },
-    speaker(px = 40) { return wrap(`<path d="M8 24 H20 L34 12 V52 L20 40 H8Z" fill="#fff" ${S}/><path d="M42 22 C47 28 47 36 42 42 M49 14 C58 24 58 40 49 50" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M42 22 C47 28 47 36 42 42 M49 14 C58 24 58 40 49 50" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`, px); },
-    spider(px = 40) { let l = ''; for (const [x, y] of [[8, 14], [6, 28], [8, 44], [14, 56]]) l += `M32 32 L${x} ${y} M32 32 L${64 - x} ${y} `; return wrap(`<path d="${l}" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="${l}" fill="none" stroke="#2a2f40" stroke-width="4" stroke-linecap="round"/><ellipse cx="32" cy="38" rx="13" ry="14" fill="#3a4056" ${S}/><circle cx="32" cy="22" r="8" fill="#3a4056" ${S}/><circle cx="29" cy="21" r="2" fill="#ff5a6c"/><circle cx="35" cy="21" r="2" fill="#ff5a6c"/>`, px); },
-    bug(px = 40) { return wrap(`<circle cx="32" cy="36" r="22" fill="#ff4a5c" ${S}/><path d="M32 14 V58" stroke="${INK}" stroke-width="3.5"/><path d="M20 12 a14 12 0 0 1 24 0Z" fill="#2a2f40" ${S}/><circle cx="22" cy="34" r="4.5" fill="${INK}"/><circle cx="42" cy="34" r="4.5" fill="${INK}"/><circle cx="24" cy="48" r="4" fill="${INK}"/><circle cx="40" cy="48" r="4" fill="${INK}"/>`, px); },
-    tree(px = 40) { return wrap(`<rect x="27" y="38" width="10" height="20" fill="#8a5a35" ${S}/><circle cx="32" cy="26" r="18" fill="#5fd02a" ${S}/><circle cx="22" cy="34" r="10" fill="#4cb81f" ${S}/><circle cx="43" cy="33" r="10" fill="#4cb81f" ${S}/>`, px); },
-    swords(px = 40) { return wrap(`<path d="M10 10 L36 36 M54 10 L28 36" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><path d="M10 10 L36 36 M54 10 L28 36" stroke="#e8eef6" stroke-width="6" stroke-linecap="round"/><path d="M22 40 L32 50 M42 40 L32 50 M14 54 L24 44 M50 54 L40 44" stroke="#d98a2a" stroke-width="6" stroke-linecap="round"/>`, px); },
-    sparkle(px = 40) { return wrap(`<path d="M32 4 C35 24 40 29 60 32 C40 35 35 40 32 60 C29 40 24 35 4 32 C24 29 29 24 32 4Z" fill="#ffd54a" ${S}/><path d="M50 8 C51 14 53 16 59 17 C53 18 51 20 50 26 C49 20 47 18 41 17 C47 16 49 14 50 8Z" fill="#fff" stroke="${INK}" stroke-width="2.5"/>`, px); },
-    lock(px = 36) { return wrap(`<path d="M20 28 V20 a12 12 0 0 1 24 0 V28" fill="none" ${S}/><rect x="14" y="27" width="36" height="28" rx="5" fill="#ffd54a" ${S}/><circle cx="32" cy="40" r="4" fill="${INK}"/>`, px); },
+    // everything below comes from the Phosphor icon pack (no hand-drawn icons)
+    calendar: (px = 56) => PI('calendar-check', px),
+    rebirth: (px = 56) => IMG('misc/rebirth', `width:${px}px;height:${px}px`),
+    trash: (px = 44) => PI('trash', px), rotate: (px = 44) => PI('arrow-clockwise', px), drop: (px = 44) => PI('drop', px, '#5fd0f2'),
+    check: (px = 40) => PI('check-circle', px, '#8ae712'), info: (px = 40) => PI('info', px, '#5fd0f2'), warn: (px = 40) => PI('warning-circle', px, '#ff5a6c'),
+    lock: (px = 36) => PI('lock-simple', px, '#ffd54a'), music: (px = 40) => PI('music-notes', px), leaf: (px = 40) => PI('leaf', px, '#8ae712'),
+    speaker: (px = 40) => PI('speaker-high', px), spider: (px = 40) => PI('bug', px, '#c9b8ff'), bug: (px = 40) => PI('bug-beetle', px, '#ff6a7a'),
+    tree: (px = 40) => PI('tree', px, '#6ada12'), swords: (px = 40) => PI('sword', px, '#e8eef6'), sparkle: (px = 40) => PI('sparkle', px, '#ffd54a'),
   };
 })();
+
+/* ---- js/05_phosphor.js ---- */
+'use strict';
+// Phosphor Icons (fill weight), MIT licence: https://phosphoricons.com. Path data only.
+const PH_PATHS = {"trash": ["M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM112,168a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm0-120H96V40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8Z"], "arrow-clockwise": ["M240,56v48a8,8,0,0,1-8,8H184a8,8,0,0,1-5.66-13.66l17-17-10.55-9.65-.25-.24a80,80,0,1,0-1.67,114.78,8,8,0,1,1,11,11.63A95.44,95.44,0,0,1,128,224h-1.32A96,96,0,1,1,195.75,60l10.93,10L226.34,50.3A8,8,0,0,1,240,56Z"], "lock-simple": ["M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96Z"], "check-circle": ["M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,85.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z"], "info": ["M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm-4,48a12,12,0,1,1-12,12A12,12,0,0,1,124,72Zm12,112a16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40a8,8,0,0,1,0,16Z"], "warning-circle": ["M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm-8,56a8,8,0,0,1,16,0v56a8,8,0,0,1-16,0Zm8,104a12,12,0,1,1,12-12A12,12,0,0,1,128,184Z"], "music-notes": ["M212.92,17.71a7.89,7.89,0,0,0-6.86-1.46l-128,32A8,8,0,0,0,72,56V166.1A36,36,0,1,0,88,196V102.25l112-28V134.1A36,36,0,1,0,216,164V24A8,8,0,0,0,212.92,17.71Z"], "leaf": ["M223.45,40.07a8,8,0,0,0-7.52-7.52C139.8,28.08,78.82,51,52.82,94a87.09,87.09,0,0,0-12.76,49A101.72,101.72,0,0,0,46.7,175.2a4,4,0,0,0,6.61,1.43l85-86.3a8,8,0,0,1,11.32,11.32L56.74,195.94,42.55,210.13a8.2,8.2,0,0,0-.6,11.1,8,8,0,0,0,11.71.43l16.79-16.79c14.14,6.84,28.41,10.57,42.56,11.07q1.67.06,3.33.06A86.93,86.93,0,0,0,162,203.18C205,177.18,227.93,116.21,223.45,40.07Z"], "speaker-high": ["M160,32.25V223.69a8.29,8.29,0,0,1-3.91,7.18,8,8,0,0,1-9-.56l-65.57-51A4,4,0,0,1,80,176.16V79.84a4,4,0,0,1,1.55-3.15l65.57-51a8,8,0,0,1,10,.16A8.27,8.27,0,0,1,160,32.25ZM60,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H60a4,4,0,0,0,4-4V84A4,4,0,0,0,60,80Zm126.77,20.84a8,8,0,0,0-.72,11.3,24,24,0,0,1,0,31.72,8,8,0,1,0,12,10.58,40,40,0,0,0,0-52.88A8,8,0,0,0,186.74,100.84Zm40.89-26.17a8,8,0,1,0-11.92,10.66,64,64,0,0,1,0,85.34,8,8,0,1,0,11.92,10.66,80,80,0,0,0,0-106.66Z"], "bug-beetle": ["M224,120H208V104h16a8,8,0,0,1,0,16ZM32,104a8,8,0,0,0,0,16H48V104Zm176,56c0,2.7-.14,5.37-.4,8H224a8,8,0,0,1,0,16H204.32a80,80,0,0,1-152.64,0H32a8,8,0,0,1,0-16H48.4c-.26-2.63-.4-5.3-.4-8v-8H32a8,8,0,0,1,0-16H48V120H208v16h16a8,8,0,0,1,0,16H208Zm-72-16a8,8,0,0,0-16,0v64a8,8,0,0,0,16,0ZM69.84,57.15A79.76,79.76,0,0,0,48.4,104H207.6a79.76,79.76,0,0,0-21.44-46.85l19.5-19.49a8,8,0,0,0-11.32-11.32l-20.29,20.3a79.74,79.74,0,0,0-92.1,0L61.66,26.34A8,8,0,0,0,50.34,37.66Z"], "tree": ["M128,187.85a72.44,72.44,0,0,0,8,4.62V232a8,8,0,0,1-16,0V192.47A72.44,72.44,0,0,0,128,187.85ZM198.1,62.59a76,76,0,0,0-140.2,0A71.71,71.71,0,0,0,16,127.8C15.9,166,48,199,86.14,200A72.22,72.22,0,0,0,120,192.47V156.94L76.42,135.16a8,8,0,1,1,7.16-14.32L120,139.06V88a8,8,0,0,1,16,0v27.06l36.42-18.22a8,8,0,1,1,7.16,14.32L136,132.94v59.53A72.17,72.17,0,0,0,168,200l1.82,0C208,199,240.11,166,240,127.8A71.71,71.71,0,0,0,198.1,62.59Z"], "sword": ["M216,32H152a8,8,0,0,0-6.34,3.12l-64,83.21L72,108.69a16,16,0,0,0-22.64,0l-8.69,8.7a16,16,0,0,0,0,22.63l22,22-32,32a16,16,0,0,0,0,22.63l8.69,8.68a16,16,0,0,0,22.62,0l32-32,22,22a16,16,0,0,0,22.64,0l8.69-8.7a16,16,0,0,0,0-22.63l-9.64-9.64,83.21-64A8,8,0,0,0,224,104V40A8,8,0,0,0,216,32Zm-8,68.06-81.74,62.88L115.32,152l50.34-50.34a8,8,0,0,0-11.32-11.31L104,140.68,93.07,129.74,155.94,48H208Z"], "sparkle": ["M208,144a15.78,15.78,0,0,1-10.42,14.94L146,178l-19,51.62a15.92,15.92,0,0,1-29.88,0L78,178l-51.62-19a15.92,15.92,0,0,1,0-29.88L78,110l19-51.62a15.92,15.92,0,0,1,29.88,0L146,110l51.62,19A15.78,15.78,0,0,1,208,144ZM152,48h16V64a8,8,0,0,0,16,0V48h16a8,8,0,0,0,0-16H184V16a8,8,0,0,0-16,0V32H152a8,8,0,0,0,0,16Zm88,32h-8V72a8,8,0,0,0-16,0v8h-8a8,8,0,0,0,0,16h8v8a8,8,0,0,0,16,0V96h8a8,8,0,0,0,0-16Z"], "drop": ["M174,47.75a254.19,254.19,0,0,0-41.45-38.3,8,8,0,0,0-9.18,0A254.19,254.19,0,0,0,82,47.75C54.51,79.32,40,112.6,40,144a88,88,0,0,0,176,0C216,112.6,201.49,79.32,174,47.75Zm9.85,105.59a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z"], "calendar-check": ["M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM169.66,133.66l-48,48a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L116,164.69l42.34-42.35a8,8,0,0,1,11.32,11.32ZM48,80V48H72v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80Z"], "x": ["M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM181.66,170.34a8,8,0,0,1-11.32,11.32L128,139.31,85.66,181.66a8,8,0,0,1-11.32-11.32L116.69,128,74.34,85.66A8,8,0,0,1,85.66,74.34L128,116.69l42.34-42.35a8,8,0,0,1,11.32,11.32L139.31,128Z"], "plus": ["M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM184,136H136v48a8,8,0,0,1-16,0V136H72a8,8,0,0,1,0-16h48V72a8,8,0,0,1,16,0v48h48a8,8,0,0,1,0,16Z"], "clock": ["M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm56,112H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48a8,8,0,0,1,0,16Z"], "star": ["M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z"], "arrows-clockwise": ["M224,48V96a8,8,0,0,1-8,8H168a8,8,0,0,1-5.66-13.66L180.65,72a79.48,79.48,0,0,0-54.72-22.09h-.45A79.52,79.52,0,0,0,69.59,72.71,8,8,0,0,1,58.41,61.27,96,96,0,0,1,192,60.7l18.36-18.36A8,8,0,0,1,224,48ZM186.41,183.29A80,80,0,0,1,75.35,184l18.31-18.31A8,8,0,0,0,88,152H40a8,8,0,0,0-8,8v48a8,8,0,0,0,13.66,5.66L64,195.3a95.42,95.42,0,0,0,66,26.76h.53a95.36,95.36,0,0,0,67.07-27.33,8,8,0,0,0-11.18-11.44Z"], "flip-horizontal": ["M120,40V200a16,16,0,0,1-16,16H40a16,16,0,0,1-14.78-22.15l64-159.93.06-.14A16,16,0,0,1,120,40ZM229.33,208.84A16,16,0,0,1,216,216H152a16,16,0,0,1-16-16V40a16,16,0,0,1,30.74-6.23l.06.14,64,159.93A16,16,0,0,1,229.33,208.84ZM216,200l-.06-.15L152,40V200Z"], "eye": ["M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,168a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z"], "storefront": ["M231.69,93.81,217.35,43.6A16.07,16.07,0,0,0,202,32H54A16.07,16.07,0,0,0,38.65,43.6L24.31,93.81A7.94,7.94,0,0,0,24,96v16a40,40,0,0,0,16,32v72a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8V144a40,40,0,0,0,16-32V96A7.94,7.94,0,0,0,231.69,93.81ZM88,112a24,24,0,0,1-35.12,21.26,7.88,7.88,0,0,0-1.82-1.06A24,24,0,0,1,40,112v-8H88Zm64,0a24,24,0,0,1-48,0v-8h48Zm64,0a24,24,0,0,1-11.07,20.2,8.08,8.08,0,0,0-1.8,1.05A24,24,0,0,1,168,112v-8h48Z"], "gift": ["M216,72H180.92c.39-.33.79-.65,1.17-1A29.53,29.53,0,0,0,192,49.57,32.62,32.62,0,0,0,158.44,16,29.53,29.53,0,0,0,137,25.91a54.94,54.94,0,0,0-9,14.48,54.94,54.94,0,0,0-9-14.48A29.53,29.53,0,0,0,97.56,16,32.62,32.62,0,0,0,64,49.57,29.53,29.53,0,0,0,73.91,71c.38.33.78.65,1.17,1H40A16,16,0,0,0,24,88v32a16,16,0,0,0,16,16v64a16,16,0,0,0,16,16h60a4,4,0,0,0,4-4V120H40V88h80v32h16V88h80v32H136v92a4,4,0,0,0,4,4h60a16,16,0,0,0,16-16V136a16,16,0,0,0,16-16V88A16,16,0,0,0,216,72ZM84.51,59a13.69,13.69,0,0,1-4.5-10A16.62,16.62,0,0,1,96.59,32h.49a13.69,13.69,0,0,1,10,4.5c8.39,9.48,11.35,25.2,12.39,34.92C109.71,70.39,94,67.43,84.51,59Zm87,0c-9.49,8.4-25.24,11.36-35,12.4C137.7,60.89,141,45.5,149,36.51a13.69,13.69,0,0,1,10-4.5h.49A16.62,16.62,0,0,1,176,49.08,13.69,13.69,0,0,1,171.49,59Z"], "crown": ["M248,80a28,28,0,1,0-51.12,15.77l-26.79,33L146,73.4a28,28,0,1,0-36.06,0L85.91,128.74l-26.79-33a28,28,0,1,0-26.6,12L47,194.63A16,16,0,0,0,62.78,208H193.22A16,16,0,0,0,209,194.63l14.47-86.85A28,28,0,0,0,248,80ZM128,40a12,12,0,1,1-12,12A12,12,0,0,1,128,40ZM24,80A12,12,0,1,1,36,92,12,12,0,0,1,24,80ZM220,92a12,12,0,1,1,12-12A12,12,0,0,1,220,92Z"], "lightning": ["M213.85,125.46l-112,120a8,8,0,0,1-13.69-7l14.66-73.33L45.19,143.49a8,8,0,0,1-3-13l112-120a8,8,0,0,1,13.69,7L153.18,90.9l57.63,21.61a8,8,0,0,1,3,12.95Z"], "shield-check": ["M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm-34.32,69.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z"], "map-pin": ["M128,16a88.1,88.1,0,0,0-88,88c0,75.3,80,132.17,83.41,134.55a8,8,0,0,0,9.18,0C136,236.17,216,179.3,216,104A88.1,88.1,0,0,0,128,16Zm0,56a32,32,0,1,1-32,32A32,32,0,0,1,128,72Z"], "bug": ["M168,92a12,12,0,1,1-12-12A12,12,0,0,1,168,92ZM100,80a12,12,0,1,0,12,12A12,12,0,0,0,100,80Zm116,64A87.76,87.76,0,0,1,213,167l22.24,9.72A8,8,0,0,1,232,192a7.89,7.89,0,0,1-3.2-.67L207.38,182a88,88,0,0,1-158.76,0L27.2,191.33A7.89,7.89,0,0,1,24,192a8,8,0,0,1-3.2-15.33L43,167A87.76,87.76,0,0,1,40,144v-8H16a8,8,0,0,1,0-16H40v-8a87.76,87.76,0,0,1,3-23L20.8,79.33a8,8,0,1,1,6.4-14.66L48.62,74a88,88,0,0,1,158.76,0l21.42-9.36a8,8,0,0,1,6.4,14.66L213,89.05a87.76,87.76,0,0,1,3,23v8h24a8,8,0,0,1,0,16H216Zm-80,0a8,8,0,0,0-16,0v64a8,8,0,0,0,16,0Zm64-32a72,72,0,0,0-144,0v8H200Z"], "plant": ["M205.41,159.07a60.9,60.9,0,0,1-31.83,8.86,71.71,71.71,0,0,1-27.36-5.66A55.55,55.55,0,0,0,136,194.51V224a8,8,0,0,1-8.53,8,8.18,8.18,0,0,1-7.47-8.25V211.31L81.38,172.69A52.5,52.5,0,0,1,63.44,176a45.82,45.82,0,0,1-23.92-6.67C17.73,156.09,6,125.62,8.27,87.79a8,8,0,0,1,7.52-7.52c37.83-2.23,68.3,9.46,81.5,31.25A46,46,0,0,1,103.74,140a4,4,0,0,1-6.89,2.43l-19.2-20.1a8,8,0,0,0-11.31,11.31l53.88,55.25c.06-.78.13-1.56.21-2.33a68.56,68.56,0,0,1,18.64-39.46l50.59-53.46a8,8,0,0,0-11.31-11.32l-49,51.82a4,4,0,0,1-6.78-1.74c-4.74-17.48-2.65-34.88,6.4-49.82,17.86-29.48,59.42-45.26,111.18-42.22a8,8,0,0,1,7.52,7.52C250.67,99.65,234.89,141.21,205.41,159.07Z"], "egg": ["M216,152a88,88,0,0,1-176,0c0-30.77,10.7-64.46,29.34-92.44C87.53,32.29,109.46,16,128,16s40.47,16.29,58.66,43.56C205.3,87.54,216,121.23,216,152Z"]};
+// PI(name, px): white icon with the shared ink outline (paint-order stroke) and a small drop shadow
+function PI(name, px = 40, fill = '#ffffff') { const d = PH_PATHS[name] || []; return `<svg class="pi" viewBox="-12 -12 280 280" width="${px}" height="${px}" style="display:block;flex:none;overflow:visible;filter:drop-shadow(0 2px 0 rgba(0,0,0,.4))">${d.map(p => `<path d="${p}" fill="${fill}" stroke="#0b0f1d" stroke-width="22" stroke-linejoin="round" paint-order="stroke"/>`).join('')}</svg>`; }
 
 /* ---- js/05_vines.js ---- */
 'use strict';
@@ -1768,9 +1813,8 @@ const Notify = {
     const k = TOAST[o.kind || 'info'], key = o.key || o.title;
     const dup = this.live.find(t => t.key === key);
     if (dup) { dup.n++; dup.count.textContent = 'x' + dup.n; dup.count.classList.add('on'); dup.el.classList.remove('shake'); void dup.el.offsetWidth; dup.el.classList.add('shake'); dup.restart(); Snd.tick(.4); return; }
-    const art = o.icon ? IMG(o.icon, 'width:40px;height:40px') : (FI[k.fi] || FI.info)(38);
-    const slot = html(`<div class="toast-slot"><div class="tw"><div class="toast tk-${k.c}"><i class="acc"></i><div class="tico">${art}</div>
-      <div class="ttxt">${T(o.title, { fs: 24, cls: 'l' })}${o.sub ? T(o.sub, { fs: 17, tf: 'cream', cls: 'sub l' }) : ''}</div><div class="tcount"></div></div></div></div>`);
+    const art = o.icon ? IMG(o.icon, 'width:38px;height:38px') : (FI[k.fi] || FI.info)(34);
+    const slot = html(`<div class="toast-slot"><div class="tw"><div class="toast strip sm tk-${k.c}"><div class="srow1">${art}<div class="ttxt">${T(o.title, { fs: 25 })}${o.sub ? T(o.sub, { fs: 17, tf: 'cream', cls: 'sub' }) : ''}</div><div class="tcount"></div></div></div></div></div>`);
     const el = slot.querySelector('.toast'), count = slot.querySelector('.tcount');
     const rec = { key, n: 1, el, count, slot };
     const dur = o.dur || 3400;
@@ -1818,11 +1862,16 @@ const Notify = {
       <div class="acard-t">${T(a.pvp ? 'DANGER ZONE' : 'NOW ENTERING', { fs: 20, tf: a.pvp ? 'red' : 'gold' })}${T(a.name, { fs: 46 })}</div></div></div>`);
     this.banner(n, 2300);
   },
-  event(o) {
-    const n = html(`<div class="evcard tk-${o.c || 'blue'}"><i class="acc"></i>${IMG(o.icon, 'width:56px;height:56px;flex:none')}
-      <div class="evt">${T(o.title, { fs: 30, cls: 'l' })}${T(o.sub, { fs: 19, tf: 'cream', cls: 'l' })}</div></div>`);
-    this.banner(n, 4200); Snd.toast();
+  // STRIP: the one banner component. Fades out on the left and right, text centred. Used for zones, restocks and events.
+  strip({ label = '', title, sub = '', color = 'gold', icon = '', ms = 3000, timer = 0 }) {
+    const n = html(`<div class="banner strip big tk-${color}"><div class="strip-in">${label ? `<div class="s-label">${T(label, { fs: 19, tf: color === 'red' ? 'red' : color === 'green' ? 'green' : 'gold' })}</div>` : ''}
+      <div class="s-title">${icon}${T(title, { fs: 46 })}</div>${sub || timer ? `<div class="s-sub">${T(sub, { fs: 20, tf: 'cream' })}${timer ? `<span class="s-timer">${T(Timers.fmtMS(timer), { fs: 22, tf: 'gold' })}</span>` : ''}</div>` : ''}</div></div>`);
+    this.banner(n, ms);
+    if (timer) { const t0 = Date.now(), tt = n.querySelector('.s-timer .t'); const iv = setInterval(() => { if (!n.isConnected) return clearInterval(iv); setT(tt, Timers.fmtMS(Math.max(0, timer - (Date.now() - t0) / 1000))); }, 250); }
+    return n;
   },
+  zone(name, sub, color) { Snd.whoosh(); return this.strip({ label: 'NOW ENTERING', title: name, sub, color, ms: 2600 }); },
+  event(o) { Snd.toast(); return this.strip({ label: 'SERVER EVENT', title: o.title, sub: o.sub, color: o.c || 'gold', icon: IMG(o.icon, 'width:52px;height:52px'), ms: 3600 }); },
   vignette(col, a = .5) {
     const v = html(`<div class="vign" style="--vc:${col};--va:${a}"></div>`); $('#stage').appendChild(v);
     anim(v, [{ opacity: 0 }, { opacity: a, offset: .2 }, { opacity: 0 }], { dur: 900, ease: 'linear' }).finished.then(() => v.remove());
@@ -1918,17 +1967,13 @@ const HUD = {
   shown: { money: 0, bio: 0 },
   build() {
     const h = $('#hud');
-    const tab = (id, color, label, fs, icon, open, tele) => hbtn(color, icon + T(label, { fs }), '', { cls: 'tabbtn', id, attrs: `data-tele="${tele}"` });
+    const tab = (id, color, label, fs, wm, tele) => hbtn(color, (wm ? `<span class="tabwm">${wm}</span>` : '') + T(label, { fs }), '', { cls: 'tabbtn', id, attrs: `data-tele="${tele}"` });
     h.innerHTML = `
       <div class="hudv" id="hv-back"></div>
       ${skin('earth', FI.gear(54), { btn: 1, cls: 'hb', id: 'btn-settings', attrs: 'data-open="settings"' })}
-      <div id="area" class="hb"><div class="skin dark pillbg"></div>
-        <div class="tile"><div class="skin blue"><div class="content"></div></div></div>
-        <div class="txt"><div class="tag"><i class="dot"></i><span class="swap" id="area-tag"></span></div><div class="nm"><span class="swap" id="area-name"></span></div></div>
-      </div>
-      ${tab('tab-shop', 'red', 'Shop', 46, FI.shop(54), 'keeper', 'shop')}
-      ${tab('tab-base', 'blue', 'My Terrarium', 42, FI.tank(60), 'hub', 'plot')}
-      ${tab('tab-upg', 'green', 'Upgrades', 38, FI.upgrade(50), 'upgrades', 'upgrades')}
+      ${tab('tab-shop', 'red', 'Shop', 56, '', 'shop')}
+      ${tab('tab-base', 'blue', 'My Terrarium', 50, 'TERRARIUM', 'plot')}
+      ${tab('tab-upg', 'green', 'Upgrades', 52, '', 'upgrades')}
 
       ${hbtn('green', T('Daily Rewards', { fs: 37 }), `<div class="stickd">${FI.calendar(82)}</div>`, { cls: 'wide', id: 'btn-daily', attrs: 'data-open="daily"' })}
       <div class="badge" id="badge-daily">${T('!', { fs: 34 })}</div>
@@ -1942,11 +1987,11 @@ const HUD = {
 
       <div id="rebirths">${FI.rebirth(50)}${T(String(G.rebirths), { fs: 46, tf: 'purple' })}</div>
       <div id="money-row">${IMG('voxel/Shilling', '', 'icon coin')}<span id="money">${T(commas(G.shillings), { fs: 60, tf: 'gold' })}</span>
-        ${skin('green', T('+', { fs: 54, st: 'margin-top:-6px' }), { btn: 1, id: 'btn-add', attrs: 'data-open="store"' })}</div>
+        ${skin('green', T('+', { fs: 54, st: 'margin-top:-14px' }), { btn: 1, id: 'btn-add', attrs: 'data-open="store"' })}</div>
       <div id="bio-icon">${IMG('voxel/Seedling', 'width:100%;height:100%', 'icon lg')}</div>
       <div id="xpbar"><div class="bar green-fill"><div class="fill" style="--p:57%"></div><div class="content">${T('Bioactivity', { fs: 34 })}<span id="bio-val">${T('57 / 100', { fs: 32 })}</span></div></div></div>
       <div id="income">${T('INCOME', { fs: 15, tf: 'cream' })}${T('1.07x', { fs: 36, tf: 'gold', st: 'margin-top:-2px' })}</div>
-      <div id="events"><div id="ev-list"></div></div>
+      <div id="events"><div class="head">${T('ACTIVE EVENTS', { fs: 22, tf: 'cream' })}</div><div id="ev-list"></div></div>
       <div id="prompt"><div class="key"><span>E</span></div><div id="prompt-t"></div></div>
       <div class="hudv" id="hv-front" style="z-index:30"></div>`;
     // the Store tile uses the real Robux symbol (mask) with the shared outline
@@ -1984,7 +2029,7 @@ const HUD = {
     const have = new Set([...list.children].map(n => n.dataset.id));
     [...list.children].forEach(n => { if (!rows.find(r => r.id === n.dataset.id)) { n.classList.add('out'); setTimeout(() => n.remove(), 240 / S.speed); } });
     for (const r of rows) if (!have.has(r.id)) {
-      list.insertAdjacentHTML('beforeend', `<div class="event" data-id="${r.id}" style="--ac:${r.ac}">${IMG(r.icon, '', 'icon ev-icon ' + (r.pulse ? 'pulse' : ''))}<div class="ev-txt">${T(r.name, { fs: 19, tf: 'cream', cls: 'l' })}${T(r.val, { fs: 25, cls: 'l', st: `--tf:linear-gradient(180deg,#fff,${r.ac} 60%,${r.ac})` })}</div></div>`);
+      list.insertAdjacentHTML('beforeend', `<div class="event" data-id="${r.id}" style="--ac:${r.ac}"><div class="ev-txt">${T(r.name, { fs: 20, tf: 'cream' })}${T(r.val, { fs: 30, st: `--tf:linear-gradient(180deg,#fff,${r.ac} 55%,${r.ac})` })}</div>${IMG(r.icon, '', 'icon ev-icon ' + (r.pulse ? 'pulse' : ''))}</div>`);
     }
   },
   setArea(id, instant) { Area.set(id, instant); },
@@ -2010,28 +2055,11 @@ const Cash = {
 // ---------------------------------------------------------------------------------------------
 const Area = {
   set(id, instant) {
-    const a = AREAS[id], pill = $('#area'); const prev = G.area; G.area = id;
-    const tile = pill.querySelector('.tile .skin'), tag = $('#area-tag'), nm = $('#area-name');
-    const draw = () => {
-      tile.className = 'skin ' + a.color; tile.querySelector('.content').innerHTML = IMG(a.icon, 'width:54px;height:54px');
-      tag.innerHTML = T(a.pvp ? 'PvP ON' : a.tag, { fs: 17, tf: a.pvp ? 'red' : 'gold' }); nm.innerHTML = T(a.name, { fs: a.name.length > 15 ? 26 : a.name.length > 12 ? 29 : 32, cls: 'l' });
-      pill.style.setProperty('--ac', a.pvp ? '#ff5a6c' : '#7dff3a'); pill.classList.toggle('pvp', !!a.pvp);
-    };
-    if (instant) { draw(); World.set(id, G.theme, true); return; }
-    // out
-    anim(tag, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-14px)', opacity: 0 }], { dur: 90, ease: 'in' });
-    anim(nm, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-22px)', opacity: 0 }], { dur: 110, ease: 'in' });
-    anim(tile, [{ transform: 'rotateY(0)' }, { transform: 'rotateY(90deg)' }], { dur: 100, ease: 'in' }).finished.then(() => {
-      draw();
-      anim(tile, [{ transform: 'rotateY(-90deg) scale(.7)' }, { transform: 'rotateY(0) scale(1.18)', offset: .7 }, { transform: 'rotateY(0) scale(1)' }], { dur: 300, ease: 'out' });
-      anim(tag, [{ transform: 'translateY(16px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { dur: 200, ease: 'back', delay: 40 });
-      anim(nm, [{ transform: 'translateY(26px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { dur: 240, ease: 'back', delay: 70 });
-      const tl = pill.querySelector('.pillbg'); tl.classList.remove('btn'); anim(pill, [{ transform: 'scale(1)' }, { transform: 'scale(1.06)', offset: .4 }, { transform: 'scale(1)' }], { dur: 320, ease: 'out' });
-      const [x, y] = centerOf(pill.querySelector('.tile')); FX.sparkle(x, y, 6, a.pvp ? ['#ff8a8a', '#ffffff'] : ['#fff3a0', '#ffffff', '#9ff4ff']);
-    });
-    World.set(id, G.theme);
-    if (id !== 'wilds' && prev !== 'wilds') Notify.areaCard(id);
-    if (id === 'wilds') { G.pvp = true; Notify.wilds(true); } else if (prev === 'wilds') { G.pvp = false; Notify.wilds(false); }
+    const prev = G.area; G.area = id; G.pvp = id === 'wilds';
+    World.set(id, G.theme, instant); if (instant) return;
+    if (id === 'wilds') { Notify.zone('The Wilds', 'PvP is on', 'red'); Snd.boom(); if (G.settings.shake) Notify.shakeScreen(3, 260); }
+    else if (prev === 'wilds') Notify.zone('Safe Zone', 'PvP is off', 'green');
+    else if (id !== 'plot') Notify.zone(AREAS[id].name.replace(/^The /, ''), '', 'gold');
   },
 };
 
@@ -2151,8 +2179,7 @@ const HatchCard = {
           ${L('fg', 70, 30, `<div class="fgwrap">${dioFg(p, rar)}</div>`)}
           ${L('motes', 62, 38, `<canvas class="motes" width="520" height="740"></canvas>`)}
           ${L('hdr', 40, 4, `<div class="skin r-${rar} hdr"><div class="content"></div></div>`)}
-          ${L('txt', 60, 8, `<div class="nm">${T(sp.name, { fs: sp.name.length > 14 ? 38 : 44 })}</div>
-            <div class="stars">${Array.from({ length: 5 }, (_, i) => `<span class="${i < stars ? 'on' : ''}" style="--i:${i}">&#9733;</span>`).join('')}</div>
+          ${L('txt', 60, 8, `<div class="nm">${T(sp.name, { fs: sp.name.length > 14 ? 32 : 36 })}<div class="stars">${Array.from({ length: 5 }, (_, i) => `<span class="${i < stars ? 'on' : ''}" style="--i:${i}">&#9733;</span>`).join('')}</div></div>
             <div class="pills"><span class="pill r-${rar}">${T(RNAME[rar].toUpperCase(), { fs: 22, st: 'margin-top:-1px' })}</span><span class="pill jb">${IMG(job.icon, 'width:24px;height:24px;margin-right:4px', 'icon')}${T(job.label, { fs: 22 })}</span><span class="pill jb">${T(job.fx, { fs: 19, tf: 'cream' })}</span></div>
             <div class="fnote"><div class="fn-h">${T('FIELD NOTE', { fs: 17, tf: 'gold' })}</div>${T(noteFor(sp), { fs: 21, cls: 'wrap l', st: 'width:420px;white-space:normal;line-height:1.12' })}
               <div class="fn-f">${T('Field Guide #' + sp.no, { fs: 16, tf: 'cream' })}${T(first ? 'First hatched today' : 'Already discovered', { fs: 16, tf: 'cream' })}${T((G.guideFound()) + ' / 30 discovered', { fs: 16, tf: 'cream' })}</div></div>`)}
@@ -2197,13 +2224,13 @@ const Hatch = {
       <div class="hatch-title"></div><div class="stack"></div><div class="hatch-actions"></div></div>`);
     Overlay.show(dlg, { cls: 'hatch-ovl', closable: false }); dlg.style.cssText += ';position:absolute;inset:0';
     const stack = dlg.querySelector('.stack'), title = dlg.querySelector('.hatch-title'), acts = dlg.querySelector('.hatch-actions');
-    const pose = i => `translate(${i * 40}px, ${-i * 16}px) scale(${1 - i * .075}) rotate(${i === 0 ? -1.5 : (i % 2 ? 4 : -3.5)}deg)`;
+    const pose = i => i === 0 ? 'none' : `translate(${-650 + (i - 1) * 64}px, ${30 + (i - 1) * 12}px) scale(.46) rotate(${(i - 1) * 5 - 3}deg)`;   // centre card, then minis on the left
     const cards = items.map((it, i) => {
       const host = html(`<div class="hatch-card-host" style="z-index:${20 - i}">${HatchCard.build(it.sp, it.rar, it.first)}</div>`); stack.appendChild(host);
       const c = { ...it, host, c3: host.querySelector('.card3d'), card: host.querySelector('.card'), face: host.querySelector('.cface'), back: host.querySelector('.cback'), i,
         mot: host.querySelector('canvas.motes'), st: { rx: 0, ry: 0, tx: 0, ty: 0, mx: .5, my: .5, tmx: .5, tmy: .5 } };
       c.mctx = c.mot.getContext('2d'); c.motes = Array.from({ length: 14 + RAR.indexOf(it.rar) * 4 }, () => ({ x: rnd(30, 490), y: rnd(100, 470), s: rnd(2, 5), v: rnd(10, 30), p: rnd(0, 6.28) }));
-      if (i > 0) { c.back.style.display = 'none'; c.face.style.display = 'block'; host.style.opacity = 0; host.style.transform = pose(i) + ' translateX(80px)'; c.host.classList.add('behind'); }
+      if (i > 0) { c.back.style.display = 'none'; c.face.style.display = 'block'; host.style.opacity = 0; host.style.transform = pose(i) + ' translateX(-260px)'; c.host.classList.add('behind'); }
       return c;
     });
     const setTitle = c => { const rar = c.rar, col = RCOL[rar]; title.innerHTML = `<div class="ht"><div class="ht-sub">${T(cards.length > 1 ? 'NEW DISCOVERIES' : 'NEW DISCOVERY', { fs: 22, tf: 'gold' })}</div><div class="ht-main"><i></i>${T(RNAME[rar].toUpperCase() + ' HATCH', { fs: 64, st: `--tf:linear-gradient(180deg,#fff,${RLIGHT[rar]} 40%,${col} 85%)` })}<i></i></div></div>`; };
@@ -2211,7 +2238,7 @@ const Hatch = {
     setTitle(cards[0]); setAct();
     const sys = new Sys($('#hatch-fx'), 1920, 1080); sys.resize(1); this.sys = sys;
     sys.setAmbient({ rate: 6 + ri0 * 3, spawn: s => s.burst(rnd(560, 1360), rnd(700, 1000), { n: 1, col: [RLIGHT[R0], '#ffffff', col0], shape: ['star', 'px'], speed: [30, 90], ang: [-100, -80], size: [5, 11], life: [1.4, 2.6], g: -20, sway: 30, swayF: 1.5, fade: 'inout', blend: 'lighter' }) });
-    const MAXT = 15, D = (760 + ri0 * 60) / S.speed, ease = { cubic: t => 1 - Math.pow(1 - t, 3), back: t => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); } };
+    const MAXT = 15, D = 950 / S.speed, ease = { cubic: t => 1 - Math.pow(1 - t, 3), back: t => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); } };
     const g = this.st = { cur: cards[0], phase: 'enter', t0: performance.now(), swapped: false, lastMove: 0, cards, flying: false };
     const onMove = e => { const c = g.cur; if (!c) return; const r = c.host.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, s = c.st;
       s.tx = clamp((e.clientX - cx) / (r.width * .75), -1, 1) * MAXT; s.ty = clamp((e.clientY - cy) / (r.height * .75), -1, 1) * MAXT;
@@ -2220,11 +2247,11 @@ const Hatch = {
     this.loop = Loop.add((dt, now) => {
       const c = g.cur; if (!c) return; const st = c.st;
       if (g.phase === 'enter') {
-        const t = clamp((performance.now() - g.t0) / D, 0, 1), e = ease.cubic(t), spin = -(1 - e) * 600 * (ri0 >= 5 ? 1.25 : 1), sc = .12 + .88 * ease.back(t), y = (1 - e) * 360;
-        if (!g.swapped && Math.abs(spin) < 360) { g.swapped = true; c.back.style.display = 'none'; c.face.style.display = 'block'; Snd.flash(); Snd.fanfare(ri0); this.burst(R0, col0, ri0); }
-        c.host.style.transform = `translateY(${y}px) scale(${sc}) rotateY(${spin}deg)`; c.host.style.opacity = Math.min(1, t * 5);
+        const t = clamp((performance.now() - g.t0) / D, 0, 1), e = 1 - Math.pow(1 - t, 4), spin = (1 - e) * -180, sc = .78 + .22 * e, y = (1 - e) * 160;
+        if (!g.swapped && Math.abs(spin) < 90) { g.swapped = true; c.back.style.display = 'none'; c.face.style.display = 'block'; Snd.flash(); Snd.fanfare(ri0); this.burst(R0, col0, ri0); }
+        c.host.style.transform = `translateY(${y}px) scale(${sc}) rotateY(${spin}deg)`; c.host.style.opacity = Math.min(1, t * 4);
         if (t >= 1) { g.phase = 'ready'; c.host.style.transform = pose(0); acts.classList.add('in'); title.classList.add('in'); c.host.querySelector('.stk')?.classList.add('slap'); Snd.stamp(); g.lastMove = performance.now();
-          cards.slice(1).forEach((o, k) => setTimeout(() => { o.host.style.transform = pose(o.i); o.host.style.opacity = 1; Snd.pop(); }, 120 + k * 110)); }
+          cards.slice(1).forEach((o, k) => setTimeout(() => { o.host.style.transform = pose(o.i); o.host.style.opacity = 1; Snd.pop(); }, 100 + k * 90)); }
       } else if (performance.now() - g.lastMove > 2600) { const a = now * .9; st.tx = Math.sin(a) * 7; st.ty = Math.cos(a * 1.3) * 5; st.tmx = .5 + Math.sin(a) * .25; st.tmy = .5 + Math.cos(a * 1.3) * .25; }
       const k = 1 - Math.pow(.0009, dt);
       st.ry = lerp(st.ry, st.tx, k); st.rx = lerp(st.rx, -st.ty, k); st.mx = lerp(st.mx, st.tmx, k); st.my = lerp(st.my, st.tmy, k);
@@ -2248,17 +2275,18 @@ const Hatch = {
     if (ri >= 4 && G.settings.shake) Notify.shakeScreen(ri >= 5 ? 5 : 3, 320);
   },
   finishFront(act, dlg, pose, setTitle, setAct, acts, title) {
-    const g = this.st, c = g.cur; if (!c || g.flying) return; g.flying = true; Snd.click();
-    const to = $('#tab-base'), [tx, ty] = centerOf(to), [cx, cy] = centerOf(c.host); Snd.whoosh(); FX.sparkle(cx, cy, 8, [RCOL[c.rar], '#ffffff']);
-    anim(c.host, [{ transform: pose(0), opacity: 1 }, { transform: `translate(${(tx - cx) * .5}px,${(ty - cy) * .5 - 60}px) scale(.55) rotateY(25deg)`, opacity: 1, offset: .5 }, { transform: `translate(${tx - cx}px,${ty - cy}px) scale(.08) rotateY(90deg)`, opacity: 0 }], { dur: 480, ease: 'in', fill: 'forwards' }).finished.then(() => {
+    const g = this.st, c = g.cur; if (!c) return; if (g.flying) { g.pending = act; return; } g.flying = true; Snd.click();   // a click mid-slide is queued, never dropped
+    const [cx, cy] = centerOf(c.host), [tx, ty] = centerOf($('#tab-base')); Snd.whoosh(); FX.sparkle(cx, cy - 300, 8, [RCOL[c.rar], '#ffffff']);
+    c.host.style.transition = 'none';
+    anim(c.host, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-1150px) rotate(-4deg)', opacity: 1 }], { dur: 520, ease: 'cubic-bezier(.55,0,.85,.35)', fill: 'forwards' }).finished.then(() => {
       c.sp.found = true; (G.creatures.length >= Hub.cap || act === 'hold' ? G.holding : G.creatures).push(c.sp.id); HUD.setBio(G.bio + 4); FX.sparkle(tx, ty, 8); Snd.pop();
       Notify.toast({ kind: act === 'add' ? 'ok' : 'tank', title: act === 'add' ? c.sp.name + ' added!' : c.sp.name + ' sent to Holding', sub: act === 'add' ? 'Now living in your Terrarium' : 'Your Terrarium is full', icon: c.sp.icon });
       if (c.first) setTimeout(() => Notify.toast({ kind: 'species', title: 'New species: ' + c.sp.name, sub: 'Added to your Field Guide' }), 300 / S.speed);
       c.host.remove(); g.cards.shift();
       if (!g.cards.length) { acts.classList.remove('in'); title.classList.remove('in'); this.cleanup(); Overlay.hide(); this.busy = false; setTimeout(() => { if (Panels.cur == null && G.area === 'plot') { } }, 0); return; }
       // bring the next card forward with a springy move
-      const n = g.cards[0]; g.cards.forEach((o, i) => { o.i = i; o.host.style.transition = 'transform ' + (420 / S.speed) + 'ms cubic-bezier(.3,1.55,.5,1), opacity .2s'; o.host.style.transform = pose(i); o.host.style.opacity = 1; });
-      g.cur = n; g.flying = false; setTitle(n); setAct(); Snd.pop(); FX.ring(960, 520, RLIGHT[n.rar], 200); n.host.classList.remove('behind');
+      const n = g.cards[0]; g.cards.forEach((o, i) => { o.i = i; o.host.style.transition = 'transform ' + (620 / S.speed) + 'ms cubic-bezier(.22,1,.36,1), opacity .25s'; o.host.style.transform = pose(i); o.host.style.opacity = 1; o.host.style.zIndex = i === 0 ? 20 : 19 - i; });
+      g.cur = n; setTitle(n); setAct(); Snd.pop(); n.host.classList.remove('behind'); setTimeout(() => { g.flying = false; FX.ring(960, 540, RLIGHT[n.rar], 180); if (g.pending) { const a = g.pending; g.pending = null; this.finishFront(a, dlg, pose, setTitle, setAct, acts, title); } }, 520 / S.speed);
       const stk = n.host.querySelector('.stk'); if (stk) { stk.classList.remove('slap'); void stk.offsetWidth; stk.classList.add('slap'); }
     });
   },
@@ -2271,8 +2299,8 @@ const SideCard = {
   n: 0,
   show(it, k = 0) {
     const { sp, rar, first } = it, col = RCOL[rar], idx = this.n++;
-    const wrap = html(`<div class="side-card" style="--rc:${col};top:${130 + k * 26}px;left:${1560 - k * 90}px;z-index:${30 + k}"><div class="sc-host">${HatchCard.build(sp, rar, first).replace('class="card3d', 'class="card3d simple')}</div>
-      <div class="sc-label">${T(RNAME[rar] + ' hatch!', { fs: 26, st: `--tf:linear-gradient(180deg,#fff,${RLIGHT[rar]} 50%,${col})` })}</div>${skin('green', T('Add', { fs: 28 }), { btn: 1, cls: 'sc-add' })}</div>`);
+    const wrap = html(`<div class="side-card" style="--rc:${col};top:${250 + k * 34}px;left:${390 + k * 60}px;z-index:${30 + k}"><div class="sc-host">${HatchCard.build(sp, rar, first).replace('class="card3d', 'class="card3d simple')}</div>
+      <div class="sc-label">${T(RNAME[rar] + ' hatch!', { fs: 34, st: `--tf:linear-gradient(180deg,#fff,${RLIGHT[rar]} 50%,${col})` })}</div>${skin('green', T('Add', { fs: 28 }), { btn: 1, cls: 'sc-add' })}</div>`);
     $('#overlays').appendChild(wrap);
     const host = wrap.querySelector('.sc-host'), c3 = wrap.querySelector('.card3d');
     wrap.querySelector('.cback').style.display = 'none'; wrap.querySelector('.cface').style.display = 'block';
@@ -2282,7 +2310,7 @@ const SideCard = {
     host.addEventListener('pointerleave', () => { ['--ry', '--rx', '--px', '--py'].forEach(p => c3.style.setProperty(p, p.length === 4 && p[2] !== 'x' ? '0' : p === '--ry' || p === '--rx' ? '0deg' : '0')); });
     let done = false;
     const add = () => { if (done) return; done = true; clearTimeout(tm); const [cx, cy] = centerOf(host), [tx, ty] = centerOf($('#tab-base')); Snd.click(); Snd.whoosh();
-      anim(wrap, [{ transform: 'none', opacity: 1 }, { transform: `translate(${(tx - cx) * .9}px,${(ty - cy) * .9}px) scale(.1)`, opacity: 0 }], { dur: 420, ease: 'in', fill: 'forwards' }).finished.then(() => { wrap.remove();
+      anim(wrap, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-140px) scale(.92)', opacity: 0 }], { dur: 460, ease: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).finished.then(() => { wrap.remove();
         sp.found = true; (G.creatures.length >= Hub.cap || G.tankFull ? G.holding : G.creatures).push(sp.id); HUD.setBio(G.bio + 2); FX.sparkle(tx, ty, 6);
         Notify.toast({ kind: 'ok', title: sp.name + ' added!', sub: first ? 'New species added to your Field Guide' : 'Now living in your Terrarium', icon: sp.icon, key: 'sc' + idx }); }); };
     wrap.addEventListener('click', add); const tm = setTimeout(add, 9000 / S.speed);
@@ -2360,8 +2388,7 @@ const Release = {
         ${hold ? `<div class="warn stg">${T(kind === 'legendary' ? 'Legendary creatures are much harder to find again.' : 'Epic creatures are harder to find again.', { fs: 24, tf: 'ink', cls: 'l wrap', st: 'width:540px;white-space:normal;line-height:1.1' })}</div>` : ''}
         <div class="rel-keep stg">${IMG('voxel/FieldGuide', 'width:38px;height:38px')}${T('Releasing keeps your Field Guide entry.', { fs: 23 })}</div>
         <div class="rel-btns stg">${skin('gray', T(hold ? 'Keep' : 'Cancel', { fs: 42 }), { btn: 1, cls: 'rbtn', attrs: 'data-x="1"' })}
-          ${hold ? `<div class="holdwrap" id="holdwrap"><div class="skin red holdskin"><i class="shine"></i><div class="content" style="z-index:3">${T('Hold to Release', { fs: 42 })}</div>
-            <div class="hfill"><div class="content hl2">${T('Hold to Release', { fs: 42, st: '--tf:linear-gradient(180deg,#ff6a7e,#d4122e)' }).replace('<span class="o">', '<span class="o" style="display:none">')}</div></div></div><div class="hline"></div></div></div>`
+          ${hold ? `<div class="holdwrap" id="holdwrap"><div class="skin red holdskin"><i class="shine"></i><div class="hfill"></div><div class="content hcont">${T('Hold to Release', { fs: 42, cls: 'hl' })}</div></div></div>`
             : skin('red', `${T('Release', { fs: 40 })}${IMG('voxel/Shilling', 'width:36px;height:36px')}${T(fmt(worth), { fs: 40, tf: 'gold' })}`, { btn: 1, cls: 'rbtn big', attrs: 'data-confirm="1"' })}</div>
         ${hold ? `<div class="hint stg">${T('Press and hold. Let go to cancel.', { fs: 20, tf: 'muted' })}</div>` : ''}
       </div>`;
@@ -2474,7 +2501,7 @@ const Shop = {
       <div class="tl tl-night"><div class="stars"></div></div><div class="tl tl-snow"><div class="fog f1"></div><div class="fog f2"></div></div><div class="tl tl-toxic"></div><div class="tl tl-blossom"></div>
       <canvas class="shopcv back" width="${SHOP_W}" height="${SHOP_H}"></canvas>
       <div class="shop-in">
-        <div class="shop-tabs stg">${[['rotating', 'Rotating'], ['perm', 'Permanent'], ['bd', 'Backdrops']].map(([id, l]) => skin(id === 'rotating' ? 'green' : 'green', T(l, { fs: 28 }), { btn: 1, cls: 'tab' + (id === 'rotating' ? ' on' : ''), attrs: `data-stab="${id}"` })).join('')}
+        <div class="shop-tabs stg">${[['rotating', 'Rotating'], ['bd', 'Backdrops']].map(([id, l]) => skin(id === 'rotating' ? 'green' : 'green', T(l, { fs: 28 }), { btn: 1, cls: 'tab' + (id === 'rotating' ? ' on' : ''), attrs: `data-stab="${id}"` })).join('')}
           </div>
         <div class="shop-grid" id="shop-grid"></div></div>
       <canvas class="shopcv front" width="${SHOP_W}" height="${SHOP_H}"></canvas>`;
@@ -2491,7 +2518,6 @@ const Shop = {
     return `<div class="deco d-snow"><svg width="1168" height="684" style="position:absolute;left:0;top:0;overflow:visible">${cap}${piles}</svg></div>
       <div class="deco d-toxic"><svg width="1168" height="760" style="position:absolute;left:0;top:0;overflow:visible">${drips}</svg></div>
       <div class="deco d-night"><svg width="1168" height="140" style="position:absolute;left:0;top:0;overflow:visible">${stars}<circle cx="1060" cy="-16" r="30" fill="#eef4ff" stroke="#0b0f1d" stroke-width="4"/><circle cx="1074" cy="-24" r="26" fill="#2a3f78"/></svg></div>
-      <div class="deco d-day"><div class="sunwrap">${raysSVG(12, '#fff6b0', .9, 5)}<div class="sunc"></div></div></div>
       <div class="deco d-blossom"><svg width="520" height="120" style="position:absolute;left:150px;top:-44px;overflow:visible"><path d="M0 30 C120 6 220 40 380 8" fill="none" stroke="#0b0f1d" stroke-width="12" stroke-linecap="round"/><path d="M0 30 C120 6 220 40 380 8" fill="none" stroke="#7a4a2a" stroke-width="7" stroke-linecap="round"/>
         ${[[60, 20], [130, 22], [200, 34], [270, 28], [340, 10], [100, 8], [240, 18]].map(([x, y]) => `<g transform="translate(${x} ${y})" stroke="#0b0f1d" stroke-width="3"><circle r="13" fill="#ffb3d1"/><circle r="5" fill="#fff3a0" stroke="none"/></g>`).join('')}</svg></div>`;
   },
@@ -2542,21 +2568,25 @@ const Shop = {
     if (it.bd) return `<div class="skin r-${it.rar} swell"><div class="content"><div class="bdthumb">${sceneSVG(bdById(it.bd).pal)}</div></div></div>`;
     return `<div class="skin r-${it.rar} swell"><div class="glow"></div><div class="content">${IMG(it.icon, 'width:96px;height:96px;position:relative', 'icon sicon')}</div></div>`;
   },
+  // ITEM TILE (one reusable card): rarity + stock on top, big art with a soft glow, name, full-width price button
+  check: `<div class="sdone"><svg viewBox="0 0 24 24"><path d="M4 12 L10 18 L20 6" fill="none" stroke="#0b0f1d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 12 L10 18 L20 6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`,
+  stockText: it => it.stock <= 0 ? 'Sold out' : it.stock === 1 ? '1 left' : 'x' + it.stock + ' stock',
+  priceBtn(it) {
+    if (it.stock <= 0) return skin('gray', T('SOLD OUT', { fs: 28 }), { cls: 'sbuy disabled' });
+    return skin(G.shillings >= it.price ? 'green' : 'gray', `${IMG('voxel/Shilling', 'width:34px;height:34px')}${T(fmt(it.price), { fs: 32 })}`, { btn: 1, cls: 'sbuy', attrs: 'data-buy="1"' });
+  },
   rowHTML(it, i) {
-    const afford = G.shillings >= it.price, out = it.stock <= 0;
-    return `<div class="srow ${out ? 'out' : ''} ${afford ? '' : 'poor'}" data-i="${i}" style="--i:${i}">
-      ${this.well(it)}
-      <div class="sinfo">${T(it.name, { fs: 31, cls: 'l' })}<div class="sline"><span class="pill r-${it.rar}">${T(RNAME[it.rar].toUpperCase(), { fs: 14 })}</span><span class="sstock">${T(out ? 'No stock' : it.stock === 1 ? '1 left' : 'x' + it.stock + ' Stock', { fs: 19, tf: out ? 'red' : 'cream', cls: 'l' })}</span></div>
-        <div class="sprice">${IMG('voxel/Shilling', 'width:30px;height:30px')}${T(fmt(it.price), { fs: 32, tf: afford ? 'gold' : 'red' })}</div></div>
-      ${skin(out ? 'gray' : 'green', T(out ? 'Sold Out' : 'Buy', { fs: 30 }), { btn: !out, cls: 'sbuy' + (out ? ' disabled' : ''), attrs: out ? '' : 'data-buy="1"' })}
-      <div class="sdone"><svg viewBox="0 0 24 24"><path d="M4 12 L10 18 L20 6" fill="none" stroke="#0b0f1d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 12 L10 18 L20 6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>`;
+    const out = it.stock <= 0, art = it.bd ? `<div class="tbd">${sceneSVG(bdById(it.bd).pal)}</div>` : IMG(it.icon, 'width:128px;height:128px', 'icon lg sicon');
+    return `<div class="srow stile ${out ? 'out' : ''}" data-i="${i}" style="--i:${i};--rc:${RCOL[it.rar]}">
+      <div class="ttop"><span class="pill r-${it.rar}">${T(RNAME[it.rar].toUpperCase(), { fs: 17 })}</span><span class="sstock">${T(this.stockText(it), { fs: 18, tf: out ? 'red' : 'cream' })}</span></div>
+      <div class="tart"><div class="tglow"></div>${art}</div>${T(it.name, { fs: 30, cls: 'tname' })}<div class="tbtn">${this.priceBtn(it)}</div>${this.check}</div>`;
   },
   bdHTML(bd, i) {
     const own = Tank.owned.has(bd.id), price = BD_PRICE[bd.id] || 49;
-    return `<div class="srow bdrow" data-bd="${bd.id}" style="--i:${i}"><div class="bdbig">${sceneSVG(bd.pal)}</div>
-      <div class="sinfo">${T(bd.name.replace(' Backdrop', ''), { fs: 30, cls: 'l' })}<div class="sline"><span class="pill r-${bd.rar}">${T(RNAME[bd.rar].toUpperCase(), { fs: 14 })}</span></div>
-        <div class="sprice">${own ? T('Owned', { fs: 28, tf: 'green' }) : `${rbxIcon(28, '#7dff3a')}${T(String(price), { fs: 32, tf: 'green' })}`}</div></div>
-      <div class="bdbtns">${skin('blue', T('Demo', { fs: 26 }), { btn: 1, cls: 'bdbtn', attrs: 'data-demo="1"' })}${own ? skin('gray', T('Owned', { fs: 24 }), { cls: 'bdbtn disabled' }) : skin('green', `${rbxIcon(22, '#fff')}${T(String(price), { fs: 26 })}`, { btn: 1, cls: 'bdbtn', attrs: 'data-bdbuy="1"' })}</div></div>`;
+    return `<div class="srow stile bdt" data-bd="${bd.id}" style="--i:${i};--rc:${RCOL[bd.rar]}">
+      <div class="ttop"><span class="pill r-${bd.rar}">${T(RNAME[bd.rar].toUpperCase(), { fs: 17 })}</span>${own ? `<span>${T('Owned', { fs: 18, tf: 'green' })}</span>` : ''}</div>
+      <div class="tart"><div class="tbd wide">${sceneSVG(bd.pal)}</div></div>${T(bd.name.replace(' Backdrop', ''), { fs: 30, cls: 'tname' })}
+      <div class="tbtn two">${skin('blue', T('Demo', { fs: 26 }), { btn: 1, cls: 'sbuy', attrs: 'data-demo="1"' })}${own ? skin('gray', T('Owned', { fs: 24 }), { cls: 'sbuy disabled' }) : skin('green', `${rbxIcon(24, '#fff')}${T(String(price), { fs: 28 })}`, { btn: 1, cls: 'sbuy', attrs: 'data-bdbuy="1"' })}</div>${this.check}</div>`;
   },
   permHTML(p, i) {
     const afford = G.shillings >= p.price, maxed = p.lv >= p.max;
@@ -2580,17 +2610,15 @@ const Shop = {
     }
     const [bx, by] = centerOf(btn); Snd.buy();
     Cash.add(-it.price); FX.coins(bx, by, 8);
-    row.classList.add('bought'); setTimeout(() => row.classList.remove('bought'), 800 / S.speed);
+    row.classList.remove('bought'); void row.offsetWidth; row.classList.add('bought'); setTimeout(() => row.classList.remove('bought'), 1300 / S.speed);
     if (perm) { it.lv++; it.price = Math.round(it.price * 1.5 / 1000) * 1000; setTimeout(() => this.render(false), 420 / S.speed); Notify.toast({ kind: 'ok', title: it.name + ' upgraded', sub: `Level ${it.lv} / ${it.max}`, icon: it.icon }); return; }
     it.stock--;
     Fly.to(it.icon || 'voxel/Terrarium', bx, by, $('#tab-base'), { size: 64, dur: 800 });
-    const st = row.querySelector('.sstock'); st.classList.remove('bump'); void st.offsetWidth; st.classList.add('bump');
-    setT(st.querySelector('.t'), it.stock <= 0 ? 'No stock' : it.stock === 1 ? '1 left' : 'x' + it.stock + ' Stock');
+    const st = row.querySelector('.sstock'); setT(st.querySelector('.t'), this.stockText(it)); st.classList.remove('bump'); void st.offsetWidth; st.classList.add('bump');
     Notify.toast({ kind: 'ok', title: it.name + ' bought', sub: 'Added to your inventory', icon: it.icon || 'voxel/Terrarium', key: 'bought-' + it.id });
-    setTimeout(() => {
-      if (it.stock <= 0) { row.classList.add('out'); const i = +row.dataset.i; const nr = html(this.rowHTML(it, i)).outerHTML; row.outerHTML = nr; const r2 = $(`.srow[data-i="${i}"]`); r2.classList.add('slam'); Snd.stamp(); const [sx, sy] = centerOf(r2.querySelector('.swell')); FX.puff(sx, sy, '#ffffff', 8); }
-      else this.render(false);
-    }, 500 / S.speed);
+    if (it.stock <= 0) setTimeout(() => { row.classList.add('out', 'slam'); row.querySelector('.tbtn').innerHTML = this.priceBtn(it); Snd.stamp(); }, 700 / S.speed);
+    // the other tiles: grey out buttons you can no longer afford (updated in place, no re-render)
+    $$('#shop-grid .stile[data-i]').forEach(t => { const x = G.shop.items[+t.dataset.i]; if (x && x.stock > 0 && t !== row) t.querySelector('.tbtn').innerHTML = this.priceBtn(x); });
   },
   tickTimer(left) {
     const t = $('#sh-time .t'); if (t) setT(t, Timers.fmtMS(left));
@@ -2598,7 +2626,7 @@ const Shop = {
   },
   restock(announce) {
     G.shop.items = this.pickItems();
-    if (announce) { Snd.shimmer(2); Notify.toast({ kind: 'shop', title: 'The Keeper has restocked his shop!', sub: 'Fresh items are on the shelves', key: 'restock', icon: 'voxel/Decor_Fern' }); }
+    if (announce) { Snd.shimmer(2); Snd.shimmer(1); Notify.strip({ label: 'THE KEEPER', title: 'The Keeper has restocked his shop!', sub: 'Next restock in', timer: 300, color: 'gold', icon: IMG('voxel/Decor_Fern', 'width:50px;height:50px'), ms: 4200 }); }
     if (Panels.cur === 'keeper' && this.tab === 'rotating') {
       const rows = $$('#shop-grid .srow');
       rows.forEach((r, i) => setTimeout(() => r.classList.add('rout'), i * 40 / S.speed));
@@ -2699,15 +2727,26 @@ const TANK_ITEMS = {
   plants: [['fern', 'Fern', 'voxel/Decor_Fern', 3], ['toadstool', 'Toadstool', 'voxel/Decor_Mushroom', 2], ['seedling', 'Seedling', 'voxel/Seedling', 2]],
   decor: [['driftwood', 'Driftwood', 'voxel/Decor_Branch', 2], ['mossrock', 'Mossy Rock', 'voxel/Decor_MossyRock', 3]],
 };
-const LAYER_CSS = {
-  soil: 'background:#6b4427;background-image:radial-gradient(#4a2d17 2px,transparent 2.5px),radial-gradient(#8a5a35 1.5px,transparent 2px);background-size:14px 14px,9px 9px;',
-  filter: 'background:#59687a;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.18) 0 3px,transparent 3px 8px),repeating-linear-gradient(-45deg,rgba(0,0,0,.2) 0 3px,transparent 3px 8px);',
-  clay: 'background:#c9632b;background-image:radial-gradient(circle at 35% 35%,#ee8a4a 0 5px,transparent 6px),radial-gradient(circle at 70% 70%,#a84a1c 0 5px,transparent 6px);background-size:16px 16px;',
-  pebbles: 'background:#8a949b;background-image:radial-gradient(ellipse at 40% 40%,#c4ccd0 0 5px,transparent 6px),radial-gradient(ellipse at 75% 70%,#69737a 0 4px,transparent 5px);background-size:15px 13px;',
-  charcoal: 'background:#26262b;background-image:radial-gradient(#45454d 2px,transparent 2.5px);background-size:10px 10px;',
-  litter: 'background:#a8662a;background-image:linear-gradient(115deg,#cf8a3a 0 30%,transparent 30%),linear-gradient(60deg,#7a4a1e 0 24%,transparent 24%);background-size:18px 18px,13px 13px;',
-  moss: 'background:#4f8a2c;background-image:radial-gradient(#7ab845 2px,transparent 3px),radial-gradient(#356a1e 2px,transparent 3px);background-size:11px 9px,7px 8px;',
+// Substrate layers: crisp pixel textures (one 96x24 tile per layer, repeated) + a light top edge and dark bottom edge.
+const LAYER_PAL = {
+  soil: ['#6b4427', '#5a371e', '#7c5232', '#4a2d17'], filter: ['#6f7e90', '#5d6b7c', '#4e5b6b', '#82909f'], clay: ['#b85a28', '#a04a1e', '#c8682f', '#8e401a'],
+  pebbles: ['#7f898f', '#6a747a', '#8d979c', '#5d666b'], charcoal: ['#2c2c31', '#3a3a41', '#1f1f24', '#34343a'], litter: ['#8c5624', '#6e421a', '#a0642a', '#5e3814'], moss: ['#4a8426', '#3a6c1e', '#5a9a30', '#44792a'],
 };
+function layerTex(id) {
+  const pal = LAYER_PAL[id], r = rngSeed(id.length * 31 + id.charCodeAt(0)), c = 6; let s = '';
+  for (let y = 0; y < 4; y++) for (let x = 0; x < 16; x++) s += `<rect x="${x * c}" y="${y * c}" width="${c}" height="${c}" fill="${pal[Math.floor(r() * pal.length)]}"/>`;
+  if (id === 'clay') for (let i = 0; i < 6; i++) { const x = 8 + i * 16, y = 7 + (i % 2) * 9; s += `<circle cx="${x}" cy="${y}" r="6" fill="#e07a3c"/><circle cx="${x - 2}" cy="${y - 2}" r="2.2" fill="#f6a066"/>`; }
+  if (id === 'pebbles') for (let i = 0; i < 7; i++) { const x = 2 + i * 14, y = 4 + (i % 3) * 6; s += `<rect x="${x}" y="${y}" width="11" height="8" rx="4" fill="${['#b8c0c2', '#a2abb0', '#c9cfcf'][i % 3]}"/><rect x="${x + 2}" y="${y + 1}" width="4" height="2" rx="1" fill="#e6eaea"/>`; }
+  if (id === 'filter') for (let x = 0; x < 96; x += 8) s += `<rect x="${x}" y="0" width="2" height="24" fill="#9aa8b8" opacity=".55"/>`;
+  if (id === 'litter') for (let i = 0; i < 8; i++) s += `<rect x="${i * 12 + 2}" y="${(i * 7) % 18}" width="7" height="4" fill="${['#d08a3a', '#b8722e', '#e0a050'][i % 3]}" transform="rotate(${(i % 2 ? 20 : -15)} ${i * 12 + 5} ${(i * 7) % 18 + 2})"/>`;
+  if (id === 'moss') for (let i = 0; i < 10; i++) s += `<rect x="${i * 10 + 2}" y="${(i * 5) % 16 + 2}" width="4" height="4" fill="#7ecb46"/>`;
+  if (id === 'soil') for (let i = 0; i < 6; i++) s += `<rect x="${i * 16 + 5}" y="${(i * 9) % 18 + 3}" width="3" height="3" fill="#a07048"/>`;
+  // unquoted url with every risky character escaped, so it is safe inside an inline style="..." attribute
+  return `url(data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='96' height='24' shape-rendering='crispEdges'>${s}</svg>`).replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29')})`;
+}
+const LAYER_CSS = {};
+for (const id of Object.keys(LAYER_PAL)) LAYER_CSS[id] = `background:${layerTex(id)} 0 0 / 96px 24px;`;
+
 const Tank = {
   W: 800, H: 520, GW: 772, GH: 490,
   layers: ['soil', 'filter', 'clay', 'pebbles'], bd: 'meadow', owned: new Set(['meadow', 'bog', 'dunes', 'moonlit']),
@@ -2718,7 +2757,7 @@ const Tank = {
     { uid: 4, id: 'toadstool', name: 'Toadstool', icon: 'voxel/Decor_Mushroom', x: 0.44, y: 0, s: .8, r: -4, flip: false },
   ],
   sel: 1, uid: 10, creatures: [], shown: false,
-  subH() { return this.layers.length * 24 + 12; },
+  subH() { return this.layers.length * 24; },
   html() {
     return `<div class="tank"><div class="tk-lid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div class="tk-glass" id="tk-glass"><div class="tk-bd" id="tk-bd">${sceneSVG(bdById(this.bd).pal)}</div><div class="tk-props" id="tk-props"></div><div class="tk-crit" id="tk-crit"></div>
@@ -2837,7 +2876,7 @@ document.addEventListener('keydown', e => { if ((e.key === 't' || e.key === 'T')
 const Edit = {
   tab: 'layers',
   def: {
-    id: 'edit', dock: 'side', color: 'green', title: 'Edit Tank', iconHTML: FI.tank(146), left: 1432, top: 130, w: 480, h: 840, dim: false, hud: 'tab-base', body: 'edit-open', dimHud: false, titleSize: 38, closeTo: 'hub',
+    id: 'edit', dock: 'side', color: 'green', title: 'Edit Tank', icon: 'voxel/Terrarium', left: 1432, top: 130, w: 480, h: 840, dim: false, hud: 'tab-base', body: 'edit-open', dimHud: false, titleSize: 38, closeTo: 'hub',
     build() { return `<div class="edit-tabs stg">${[['layers', 'Layers'], ['plants', 'Plants'], ['decor', 'Decor'], ['backdrops', 'Backdrops'], ['tune', 'Fine-Tune']].map(([t, l]) => skin('green', T(l, { fs: 17 }), { btn: 1, cls: 'tab' + (t === 'layers' ? ' on' : ''), attrs: `data-etab="${t}"` })).join('')}</div>
       <div id="edit-body" class="stg"></div>
       <div class="edit-tools stg">${skin('blue', FI.rotate(40), { btn: 1, cls: 'etool', attrs: 'data-etool="rot" title="Rotate"' })}${skin('red', FI.trash(40), { btn: 1, cls: 'etool', attrs: 'data-etool="del" title="Remove"' })}${skin('green', T('DONE', { fs: 38 }), { btn: 1, cls: 'edone', attrs: 'data-close="1"' })}</div>`; },
@@ -2907,7 +2946,7 @@ const Edit = {
 const Hub = {
   tab: 'creatures', cap: 8,
   def: {
-    id: 'hub', dock: 'hub', color: 'blue', title: 'My Terrarium', iconHTML: FI.tank(146), left: 1244, top: 150, w: 668, h: 740, dim: false, hud: 'tab-base', body: 'hub-open', titleSize: 52,
+    id: 'hub', dock: 'hub', color: 'blue', title: 'My Terrarium', icon: 'voxel/Terrarium', left: 1244, top: 150, w: 668, h: 740, dim: false, hud: 'tab-base', body: 'hub-open', titleSize: 52,
     build() { return `<div class="hub-tabs stg">${[['creatures', 'Creatures'], ['holding', 'Holding'], ['decor', 'Decor'], ['stats', 'Stats']].map(([t, l]) => skin('blue', T(l, { fs: 25 }) + (t === 'holding' ? '<span class="cbadge" id="hold-badge"></span>' : ''), { btn: 1, cls: 'tab' + (t === 'creatures' ? ' on' : ''), attrs: `data-htab="${t}"` })).join('')}</div>
       <div id="hub-body" class="stg"></div><div class="hub-foot stg" id="hub-foot"></div>`; },
     init(n) {
@@ -3037,7 +3076,7 @@ const Upg = {
   list: [{ n: 'Tank Tier', d: 'Room for 2 more creatures', ic: 'voxel/Terrarium', lv: 2, max: 6, p: 150000 }, { n: 'Incubator Slot', d: 'Hatch another egg at once', ic: 'voxel/Egg_Moss', lv: 1, max: 4, p: 400000 }, { n: 'Satchel Size', d: '+5 egg slots', ic: 'voxel/Satchel', lv: 3, max: 8, p: 90000 },
     { n: 'Faster Hatching', d: 'Eggs hatch 5% faster', ic: 'voxel/PocketWatch', lv: 2, max: 10, p: 60000 }, { n: 'Keeper Discount', d: '3% off in the shop', ic: 'voxel/Keeper', lv: 0, max: 6, p: 250000 }, { n: 'Compost Bin', d: '+8% Bioactivity gain', ic: 'voxel/Seedling', lv: 1, max: 8, p: 120000 }],
   def: {
-    id: 'upgrades', color: 'green', title: 'Upgrades', iconHTML: FI.upgrade(140), hud: 'tab-upg',
+    id: 'upgrades', color: 'green', title: 'Upgrades', icon: 'voxel/Satchel', hud: 'tab-upg',
     build() { return `<div class="upg-grid" id="upg-grid"></div>`; },
     init(n) { n.addEventListener('click', e => { const b = e.target.closest('[data-u]'); if (b) Upg.buy(+b.dataset.u, b); }); },
     onOpen() { Upg.render(true); },
@@ -3198,16 +3237,14 @@ const Demo = {
     const bd = bdById(id); this.on = true; this.id = id;
     this.prev = { bd: Tank.bd, panel: Panels.cur || 'keeper' };
     Panels.close(true); Tank.bd = id; Tank.renderBd(); Tank.show(); $('#tankview').classList.add('demo');
-    const own = Tank.owned.has(id), price = BD_PRICE[id] || 49;
-    const bar = html(`<div id="demobar"><div class="dbi">${T('Previewing', { fs: 20, tf: 'cream' })}${T(bd.name, { fs: 34 })}</div>
-      ${own ? '' : skin('green', `${rbxIcon(26, '#fff')}${T('Buy ' + price, { fs: 32 })}`, { btn: 1, cls: 'dbb', attrs: 'data-dbuy="1"' })}${skin('gray', T('Exit Demo', { fs: 30 }), { btn: 1, cls: 'dbb', attrs: 'data-dexit="1"' })}</div>`);
+    document.body.classList.add('demo-on');
+    const bar = html(`<div id="demobar"><div class="strip dmt"><div class="strip-in">${T('BACKDROP PREVIEW', { fs: 18, tf: 'gold' })}${T(bd.name, { fs: 44 })}</div></div>${skin('red', T('X', { fs: 46 }), { btn: 1, cls: 'dmx', attrs: 'data-dexit="1"' })}</div>`);
     $('#stage').appendChild(bar); void bar.offsetWidth; bar.classList.add('in'); Snd.open();
-    bar.addEventListener('click', e => { if (e.target.closest('[data-dexit]')) this.exit(); if (e.target.closest('[data-dbuy]')) this.buy(id, e.target.closest('[data-dbuy]')); });
-    Notify.toast({ kind: 'info', title: 'Demo mode', sub: 'This is how it looks in your terrarium', key: 'demo', dur: 2200 });
+    bar.addEventListener('click', e => { if (e.target.closest('[data-dexit]')) this.exit(); });
   },
   cleanup(keepBd) {
     this.on = false; const b = $('#demobar'); if (b) { b.classList.remove('in'); setTimeout(() => b.remove(), 300 / S.speed); }
-    $('#tankview').classList.remove('demo');
+    $('#tankview').classList.remove('demo'); document.body.classList.remove('demo-on');
   },
   exit() { Snd.close(); Tank.bd = this.prev.bd; Tank.renderBd(); Tank.hide(); this.cleanup(); Panels.open(this.prev.panel); },
   buy(id, btn) {
@@ -3219,6 +3256,60 @@ const Demo = {
   },
 };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && Demo.on) Demo.exit(); });
+
+/* ---- js/17_ui_library.js ---- */
+'use strict';
+// ====================================================================================================
+// UI COMPONENT LIBRARY: the reusable building blocks every screen is made from.
+// Each one maps to ONE Roblox template (see COMPONENTS.md), so new screens are assembled, never hand-drawn.
+// ====================================================================================================
+const UI = {
+  SIZE: { s: { h: 44, fs: 22 }, m: { h: 56, fs: 28 }, l: { h: 72, fs: 36 }, xl: { h: 84, fs: 44 } },
+  // Button: a Skin + centred label (+ optional icon). color: green / red / blue / gold / purple / gray
+  Button({ label = '', color = 'green', size = 'm', w = 200, icon = '', disabled = false, attrs = '' } = {}) {
+    const z = this.SIZE[size];
+    return skin(disabled ? 'gray' : color, icon + (label ? T(label, { fs: z.fs }) : ''), { btn: !disabled, cls: 'ui-btn' + (disabled ? ' disabled' : ''), st: `width:${w}px;height:${z.h}px`, attrs });
+  },
+  // Frame: the panel body background (dark green, ink border, studs)
+  Frame(inner = '', { w = 360, h = 160 } = {}) { return `<div class="ui-frame studs" style="width:${w}px;height:${h}px">${inner}</div>`; },
+  // Header: coloured title bar used on every panel and dialog
+  Header(title, color = 'blue', w = 360) { return skin(color, `<span class="dots"></span>${T(title, { fs: 40 })}`, { cls: 'ui-header', st: `width:${w}px` }); },
+  Pill(text, rar = 'common') { return `<span class="pill r-${rar}">${T(text, { fs: 16 })}</span>`; },
+  Section(text) { return `<div class="ui-section">${T(text, { fs: 24, tf: 'cream', cls: 'l' })}</div>`; },
+  Bar(p = 50, label = '', fill = 'green') { return `<div class="bar ${fill === 'green' ? 'green-fill' : fill === 'blue' ? 'blue-fill' : ''}" style="height:30px;width:280px"><div class="fill" style="--p:${p}%"></div><div class="content" style="justify-content:center">${T(label, { fs: 18 })}</div></div>`; },
+  Toggle(on = true) { return `<div class="tgl ${on ? 'on' : ''}" data-libtgl="1"><i></i><span class="ton">${T('ON', { fs: 15 })}</span><span class="toff">${T('OFF', { fs: 15 })}</span></div>`; },
+  StripStatic(label, title, sub, color = 'gold') { return `<div class="strip tk-${color} ui-strip"><div class="strip-in in">${T(label, { fs: 16, tf: 'gold' })}${T(title, { fs: 34 })}${sub ? T(sub, { fs: 18, tf: 'cream' }) : ''}</div></div>`; },
+};
+
+// ---------------------------------------------------------------------------------------------
+// Component Library screen (open it from the test sidebar)
+// ---------------------------------------------------------------------------------------------
+const Library = {
+  def: {
+    id: 'library', color: 'dark', title: 'Component Library', w: 1500, h: 900, left: 210, top: 120, titleSize: 50,
+    build() {
+      const card = (name, inner, note = '') => `<div class="lib-card"><div class="lib-name">${T(name, { fs: 20, tf: 'gold', cls: 'l' })}${note ? T(note, { fs: 14, tf: 'muted', cls: 'l' }) : ''}</div><div class="lib-demo">${inner}</div></div>`;
+      const colors = ['green', 'red', 'blue', 'gold', 'purple', 'gray'];
+      return `<div class="lib scroll">
+        ${card('UI.Button / colours', `<div class="lib-row">${colors.map(c => UI.Button({ label: c[0].toUpperCase() + c.slice(1), color: c, size: 'm', w: 150 })).join('')}</div>`, 'Skin + centred label. One template, six colour skins.')}
+        ${card('UI.Button / sizes', `<div class="lib-row">${['s', 'm', 'l', 'xl'].map(z => UI.Button({ label: 'Size ' + z.toUpperCase(), size: z, w: z === 'xl' ? 300 : z === 'l' ? 240 : z === 'm' ? 190 : 150 })).join('')}${UI.Button({ label: 'Disabled', disabled: true, w: 170 })}</div>`, 'S 44 / M 56 / L 72 / XL 84 px tall')}
+        ${card('UI.Button / with icon', `<div class="lib-row">${UI.Button({ label: '2.5K', icon: IMG('voxel/Shilling', 'width:34px;height:34px'), w: 170 })}${UI.Button({ label: '49', color: 'green', icon: rbxIcon(26, '#fff'), w: 150 })}${UI.Button({ icon: PI('trash', 34), color: 'red', w: 64 })}${UI.Button({ icon: PI('arrow-clockwise', 34), color: 'blue', w: 64 })}${UI.Button({ label: 'X', color: 'red', w: 70, size: 'l' })}</div>`, 'Icons from the Phosphor pack (fill)')}
+        ${card('UI.Header + UI.Frame', `<div style="display:flex;flex-direction:column;gap:0">${UI.Header('Panel Title', 'blue', 420)}${UI.Frame(`<div style="padding:14px">${T('Panel body: dark green, ink border, faint studs.', { fs: 18, tf: 'cream', cls: 'wrap', st: 'width:380px;white-space:normal' })}</div>`, { w: 420, h: 110 })}</div>`)}
+        ${card('Text styles (thin outline)', `<div class="lib-row">${['white', 'gold', 'green', 'red', 'blue', 'purple', 'cream'].map(t => T(t[0].toUpperCase() + t.slice(1), { fs: 34, tf: t })).join('')}</div>`, 'Gradient fill, outline about 5% of size, max 2px')}
+        ${card('UI.Pill (rarity)', `<div class="lib-row">${RAR.map(r => UI.Pill(RNAME[r].toUpperCase(), r)).join('')}</div>`)}
+        ${card('UI.Strip (notifications)', `${UI.StripStatic('NOW ENTERING', "Keeper's Shop", '', 'gold')}${UI.StripStatic('THE KEEPER', 'The Keeper has restocked his shop!', 'Next restock in 4:59', 'gold')}`, 'Fades out on both ends, text centred. Zones, restocks, events, toasts')}
+        ${card('UI.Toggle / Slider / Steps / Bar', `<div class="lib-row" style="align-items:center">${UI.Toggle(true)}${UI.Toggle(false)}<div id="lib-mini" style="width:260px"></div><div id="lib-steps" style="width:260px"></div>${UI.Bar(62, '62 / 100')}</div>`)}
+        ${card('Item tile (shop)', `<div class="lib-row"><div class="shop-grid lib-tiles">${Shop.rowHTML({ id: 'x', name: 'Mossy Rock', rar: 'common', icon: 'voxel/Decor_MossyRock', price: 2500, stock: 4 }, 90)}${Shop.rowHTML({ id: 'y', name: 'Fern', rar: 'uncommon', icon: 'voxel/Decor_Fern', price: 6000, stock: 0 }, 91)}</div></div>`, 'Rarity + stock, art with glow, name, price button')}
+      </div>`;
+    },
+    init(n) {
+      MiniSlider(n.querySelector('#lib-mini'), { value: 60, onInput: () => { } });
+      Steps(n.querySelector('#lib-steps'), ['Low', 'Medium', 'High', 'Ultra'], 2, () => { });
+      n.addEventListener('click', e => { const t = e.target.closest('[data-libtgl]'); if (t) { t.classList.toggle('on'); Snd.click(); } });
+    },
+  },
+};
+Panels.register(Library.def);
 
 /* ---- js/90_sidebar.js ---- */
 'use strict';
@@ -3242,7 +3333,7 @@ const Sidebar = {
       <h1>UI CONCEPT · TEST PANEL</h1><div class="sub">Click anything in the game, or use this panel to open screens and trigger states. <kbd>Esc</kbd> closes a panel, <kbd>E</kbd> uses the prompt.</div>
       <h2>Screens</h2><div class="grid" id="sb-screens">
         ${[['daily', 'Daily Rewards'], ['keeper', "Keeper's Shop"], ['store', 'Store (Robux)'], ['guide', 'Field Guide'], ['upgrades', 'Upgrades'], ['eggs', 'Egg Inventory'], ['hub', 'My Terrarium'], ['edit', 'Edit Terrarium'], ['settings', 'Settings + Codes'], ['rebirth', 'Rebirth']].map(([id, l]) => `<button class="sb" data-screen="${id}">${l}</button>`).join('')}
-        <button class="sb" data-act="welcome">Welcome Back</button></div>
+        <button class="sb" data-act="welcome">Welcome Back</button><button class="sb accent" data-screen="library">Component Library</button></div>
       <h2>Hatch reveal (3D card)</h2>
       <div class="grid three">${RAR.map(r => `<button class="sb" data-hatch="${r}" style="border-left:4px solid ${RCOL[r]}">${RNAME[r]}</button>`).join('')}</div>
       <label class="row"><span>Brand-new species</span><input type="checkbox" id="sb-first" checked></label>

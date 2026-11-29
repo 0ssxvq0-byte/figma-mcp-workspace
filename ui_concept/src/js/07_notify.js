@@ -14,9 +14,8 @@ const Notify = {
     const k = TOAST[o.kind || 'info'], key = o.key || o.title;
     const dup = this.live.find(t => t.key === key);
     if (dup) { dup.n++; dup.count.textContent = 'x' + dup.n; dup.count.classList.add('on'); dup.el.classList.remove('shake'); void dup.el.offsetWidth; dup.el.classList.add('shake'); dup.restart(); Snd.tick(.4); return; }
-    const art = o.icon ? IMG(o.icon, 'width:40px;height:40px') : (FI[k.fi] || FI.info)(38);
-    const slot = html(`<div class="toast-slot"><div class="tw"><div class="toast tk-${k.c}"><i class="acc"></i><div class="tico">${art}</div>
-      <div class="ttxt">${T(o.title, { fs: 24, cls: 'l' })}${o.sub ? T(o.sub, { fs: 17, tf: 'cream', cls: 'sub l' }) : ''}</div><div class="tcount"></div></div></div></div>`);
+    const art = o.icon ? IMG(o.icon, 'width:38px;height:38px') : (FI[k.fi] || FI.info)(34);
+    const slot = html(`<div class="toast-slot"><div class="tw"><div class="toast strip sm tk-${k.c}"><div class="srow1">${art}<div class="ttxt">${T(o.title, { fs: 25 })}${o.sub ? T(o.sub, { fs: 17, tf: 'cream', cls: 'sub' }) : ''}</div><div class="tcount"></div></div></div></div></div>`);
     const el = slot.querySelector('.toast'), count = slot.querySelector('.tcount');
     const rec = { key, n: 1, el, count, slot };
     const dur = o.dur || 3400;
@@ -64,11 +63,16 @@ const Notify = {
       <div class="acard-t">${T(a.pvp ? 'DANGER ZONE' : 'NOW ENTERING', { fs: 20, tf: a.pvp ? 'red' : 'gold' })}${T(a.name, { fs: 46 })}</div></div></div>`);
     this.banner(n, 2300);
   },
-  event(o) {
-    const n = html(`<div class="evcard tk-${o.c || 'blue'}"><i class="acc"></i>${IMG(o.icon, 'width:56px;height:56px;flex:none')}
-      <div class="evt">${T(o.title, { fs: 30, cls: 'l' })}${T(o.sub, { fs: 19, tf: 'cream', cls: 'l' })}</div></div>`);
-    this.banner(n, 4200); Snd.toast();
+  // STRIP: the one banner component. Fades out on the left and right, text centred. Used for zones, restocks and events.
+  strip({ label = '', title, sub = '', color = 'gold', icon = '', ms = 3000, timer = 0 }) {
+    const n = html(`<div class="banner strip big tk-${color}"><div class="strip-in">${label ? `<div class="s-label">${T(label, { fs: 19, tf: color === 'red' ? 'red' : color === 'green' ? 'green' : 'gold' })}</div>` : ''}
+      <div class="s-title">${icon}${T(title, { fs: 46 })}</div>${sub || timer ? `<div class="s-sub">${T(sub, { fs: 20, tf: 'cream' })}${timer ? `<span class="s-timer">${T(Timers.fmtMS(timer), { fs: 22, tf: 'gold' })}</span>` : ''}</div>` : ''}</div></div>`);
+    this.banner(n, ms);
+    if (timer) { const t0 = Date.now(), tt = n.querySelector('.s-timer .t'); const iv = setInterval(() => { if (!n.isConnected) return clearInterval(iv); setT(tt, Timers.fmtMS(Math.max(0, timer - (Date.now() - t0) / 1000))); }, 250); }
+    return n;
   },
+  zone(name, sub, color) { Snd.whoosh(); return this.strip({ label: 'NOW ENTERING', title: name, sub, color, ms: 2600 }); },
+  event(o) { Snd.toast(); return this.strip({ label: 'SERVER EVENT', title: o.title, sub: o.sub, color: o.c || 'gold', icon: IMG(o.icon, 'width:52px;height:52px'), ms: 3600 }); },
   vignette(col, a = .5) {
     const v = html(`<div class="vign" style="--vc:${col};--va:${a}"></div>`); $('#stage').appendChild(v);
     anim(v, [{ opacity: 0 }, { opacity: a, offset: .2 }, { opacity: 0 }], { dur: 900, ease: 'linear' }).finished.then(() => v.remove());

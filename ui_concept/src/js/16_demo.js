@@ -9,16 +9,14 @@ const Demo = {
     const bd = bdById(id); this.on = true; this.id = id;
     this.prev = { bd: Tank.bd, panel: Panels.cur || 'keeper' };
     Panels.close(true); Tank.bd = id; Tank.renderBd(); Tank.show(); $('#tankview').classList.add('demo');
-    const own = Tank.owned.has(id), price = BD_PRICE[id] || 49;
-    const bar = html(`<div id="demobar"><div class="dbi">${T('Previewing', { fs: 20, tf: 'cream' })}${T(bd.name, { fs: 34 })}</div>
-      ${own ? '' : skin('green', `${rbxIcon(26, '#fff')}${T('Buy ' + price, { fs: 32 })}`, { btn: 1, cls: 'dbb', attrs: 'data-dbuy="1"' })}${skin('gray', T('Exit Demo', { fs: 30 }), { btn: 1, cls: 'dbb', attrs: 'data-dexit="1"' })}</div>`);
+    document.body.classList.add('demo-on');
+    const bar = html(`<div id="demobar"><div class="strip dmt"><div class="strip-in">${T('BACKDROP PREVIEW', { fs: 18, tf: 'gold' })}${T(bd.name, { fs: 44 })}</div></div>${skin('red', T('X', { fs: 46 }), { btn: 1, cls: 'dmx', attrs: 'data-dexit="1"' })}</div>`);
     $('#stage').appendChild(bar); void bar.offsetWidth; bar.classList.add('in'); Snd.open();
-    bar.addEventListener('click', e => { if (e.target.closest('[data-dexit]')) this.exit(); if (e.target.closest('[data-dbuy]')) this.buy(id, e.target.closest('[data-dbuy]')); });
-    Notify.toast({ kind: 'info', title: 'Demo mode', sub: 'This is how it looks in your terrarium', key: 'demo', dur: 2200 });
+    bar.addEventListener('click', e => { if (e.target.closest('[data-dexit]')) this.exit(); });
   },
   cleanup(keepBd) {
     this.on = false; const b = $('#demobar'); if (b) { b.classList.remove('in'); setTimeout(() => b.remove(), 300 / S.speed); }
-    $('#tankview').classList.remove('demo');
+    $('#tankview').classList.remove('demo'); document.body.classList.remove('demo-on');
   },
   exit() { Snd.close(); Tank.bd = this.prev.bd; Tank.renderBd(); Tank.hide(); this.cleanup(); Panels.open(this.prev.panel); },
   buy(id, btn) {

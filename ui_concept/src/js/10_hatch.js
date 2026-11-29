@@ -76,8 +76,7 @@ const HatchCard = {
           ${L('fg', 70, 30, `<div class="fgwrap">${dioFg(p, rar)}</div>`)}
           ${L('motes', 62, 38, `<canvas class="motes" width="520" height="740"></canvas>`)}
           ${L('hdr', 40, 4, `<div class="skin r-${rar} hdr"><div class="content"></div></div>`)}
-          ${L('txt', 60, 8, `<div class="nm">${T(sp.name, { fs: sp.name.length > 14 ? 38 : 44 })}</div>
-            <div class="stars">${Array.from({ length: 5 }, (_, i) => `<span class="${i < stars ? 'on' : ''}" style="--i:${i}">&#9733;</span>`).join('')}</div>
+          ${L('txt', 60, 8, `<div class="nm">${T(sp.name, { fs: sp.name.length > 14 ? 32 : 36 })}<div class="stars">${Array.from({ length: 5 }, (_, i) => `<span class="${i < stars ? 'on' : ''}" style="--i:${i}">&#9733;</span>`).join('')}</div></div>
             <div class="pills"><span class="pill r-${rar}">${T(RNAME[rar].toUpperCase(), { fs: 22, st: 'margin-top:-1px' })}</span><span class="pill jb">${IMG(job.icon, 'width:24px;height:24px;margin-right:4px', 'icon')}${T(job.label, { fs: 22 })}</span><span class="pill jb">${T(job.fx, { fs: 19, tf: 'cream' })}</span></div>
             <div class="fnote"><div class="fn-h">${T('FIELD NOTE', { fs: 17, tf: 'gold' })}</div>${T(noteFor(sp), { fs: 21, cls: 'wrap l', st: 'width:420px;white-space:normal;line-height:1.12' })}
               <div class="fn-f">${T('Field Guide #' + sp.no, { fs: 16, tf: 'cream' })}${T(first ? 'First hatched today' : 'Already discovered', { fs: 16, tf: 'cream' })}${T((G.guideFound()) + ' / 30 discovered', { fs: 16, tf: 'cream' })}</div></div>`)}
@@ -122,13 +121,13 @@ const Hatch = {
       <div class="hatch-title"></div><div class="stack"></div><div class="hatch-actions"></div></div>`);
     Overlay.show(dlg, { cls: 'hatch-ovl', closable: false }); dlg.style.cssText += ';position:absolute;inset:0';
     const stack = dlg.querySelector('.stack'), title = dlg.querySelector('.hatch-title'), acts = dlg.querySelector('.hatch-actions');
-    const pose = i => `translate(${i * 40}px, ${-i * 16}px) scale(${1 - i * .075}) rotate(${i === 0 ? -1.5 : (i % 2 ? 4 : -3.5)}deg)`;
+    const pose = i => i === 0 ? 'none' : `translate(${-650 + (i - 1) * 64}px, ${30 + (i - 1) * 12}px) scale(.46) rotate(${(i - 1) * 5 - 3}deg)`;   // centre card, then minis on the left
     const cards = items.map((it, i) => {
       const host = html(`<div class="hatch-card-host" style="z-index:${20 - i}">${HatchCard.build(it.sp, it.rar, it.first)}</div>`); stack.appendChild(host);
       const c = { ...it, host, c3: host.querySelector('.card3d'), card: host.querySelector('.card'), face: host.querySelector('.cface'), back: host.querySelector('.cback'), i,
         mot: host.querySelector('canvas.motes'), st: { rx: 0, ry: 0, tx: 0, ty: 0, mx: .5, my: .5, tmx: .5, tmy: .5 } };
       c.mctx = c.mot.getContext('2d'); c.motes = Array.from({ length: 14 + RAR.indexOf(it.rar) * 4 }, () => ({ x: rnd(30, 490), y: rnd(100, 470), s: rnd(2, 5), v: rnd(10, 30), p: rnd(0, 6.28) }));
-      if (i > 0) { c.back.style.display = 'none'; c.face.style.display = 'block'; host.style.opacity = 0; host.style.transform = pose(i) + ' translateX(80px)'; c.host.classList.add('behind'); }
+      if (i > 0) { c.back.style.display = 'none'; c.face.style.display = 'block'; host.style.opacity = 0; host.style.transform = pose(i) + ' translateX(-260px)'; c.host.classList.add('behind'); }
       return c;
     });
     const setTitle = c => { const rar = c.rar, col = RCOL[rar]; title.innerHTML = `<div class="ht"><div class="ht-sub">${T(cards.length > 1 ? 'NEW DISCOVERIES' : 'NEW DISCOVERY', { fs: 22, tf: 'gold' })}</div><div class="ht-main"><i></i>${T(RNAME[rar].toUpperCase() + ' HATCH', { fs: 64, st: `--tf:linear-gradient(180deg,#fff,${RLIGHT[rar]} 40%,${col} 85%)` })}<i></i></div></div>`; };
@@ -136,7 +135,7 @@ const Hatch = {
     setTitle(cards[0]); setAct();
     const sys = new Sys($('#hatch-fx'), 1920, 1080); sys.resize(1); this.sys = sys;
     sys.setAmbient({ rate: 6 + ri0 * 3, spawn: s => s.burst(rnd(560, 1360), rnd(700, 1000), { n: 1, col: [RLIGHT[R0], '#ffffff', col0], shape: ['star', 'px'], speed: [30, 90], ang: [-100, -80], size: [5, 11], life: [1.4, 2.6], g: -20, sway: 30, swayF: 1.5, fade: 'inout', blend: 'lighter' }) });
-    const MAXT = 15, D = (760 + ri0 * 60) / S.speed, ease = { cubic: t => 1 - Math.pow(1 - t, 3), back: t => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); } };
+    const MAXT = 15, D = 950 / S.speed, ease = { cubic: t => 1 - Math.pow(1 - t, 3), back: t => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); } };
     const g = this.st = { cur: cards[0], phase: 'enter', t0: performance.now(), swapped: false, lastMove: 0, cards, flying: false };
     const onMove = e => { const c = g.cur; if (!c) return; const r = c.host.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, s = c.st;
       s.tx = clamp((e.clientX - cx) / (r.width * .75), -1, 1) * MAXT; s.ty = clamp((e.clientY - cy) / (r.height * .75), -1, 1) * MAXT;
@@ -145,11 +144,11 @@ const Hatch = {
     this.loop = Loop.add((dt, now) => {
       const c = g.cur; if (!c) return; const st = c.st;
       if (g.phase === 'enter') {
-        const t = clamp((performance.now() - g.t0) / D, 0, 1), e = ease.cubic(t), spin = -(1 - e) * 600 * (ri0 >= 5 ? 1.25 : 1), sc = .12 + .88 * ease.back(t), y = (1 - e) * 360;
-        if (!g.swapped && Math.abs(spin) < 360) { g.swapped = true; c.back.style.display = 'none'; c.face.style.display = 'block'; Snd.flash(); Snd.fanfare(ri0); this.burst(R0, col0, ri0); }
-        c.host.style.transform = `translateY(${y}px) scale(${sc}) rotateY(${spin}deg)`; c.host.style.opacity = Math.min(1, t * 5);
+        const t = clamp((performance.now() - g.t0) / D, 0, 1), e = 1 - Math.pow(1 - t, 4), spin = (1 - e) * -180, sc = .78 + .22 * e, y = (1 - e) * 160;
+        if (!g.swapped && Math.abs(spin) < 90) { g.swapped = true; c.back.style.display = 'none'; c.face.style.display = 'block'; Snd.flash(); Snd.fanfare(ri0); this.burst(R0, col0, ri0); }
+        c.host.style.transform = `translateY(${y}px) scale(${sc}) rotateY(${spin}deg)`; c.host.style.opacity = Math.min(1, t * 4);
         if (t >= 1) { g.phase = 'ready'; c.host.style.transform = pose(0); acts.classList.add('in'); title.classList.add('in'); c.host.querySelector('.stk')?.classList.add('slap'); Snd.stamp(); g.lastMove = performance.now();
-          cards.slice(1).forEach((o, k) => setTimeout(() => { o.host.style.transform = pose(o.i); o.host.style.opacity = 1; Snd.pop(); }, 120 + k * 110)); }
+          cards.slice(1).forEach((o, k) => setTimeout(() => { o.host.style.transform = pose(o.i); o.host.style.opacity = 1; Snd.pop(); }, 100 + k * 90)); }
       } else if (performance.now() - g.lastMove > 2600) { const a = now * .9; st.tx = Math.sin(a) * 7; st.ty = Math.cos(a * 1.3) * 5; st.tmx = .5 + Math.sin(a) * .25; st.tmy = .5 + Math.cos(a * 1.3) * .25; }
       const k = 1 - Math.pow(.0009, dt);
       st.ry = lerp(st.ry, st.tx, k); st.rx = lerp(st.rx, -st.ty, k); st.mx = lerp(st.mx, st.tmx, k); st.my = lerp(st.my, st.tmy, k);
@@ -173,17 +172,18 @@ const Hatch = {
     if (ri >= 4 && G.settings.shake) Notify.shakeScreen(ri >= 5 ? 5 : 3, 320);
   },
   finishFront(act, dlg, pose, setTitle, setAct, acts, title) {
-    const g = this.st, c = g.cur; if (!c || g.flying) return; g.flying = true; Snd.click();
-    const to = $('#tab-base'), [tx, ty] = centerOf(to), [cx, cy] = centerOf(c.host); Snd.whoosh(); FX.sparkle(cx, cy, 8, [RCOL[c.rar], '#ffffff']);
-    anim(c.host, [{ transform: pose(0), opacity: 1 }, { transform: `translate(${(tx - cx) * .5}px,${(ty - cy) * .5 - 60}px) scale(.55) rotateY(25deg)`, opacity: 1, offset: .5 }, { transform: `translate(${tx - cx}px,${ty - cy}px) scale(.08) rotateY(90deg)`, opacity: 0 }], { dur: 480, ease: 'in', fill: 'forwards' }).finished.then(() => {
+    const g = this.st, c = g.cur; if (!c) return; if (g.flying) { g.pending = act; return; } g.flying = true; Snd.click();   // a click mid-slide is queued, never dropped
+    const [cx, cy] = centerOf(c.host), [tx, ty] = centerOf($('#tab-base')); Snd.whoosh(); FX.sparkle(cx, cy - 300, 8, [RCOL[c.rar], '#ffffff']);
+    c.host.style.transition = 'none';
+    anim(c.host, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-1150px) rotate(-4deg)', opacity: 1 }], { dur: 520, ease: 'cubic-bezier(.55,0,.85,.35)', fill: 'forwards' }).finished.then(() => {
       c.sp.found = true; (G.creatures.length >= Hub.cap || act === 'hold' ? G.holding : G.creatures).push(c.sp.id); HUD.setBio(G.bio + 4); FX.sparkle(tx, ty, 8); Snd.pop();
       Notify.toast({ kind: act === 'add' ? 'ok' : 'tank', title: act === 'add' ? c.sp.name + ' added!' : c.sp.name + ' sent to Holding', sub: act === 'add' ? 'Now living in your Terrarium' : 'Your Terrarium is full', icon: c.sp.icon });
       if (c.first) setTimeout(() => Notify.toast({ kind: 'species', title: 'New species: ' + c.sp.name, sub: 'Added to your Field Guide' }), 300 / S.speed);
       c.host.remove(); g.cards.shift();
       if (!g.cards.length) { acts.classList.remove('in'); title.classList.remove('in'); this.cleanup(); Overlay.hide(); this.busy = false; setTimeout(() => { if (Panels.cur == null && G.area === 'plot') { } }, 0); return; }
       // bring the next card forward with a springy move
-      const n = g.cards[0]; g.cards.forEach((o, i) => { o.i = i; o.host.style.transition = 'transform ' + (420 / S.speed) + 'ms cubic-bezier(.3,1.55,.5,1), opacity .2s'; o.host.style.transform = pose(i); o.host.style.opacity = 1; });
-      g.cur = n; g.flying = false; setTitle(n); setAct(); Snd.pop(); FX.ring(960, 520, RLIGHT[n.rar], 200); n.host.classList.remove('behind');
+      const n = g.cards[0]; g.cards.forEach((o, i) => { o.i = i; o.host.style.transition = 'transform ' + (620 / S.speed) + 'ms cubic-bezier(.22,1,.36,1), opacity .25s'; o.host.style.transform = pose(i); o.host.style.opacity = 1; o.host.style.zIndex = i === 0 ? 20 : 19 - i; });
+      g.cur = n; setTitle(n); setAct(); Snd.pop(); n.host.classList.remove('behind'); setTimeout(() => { g.flying = false; FX.ring(960, 540, RLIGHT[n.rar], 180); if (g.pending) { const a = g.pending; g.pending = null; this.finishFront(a, dlg, pose, setTitle, setAct, acts, title); } }, 520 / S.speed);
       const stk = n.host.querySelector('.stk'); if (stk) { stk.classList.remove('slap'); void stk.offsetWidth; stk.classList.add('slap'); }
     });
   },
@@ -196,8 +196,8 @@ const SideCard = {
   n: 0,
   show(it, k = 0) {
     const { sp, rar, first } = it, col = RCOL[rar], idx = this.n++;
-    const wrap = html(`<div class="side-card" style="--rc:${col};top:${130 + k * 26}px;left:${1560 - k * 90}px;z-index:${30 + k}"><div class="sc-host">${HatchCard.build(sp, rar, first).replace('class="card3d', 'class="card3d simple')}</div>
-      <div class="sc-label">${T(RNAME[rar] + ' hatch!', { fs: 26, st: `--tf:linear-gradient(180deg,#fff,${RLIGHT[rar]} 50%,${col})` })}</div>${skin('green', T('Add', { fs: 28 }), { btn: 1, cls: 'sc-add' })}</div>`);
+    const wrap = html(`<div class="side-card" style="--rc:${col};top:${250 + k * 34}px;left:${390 + k * 60}px;z-index:${30 + k}"><div class="sc-host">${HatchCard.build(sp, rar, first).replace('class="card3d', 'class="card3d simple')}</div>
+      <div class="sc-label">${T(RNAME[rar] + ' hatch!', { fs: 34, st: `--tf:linear-gradient(180deg,#fff,${RLIGHT[rar]} 50%,${col})` })}</div>${skin('green', T('Add', { fs: 28 }), { btn: 1, cls: 'sc-add' })}</div>`);
     $('#overlays').appendChild(wrap);
     const host = wrap.querySelector('.sc-host'), c3 = wrap.querySelector('.card3d');
     wrap.querySelector('.cback').style.display = 'none'; wrap.querySelector('.cface').style.display = 'block';
@@ -207,7 +207,7 @@ const SideCard = {
     host.addEventListener('pointerleave', () => { ['--ry', '--rx', '--px', '--py'].forEach(p => c3.style.setProperty(p, p.length === 4 && p[2] !== 'x' ? '0' : p === '--ry' || p === '--rx' ? '0deg' : '0')); });
     let done = false;
     const add = () => { if (done) return; done = true; clearTimeout(tm); const [cx, cy] = centerOf(host), [tx, ty] = centerOf($('#tab-base')); Snd.click(); Snd.whoosh();
-      anim(wrap, [{ transform: 'none', opacity: 1 }, { transform: `translate(${(tx - cx) * .9}px,${(ty - cy) * .9}px) scale(.1)`, opacity: 0 }], { dur: 420, ease: 'in', fill: 'forwards' }).finished.then(() => { wrap.remove();
+      anim(wrap, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-140px) scale(.92)', opacity: 0 }], { dur: 460, ease: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).finished.then(() => { wrap.remove();
         sp.found = true; (G.creatures.length >= Hub.cap || G.tankFull ? G.holding : G.creatures).push(sp.id); HUD.setBio(G.bio + 2); FX.sparkle(tx, ty, 6);
         Notify.toast({ kind: 'ok', title: sp.name + ' added!', sub: first ? 'New species added to your Field Guide' : 'Now living in your Terrarium', icon: sp.icon, key: 'sc' + idx }); }); };
     wrap.addEventListener('click', add); const tm = setTimeout(add, 9000 / S.speed);

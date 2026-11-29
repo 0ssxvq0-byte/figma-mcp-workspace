@@ -42,17 +42,13 @@ const HUD = {
   shown: { money: 0, bio: 0 },
   build() {
     const h = $('#hud');
-    const tab = (id, color, label, fs, icon, open, tele) => hbtn(color, icon + T(label, { fs }), '', { cls: 'tabbtn', id, attrs: `data-tele="${tele}"` });
+    const tab = (id, color, label, fs, wm, tele) => hbtn(color, (wm ? `<span class="tabwm">${wm}</span>` : '') + T(label, { fs }), '', { cls: 'tabbtn', id, attrs: `data-tele="${tele}"` });
     h.innerHTML = `
       <div class="hudv" id="hv-back"></div>
       ${skin('earth', FI.gear(54), { btn: 1, cls: 'hb', id: 'btn-settings', attrs: 'data-open="settings"' })}
-      <div id="area" class="hb"><div class="skin dark pillbg"></div>
-        <div class="tile"><div class="skin blue"><div class="content"></div></div></div>
-        <div class="txt"><div class="tag"><i class="dot"></i><span class="swap" id="area-tag"></span></div><div class="nm"><span class="swap" id="area-name"></span></div></div>
-      </div>
-      ${tab('tab-shop', 'red', 'Shop', 46, FI.shop(54), 'keeper', 'shop')}
-      ${tab('tab-base', 'blue', 'My Terrarium', 42, FI.tank(60), 'hub', 'plot')}
-      ${tab('tab-upg', 'green', 'Upgrades', 38, FI.upgrade(50), 'upgrades', 'upgrades')}
+      ${tab('tab-shop', 'red', 'Shop', 56, '', 'shop')}
+      ${tab('tab-base', 'blue', 'My Terrarium', 50, 'TERRARIUM', 'plot')}
+      ${tab('tab-upg', 'green', 'Upgrades', 52, '', 'upgrades')}
 
       ${hbtn('green', T('Daily Rewards', { fs: 37 }), `<div class="stickd">${FI.calendar(82)}</div>`, { cls: 'wide', id: 'btn-daily', attrs: 'data-open="daily"' })}
       <div class="badge" id="badge-daily">${T('!', { fs: 34 })}</div>
@@ -66,11 +62,11 @@ const HUD = {
 
       <div id="rebirths">${FI.rebirth(50)}${T(String(G.rebirths), { fs: 46, tf: 'purple' })}</div>
       <div id="money-row">${IMG('voxel/Shilling', '', 'icon coin')}<span id="money">${T(commas(G.shillings), { fs: 60, tf: 'gold' })}</span>
-        ${skin('green', T('+', { fs: 54, st: 'margin-top:-6px' }), { btn: 1, id: 'btn-add', attrs: 'data-open="store"' })}</div>
+        ${skin('green', T('+', { fs: 54, st: 'margin-top:-14px' }), { btn: 1, id: 'btn-add', attrs: 'data-open="store"' })}</div>
       <div id="bio-icon">${IMG('voxel/Seedling', 'width:100%;height:100%', 'icon lg')}</div>
       <div id="xpbar"><div class="bar green-fill"><div class="fill" style="--p:57%"></div><div class="content">${T('Bioactivity', { fs: 34 })}<span id="bio-val">${T('57 / 100', { fs: 32 })}</span></div></div></div>
       <div id="income">${T('INCOME', { fs: 15, tf: 'cream' })}${T('1.07x', { fs: 36, tf: 'gold', st: 'margin-top:-2px' })}</div>
-      <div id="events"><div id="ev-list"></div></div>
+      <div id="events"><div class="head">${T('ACTIVE EVENTS', { fs: 22, tf: 'cream' })}</div><div id="ev-list"></div></div>
       <div id="prompt"><div class="key"><span>E</span></div><div id="prompt-t"></div></div>
       <div class="hudv" id="hv-front" style="z-index:30"></div>`;
     // the Store tile uses the real Robux symbol (mask) with the shared outline
@@ -108,7 +104,7 @@ const HUD = {
     const have = new Set([...list.children].map(n => n.dataset.id));
     [...list.children].forEach(n => { if (!rows.find(r => r.id === n.dataset.id)) { n.classList.add('out'); setTimeout(() => n.remove(), 240 / S.speed); } });
     for (const r of rows) if (!have.has(r.id)) {
-      list.insertAdjacentHTML('beforeend', `<div class="event" data-id="${r.id}" style="--ac:${r.ac}">${IMG(r.icon, '', 'icon ev-icon ' + (r.pulse ? 'pulse' : ''))}<div class="ev-txt">${T(r.name, { fs: 19, tf: 'cream', cls: 'l' })}${T(r.val, { fs: 25, cls: 'l', st: `--tf:linear-gradient(180deg,#fff,${r.ac} 60%,${r.ac})` })}</div></div>`);
+      list.insertAdjacentHTML('beforeend', `<div class="event" data-id="${r.id}" style="--ac:${r.ac}"><div class="ev-txt">${T(r.name, { fs: 20, tf: 'cream' })}${T(r.val, { fs: 30, st: `--tf:linear-gradient(180deg,#fff,${r.ac} 55%,${r.ac})` })}</div>${IMG(r.icon, '', 'icon ev-icon ' + (r.pulse ? 'pulse' : ''))}</div>`);
     }
   },
   setArea(id, instant) { Area.set(id, instant); },
@@ -134,28 +130,11 @@ const Cash = {
 // ---------------------------------------------------------------------------------------------
 const Area = {
   set(id, instant) {
-    const a = AREAS[id], pill = $('#area'); const prev = G.area; G.area = id;
-    const tile = pill.querySelector('.tile .skin'), tag = $('#area-tag'), nm = $('#area-name');
-    const draw = () => {
-      tile.className = 'skin ' + a.color; tile.querySelector('.content').innerHTML = IMG(a.icon, 'width:54px;height:54px');
-      tag.innerHTML = T(a.pvp ? 'PvP ON' : a.tag, { fs: 17, tf: a.pvp ? 'red' : 'gold' }); nm.innerHTML = T(a.name, { fs: a.name.length > 15 ? 26 : a.name.length > 12 ? 29 : 32, cls: 'l' });
-      pill.style.setProperty('--ac', a.pvp ? '#ff5a6c' : '#7dff3a'); pill.classList.toggle('pvp', !!a.pvp);
-    };
-    if (instant) { draw(); World.set(id, G.theme, true); return; }
-    // out
-    anim(tag, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-14px)', opacity: 0 }], { dur: 90, ease: 'in' });
-    anim(nm, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-22px)', opacity: 0 }], { dur: 110, ease: 'in' });
-    anim(tile, [{ transform: 'rotateY(0)' }, { transform: 'rotateY(90deg)' }], { dur: 100, ease: 'in' }).finished.then(() => {
-      draw();
-      anim(tile, [{ transform: 'rotateY(-90deg) scale(.7)' }, { transform: 'rotateY(0) scale(1.18)', offset: .7 }, { transform: 'rotateY(0) scale(1)' }], { dur: 300, ease: 'out' });
-      anim(tag, [{ transform: 'translateY(16px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { dur: 200, ease: 'back', delay: 40 });
-      anim(nm, [{ transform: 'translateY(26px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { dur: 240, ease: 'back', delay: 70 });
-      const tl = pill.querySelector('.pillbg'); tl.classList.remove('btn'); anim(pill, [{ transform: 'scale(1)' }, { transform: 'scale(1.06)', offset: .4 }, { transform: 'scale(1)' }], { dur: 320, ease: 'out' });
-      const [x, y] = centerOf(pill.querySelector('.tile')); FX.sparkle(x, y, 6, a.pvp ? ['#ff8a8a', '#ffffff'] : ['#fff3a0', '#ffffff', '#9ff4ff']);
-    });
-    World.set(id, G.theme);
-    if (id !== 'wilds' && prev !== 'wilds') Notify.areaCard(id);
-    if (id === 'wilds') { G.pvp = true; Notify.wilds(true); } else if (prev === 'wilds') { G.pvp = false; Notify.wilds(false); }
+    const prev = G.area; G.area = id; G.pvp = id === 'wilds';
+    World.set(id, G.theme, instant); if (instant) return;
+    if (id === 'wilds') { Notify.zone('The Wilds', 'PvP is on', 'red'); Snd.boom(); if (G.settings.shake) Notify.shakeScreen(3, 260); }
+    else if (prev === 'wilds') Notify.zone('Safe Zone', 'PvP is off', 'green');
+    else if (id !== 'plot') Notify.zone(AREAS[id].name.replace(/^The /, ''), '', 'gold');
   },
 };
 
