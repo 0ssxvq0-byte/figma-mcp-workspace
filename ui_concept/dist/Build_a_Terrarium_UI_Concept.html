@@ -1898,6 +1898,9 @@ const PAL = {   //  hi         face       mid        side       deep
   brown:  ['#dc7a3c', '#c96a32', '#b45a2a', '#9a4524', '#6e2f17'],
   peach:  ['#ffc49b', '#ffb07b', '#ffa161', '#ff8f4a', '#f07a35'],
   white:  ['#ffffff', '#f2f5f8', '#dde4ea', '#b6c3cf', '#8c9aa8'],
+  mint:   ['#f2ffe4', '#d4f1ba', '#b8e09a', '#8ec070', '#6a9a4e'],
+  obsidian: ['#5a4660', '#352a3a', '#2a2130', '#1c1622', '#100b14'],
+  lime:   ['#eaff90', '#b8f23c', '#92dc1a', '#5fae0c', '#3a7a06'],
   forest: ['#3fae46', '#2b8f35', '#237a2d', '#1a5f24', '#0f3f17'],
   bone:   ['#fffaf0', '#f1e6d2', '#dccbb0', '#b8a283', '#8c7659'],
   cream:  ['#fff4dc', '#f6e4bf', '#e9d0a0', '#cfae78', '#a8854f'],
@@ -1989,7 +1992,7 @@ function iconSVG2(def) {
   const polyPart = pt => {
     const c = PAL[pt.p || 'gold'], polys = Array.isArray(pt.poly[0][0]) ? pt.poly : [pt.poly], z = pt.z ?? 9, d = pt.inset ?? 6, S = polys.map(PG.d);
     let o = '';
-    if (z > 0) for (let k = z; k > 0; k -= 1.25) o += G(S, k > z * .55 ? c[4] : c[3], `translate(0,${k})`);
+    if (z > 0) for (let k = z; k > 0; k -= 1.25) o += G(S, k > z * .55 ? c[4] : c[3], `translate(${PG.n(k * (pt.dx ?? .4))},${k})`);
     const inner = [];
     polys.forEach((P, pi) => {
       const N = P.length, I = d > 0 ? PG.inset(P, d) : P, sg = Math.sign(PG.area(P)); let best = -9, bi = 0;
@@ -2263,18 +2266,153 @@ const ICON_DEFS = {
   ],
   potion: POT('green'), potion_blue: POT('blue'), potion_purple: POT('purple'),
 };
-// money and eggs are in-world items: their names resolve to the voxel renders
-const ICON_VOX = { coin: 'voxel/Shilling', shilling: 'voxel/Shilling', egg: 'voxel/Egg_Moss' };
+
+// ====================================================================================================
+// SMOOTH 3D OBJECTS: the same shading rules, but drawn in a slight three-quarter view so two sides show.
+//   * boxy things (gift, book, potion, calendar) are projected from real 3D boxes: top / front / right face,
+//     each with its own tone, a light lip on the top-left edges, art painted onto the faces.
+//   * round things (coin stacks, clover, eggs, events) are extruded diagonally (down-right) so their side shows.
+// ====================================================================================================
+const V3 = { a: -32 * Math.PI / 180, p: 30 * Math.PI / 180,
+  P([x, y, z]) { const c = Math.cos(this.a), s = Math.sin(this.a), rx = x * c + z * s, rz = -x * s + z * c; return [rx, -y * Math.cos(this.p) + rz * Math.sin(this.p)]; } };
+const n2 = v => +v.toFixed(2);
+const fc = (O, U, W, w, h, fill, art = '') => {
+  const o = V3.P(O), u = V3.P([O[0] + U[0], O[1] + U[1], O[2] + U[2]]), v = V3.P([O[0] + W[0], O[1] + W[1], O[2] + W[2]]);
+  return `<g transform="matrix(${[u[0] - o[0], u[1] - o[1], v[0] - o[0], v[1] - o[1], o[0], o[1]].map(n2).join(' ')})"><rect width="${w}" height="${h}" fill="${fill}" stroke="${fill}" stroke-width=".5"/>${art}</g>`;
+};
+const scene3 = () => ({ s: '', p: [], add(r) { this.s += r.s; this.p.push(...r.p); return this; }, raw(s, pts = []) { this.s += s; this.p.push(...pts); return this; } });
+function box(x0, y0, z0, x1, y1, z1, c, o = {}) {
+  const t = { top: c[0], front: c[1], right: c[3], ...(o.tone || {}) }, w = x1 - x0, h = y1 - y0, d = z1 - z0, A = k => (o[k] ? o[k](k === 'right' ? d : w, k === 'top' ? d : h) : ''), lite = (col, k) => mixHex(col, '#ffffff', k);
+  let s = fc([x1, y1, z1], [0, 0, -1], [0, -1, 0], d, h, t.right, A('right') + `<rect width="${d}" height="1.3" fill="${lite(t.right, .16)}"/><rect x="${d - 1.3}" width="1.3" height="${h}" fill="${mixHex(t.right, '#000000', .18)}"/>`);
+  s += fc([x0, y1, z1], [1, 0, 0], [0, -1, 0], w, h, t.front, A('front') + `<rect width="${w}" height="1.4" fill="${lite(t.front, .38)}"/><rect width="1.4" height="${h}" fill="${lite(t.front, .24)}"/>`);
+  s += fc([x0, y1, z1], [1, 0, 0], [0, 0, -1], w, d, t.top, `<rect width="${w}" height="${d}" fill="${t.top}"/>` + (o.top ? o.top(w, d) : '') + `<rect width="${w}" height="1.3" fill="${lite(t.top, .55)}"/><rect width="1.3" height="${d}" fill="${lite(t.top, .4)}"/>`);
+  const pts = []; for (const x of [x0, x1]) for (const y of [y0, y1]) for (const z of [z0, z1]) pts.push(V3.P([x, y, z]));
+  return { s, p: pts };
+}
+const fit3 = sc => {
+  const xs = sc.p.map(p => p[0]), ys = sc.p.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), k = Math.min(108 / (x1 - x0), 108 / (y1 - y0));
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><g transform="translate(${n2(60 - (x0 + x1) / 2 * k)} ${n2(60 - (y0 + y1) / 2 * k)}) scale(${n2(k)})">${sc.s}</g></svg>`;
+};
+const SPARK = (x, y, r, col = '#ffffff') => `<path d="${SPK(x, y, r)}" fill="${col}"/>`;
+const GIFT3 = () => {
+  const g = scene3(), P = PAL.purple, R = PAL.gold, rib = (w, h, col) => `<rect x="${w / 2 - 5.5}" width="11" height="${h}" fill="${col}"/>`;
+  g.add(box(-22, 0, -22, 22, 24, 22, P, { front: (w, h) => rib(w, h, R[1]), right: (d, h) => rib(d, h, R[3]) }));
+  g.add(box(-25, 24, -25, 25, 35, 25, P, { tone: { top: mixHex(P[0], '#ffffff', .12) }, front: (w, h) => rib(w, h, R[1]), right: (d, h) => rib(d, h, R[3]),
+    top: (w, d) => `<rect x="${w / 2 - 5.5}" width="11" height="${d}" fill="${R[0]}"/><rect y="${d / 2 - 5.5}" width="${w}" height="11" fill="${R[0]}"/>` }));
+  const T = V3.P([0, 35, 0]), loop = dir => `<g transform="translate(${n2(T[0] + dir * 13)} ${n2(T[1] - 7)}) rotate(${-dir * 24})"><ellipse cy="3" rx="12.5" ry="8.5" fill="${R[3]}"/><ellipse rx="12.5" ry="8.5" fill="${R[1]}"/><ellipse rx="7.4" ry="4.4" fill="${R[4]}"/><ellipse cy="-.5" rx="6" ry="3" fill="${R[3]}"/><ellipse cx="-5.5" cy="-5.8" rx="4.6" ry="1.2" fill="#fff"/></g>`;
+  g.raw(loop(-1) + loop(1) + `<rect x="${n2(T[0] - 5.5)}" y="${n2(T[1] - 10)}" width="11" height="10" rx="3" fill="${PAL.orange[1]}"/><rect x="${n2(T[0] - 5.5)}" y="${n2(T[1] - 10)}" width="11" height="3" rx="1.5" fill="${PAL.orange[0]}"/>` + SPARK(T[0] + 24, T[1] - 14, 4.5), [[T[0] - 27, T[1] - 24], [T[0] + 29, T[1] - 4]]);
+  return fit3(g);
+};
+const BOOK3 = () => {
+  const g = scene3(), C = PAL.green, F = PAL.forest, Pa = PAL.paper, lines = (n, st, w, h, vert) => Array.from({ length: n }, (_, i) => vert ? `<rect x="${n2(i * st)}" width=".5" height="${h}" fill="${Pa[3]}"/>` : `<rect y="${n2(i * st)}" width="${w}" height=".5" fill="${Pa[3]}"/>`).join('');
+  g.add(box(-24, 0, -9, 24, 58, 9, C, {
+    front: (w, h) => `<rect width="6" height="${h}" fill="${F[2]}"/><rect x="6" width="1.2" height="${h}" fill="${F[0]}"/><rect x="8" y="9" width="${w - 16}" height="22" rx="2" fill="${Pa[1]}"/><rect x="8" y="9" width="${w - 16}" height="2" fill="${Pa[0]}"/>` +
+      `<path d="M${w / 2 + 2},12C${w / 2 + 12},15 ${w / 2 + 13},24 ${w / 2 + 3},28C${w / 2 - 6},24 ${w / 2 - 6},16 ${w / 2 + 2},12Z" fill="${C[1]}"/><rect x="${w / 2 + 1.5}" y="16" width="1.2" height="11" fill="${C[0]}"/>` +
+      `<rect x="14" y="38" width="${w - 24}" height="3" rx="1.5" fill="${PAL.gold[1]}"/><rect x="18" y="44" width="${w - 32}" height="3" rx="1.5" fill="${PAL.gold[2]}"/>` +
+      `<path d="M${w - 11},0H${w}V11Z" fill="${PAL.gold[1]}"/><path d="M${w},${h - 11}V${h}H${w - 11}Z" fill="${PAL.gold[2]}"/>`,
+    right: (d, h) => `<rect x="2.4" y="1.6" width="${d - 4.8}" height="${h - 3.2}" fill="${Pa[1]}"/>${lines(Math.floor((d - 4.8) / 1.6), 1.6, 0, h - 3.2, true).replace(/<rect x="([\d.]+)"/g, (m, x) => `<rect x="${+x + 2.4}" y="1.6"`)}`,
+    top: (w, d) => `<rect x="6" y="2.4" width="${w - 7.5}" height="${d - 4.8}" fill="${Pa[0]}"/>${Array.from({ length: Math.floor((d - 4.8) / 1.6) }, (_, i) => `<rect x="6" y="${n2(2.4 + i * 1.6)}" width="${w - 7.5}" height=".5" fill="${Pa[3]}"/>`).join('')}` }));
+  const B = V3.P([24, 0, 4]);
+  g.raw(`<path d="M${n2(B[0] - 5)},${n2(B[1] - 2)}h6v14l-3,-3l-3,3Z" fill="${PAL.red[1]}"/>` + SPARK(V3.P([-24, 58, 9])[0] + 4, V3.P([-24, 58, 9])[1] + 6, 4.5), [[B[0], B[1] + 12]]);
+  return fit3(g);
+};
+const POT3 = liq => {
+  const g = scene3(), G = PAL.glass, L = PAL[liq], yb = 0, yt = 46, sb = 27, st = 8, hf = y => sb + (st - sb) * (y - yb) / (yt - yb), poly = (P, col) => `<path d="${PG.d(P.map(q => V3.P(q)))}" fill="${col}" stroke="${col}" stroke-width=".5" stroke-linejoin="round"/>`;
+  const fr = (y0, y1, s0, s1, cf, cr, cx = 0) => poly([[-s0, y0, s0], [s0, y0, s0], [s1, y1, s1], [-s1, y1, s1]], cf) + poly([[s0, y0, s0], [s0, y0, -s0], [s1, y1, -s1], [s1, y1, s1]], cr);
+  g.raw(fr(yb, yt, sb, st, mixHex(G[0], G[1], .5), G[2]), [[-sb, yb, sb], [sb, yb, sb], [sb, yb, -sb]].map(q => V3.P(q)));
+  const ly = 24, i0 = 3, h0 = hf(i0) - 3, h1 = hf(ly) - 3;
+  g.raw(poly([[-h0, i0, h0], [h0, i0, h0], [h1, ly, h1], [-h1, ly, h1]], L[1]) + poly([[h0, i0, h0], [h0, i0, -h0], [h1, ly, -h1], [h1, ly, h1]], L[3]) + poly([[-h1, ly, h1], [h1, ly, h1], [h1, ly, -h1], [-h1, ly, -h1]], L[0]));
+  const a = V3.P([-hf(8) + 4, 8, hf(8) - 2]), b = V3.P([-hf(38) + 1.5, 38, hf(38) - 1]);
+  g.raw(`<path d="${IP.sliver([0, .25, .5, .75, 1].map(t => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]), 3.4, [V3.P([0, 20, 0])[0], V3.P([0, 20, 0])[1]])}" fill="#fff" opacity=".9"/>` + SPARK(V3.P([8, 15, hf(15)])[0], V3.P([8, 15, hf(15)])[1], 3.6) + `<circle cx="${n2(V3.P([-6, 10, hf(10)])[0])}" cy="${n2(V3.P([-6, 10, hf(10)])[1])}" r="2" fill="#ffffff" opacity=".75"/><circle cx="${n2(V3.P([6, 17, hf(17)])[0])}" cy="${n2(V3.P([6, 17, hf(17)])[1])}" r="1.5" fill="#ffffff" opacity=".7"/>`);
+  g.add(box(-8, yt, -8, 8, 58, 8, G, { tone: { front: mixHex(G[0], G[1], .5), top: G[0], right: G[2] } }));
+  g.add(box(-10, 58, -10, 10, 62, 10, G, { tone: { front: G[0], top: '#ffffff', right: G[2] } }));
+  g.add(box(-6.6, 62, -6.6, 6.6, 73, 6.6, PAL.brown));
+  return fit3(g);
+};
+const CAL3 = () => {
+  const g = scene3(), R = PAL.red, Pa = PAL.paper, ring = x => box(x - 2.8, 56, -2.4, x + 2.8, 66, 2.4, PAL.steel);
+  g.add(ring(-15)).add(ring(15));
+  g.add(box(-28, 0, -6, 28, 56, 6, Pa, { tone: { front: Pa[0], right: Pa[2] },
+    front: (w, h) => `<rect width="${w}" height="16" fill="${R[1]}"/><rect width="${w}" height="2" fill="${R[0]}"/><rect y="16" width="${w}" height="1.4" fill="${R[3]}"/><text x="${w / 2}" y="${h - 7}" text-anchor="middle" font-family="Arial Black, Arial, Helvetica, sans-serif" font-weight="900" font-size="31" fill="${INK}">31</text><rect y="${h - 2}" width="${w}" height="2" fill="${Pa[2]}"/>`,
+    right: (d, h) => `<rect width="${d}" height="16" fill="${R[3]}"/>`, top: (w, d) => `<rect width="${w}" height="${d}" fill="${R[0]}"/>` }));
+  g.raw(SPARK(V3.P([-28, 56, 6])[0] + 6, V3.P([-28, 56, 6])[1] + 7, 0), []);
+  return fit3(g);
+};
+// round things: diagonal extrusion is built into the poly renderer (dx), these helpers make their outlines
+const UNION = (cs, n = 26) => { const pts = []; cs.forEach(([cx, cy, r], i) => { for (let k = 0; k < n; k++) { const a = k / n * 2 * Math.PI, x = cx + r * Math.cos(a), y = cy + r * Math.sin(a); if (cs.every(([ox, oy, or], j) => j === i || Math.hypot(x - ox, y - oy) >= or - .01)) pts.push([x, y]); } });
+  const [mx, my] = PG.cen(pts); return pts.sort((p, q) => Math.atan2(p[1] - my, p[0] - mx) - Math.atan2(q[1] - my, q[0] - mx)); };
+const CRESCENT = (cx, cy, R, kx, ky, r, n = 48) => {
+  const run = (c0, c1, rr, keep) => { const all = []; for (let k = 0; k < n; k++) { const a = k / n * 2 * Math.PI, x = c0 + rr * Math.cos(a), y = c1 + rr * Math.sin(a); all.push([x, y, keep(x, y)]); }
+    let st = all.findIndex((p, i) => p[2] && !all[(i - 1 + n) % n][2]); if (st < 0) st = 0; return Array.from({ length: n }, (_, i) => all[(st + i) % n]).filter(p => p[2]).map(p => [p[0], p[1]]); };
+  const out = run(cx, cy, R, (x, y) => Math.hypot(x - kx, y - ky) >= r), cut = run(kx, ky, r, (x, y) => Math.hypot(x - cx, y - cy) <= R), e = out[out.length - 1];
+  if (Math.hypot(cut[0][0] - e[0], cut[0][1] - e[1]) > Math.hypot(cut[cut.length - 1][0] - e[0], cut[cut.length - 1][1] - e[1])) cut.reverse();
+  return out.concat(cut); };
+const CLOVER_LEAVES = pals => {
+  const C = [60, 52], out = [{ s: { l: 'M62,60c6,16 14,30 30,44', w: 9 }, p: 'forest', z: 5, bev: 2 }];
+  [-135, -45, 45, 135].forEach((a, i) => {
+    const r = a * Math.PI / 180, dir = [Math.cos(r), Math.sin(r)], k = 1.42, pal = pals[i % pals.length];
+    const P = PG.heart(24).map(([x, y]) => [x * k, (y - 17) * k]).map(([x, y]) => { const t = r + Math.PI / 2, c = Math.cos(t), s = Math.sin(t); return [C[0] + dir[0] + x * c - y * s, C[1] + dir[1] + x * s + y * c]; });
+    out.push({ poly: P, p: pal, z: 9, inset: 4.5, faces: [[HALF(C, dir), PAL[pal][2]]], sym: [{ s: { l: LN([[C[0] + dir[0] * 8, C[1] + dir[1] * 8], [C[0] + dir[0] * 30, C[1] + dir[1] * 30]]), w: 2.5 }, c: PAL[pal][0] }] });
+  });
+  out.push({ poly: PG.circ(60, 52, 7, 8), p: pals[0], z: 2, inset: 2.5, ag: 0 });
+  return out;
+};
+const EGG_P = PG.circ(0, 0, 1, 3) && (() => { const P = []; for (let i = 0; i < 30; i++) { const t = i / 30 * 2 * Math.PI; P.push([60 + 37 * Math.sin(t) * (.86 - .14 * Math.cos(t)), 58 - 49 * Math.cos(t)]); } return P; })();
+const EGGSPEC = {   // body palette, patches [shape, colour]
+  moss: ['grey', [[IP.c(46, 36, 13), '#3fae46'], [IP.c(70, 30, 8), '#2b8f35'], [IP.c(40, 54, 6), '#3fae46']]],
+  pebble: ['steel', [[IP.c(44, 62, 7), '#56809a'], [IP.c(74, 74, 6), '#56809a'], [IP.c(66, 44, 4), '#93b7cf']]],
+  fern: ['mint', [[IP.c(46, 52, 11), '#8ec070'], [IP.c(74, 70, 8), '#8ec070'], [IP.c(64, 36, 5), '#b4dd96']]],
+  amber: ['orange', [[IP.c(46, 56, 11), '#ffc41d'], [IP.c(74, 40, 7), '#ffa31d'], [IP.c(70, 74, 6), '#ffc41d']]],
+  dusk: ['purple', [[IP.c(48, 44, 9), '#2418a8'], [IP.c(72, 68, 8), '#3c24c0'], [IP.c(50, 78, 5), '#8a7dff']]],
+  canopy: ['green', [[IP.c(46, 40, 11), '#00893b'], [IP.c(74, 62, 9), '#2fa835'], [IP.c(54, 78, 5), '#4fcc55']]],
+  primordial: ['obsidian', [[{ l: 'M44,34L54,46L48,58L60,70L56,84', w: 3.2 }, '#ff7a22'], [{ l: 'M76,42L68,56L78,68', w: 3 }, '#ffa31d'], [IP.c(60, 58, 4), '#ffc41d']]],
+};
+const EGG = k => [{ poly: EGG_P, p: EGGSPEC[k][0], z: 10, inset: 6, ag: 0, band: 0, sym: EGGSPEC[k][1].map(([s, c]) => ({ s, c })), gl: [IP.arc(60, 58, 36, 196, 242, 5)] }];
+const SUN = () => { const r = []; for (let i = 0; i < 8; i++) { const a = i * 45; r.push(PG.rot([[60 - 9, 58 - 33], [60 + 9, 58 - 33], [60, 58 - 56]], a, 60, 58)); }
+  return [{ poly: r, p: 'orange', z: 7, inset: 2.5, ag: 0 }, { poly: PG.circ(60, 58, 32, 16), p: 'gold', z: 11, inset: 7, ag: 0, gl: [IP.arc(60, 58, 28, 196, 246, 5)] }]; };
+const CLOUD = (cs, p, extra = []) => ({ poly: UNION(cs), p, z: 9, inset: 5, ag: 0, band: 0, gl: [IP.arc(cs[0][0], cs[0][1], cs[0][2] - 4, 200, 250, 4.5)], ...extra });
+const ICON3 = {
+  gift: GIFT3, book: BOOK3, calendar: CAL3, potion: () => POT3('green'), potion_blue: () => POT3('blue'), potion_purple: () => POT3('purple'),
+};
+const COIN_FACE = [{ poly: PG.circ(60, 56, 50, 12, 15), p: 'gold', z: 12, inset: 6, ag: 0, holes: [PG.circ(60, 56, 35, 12, 15)], hd: 4, holeC: PAL.gold[1],
+  sym: [{ s: PG.d(PG.rot(LEAFP(60, 56, 24, 42), 38, 60, 56)), c: PAL.orange[3] }, { s: { l: LN(PG.rot([[60, 42], [60, 72]], 38, 60, 56)), w: 2.4 }, c: PAL.gold[0] }], gl: [IP.arc(60, 56, 46, 196, 246, 6)] }];
+const cyl = (cx, yb, rx, ry, h, c) => `<path d="M${cx - rx},${yb - h}V${yb}A${rx},${ry} 0 0 0 ${cx + rx},${yb}V${yb - h}Z" fill="${c[2]}"/><path d="M${cx + rx * .15},${yb - h}V${yb + ry}A${rx},${ry} 0 0 0 ${cx + rx},${yb}V${yb - h}Z" fill="${c[3]}"/><ellipse cx="${cx}" cy="${yb - h}" rx="${rx}" ry="${ry}" fill="${c[0]}"/><ellipse cx="${cx}" cy="${yb - h}" rx="${rx * .72}" ry="${ry * .72}" fill="${c[1]}"/><path d="M${cx - rx * .8},${yb - h - ry * .35}Q${cx - rx * .3},${yb - h - ry * .8} ${cx + rx * .1},${yb - h - ry * .85}" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+const COINS3 = tier => {
+  const L = [[[44, 84, 4], [78, 76, 2]], [[44, 84, 5], [76, 76, 3]], [[60, 82, 6], [30, 84, 3], [88, 86, 3]], [[60, 74, 6], [32, 80, 4], [88, 82, 4], [60, 100, 3]]][tier], g = scene3(), c = PAL.gold, h = 7, rx = 19, ry = 7;
+  L.sort((a, b) => a[1] - b[1]).forEach(([cx, yb, n]) => { let s = ''; for (let i = 0; i < n; i++) s += cyl(cx, yb - i * h, rx, ry, h, c); g.raw(s, [[cx - rx, yb + ry], [cx + rx, yb + ry], [cx - rx, yb - n * h - ry], [cx + rx, yb - n * h - ry]]); });
+  return fit3(g);
+};
+const EVENTS3 = {
+  day: SUN(),
+  night: [{ poly: CRESCENT(50, 54, 36, 66, 44, 29, 72), p: 'gold', z: 10, inset: 3, ag: 0, gl: [IP.arc(50, 54, 32, 190, 240, 4.5)], sym: [{ s: SPK(98, 26, 8), c: '#ffd94a' }, { s: SPK(20, 22, 5), c: '#ffd94a' }] }, CLOUD([[70, 90, 12], [86, 92, 10], [56, 94, 9]], 'blue')],
+  snow: [CLOUD([[40, 48, 20], [64, 40, 24], [86, 50, 18], [60, 60, 22]], 'white', { sym: [{ s: SPK(36, 92, 7), c: '#8fe0ff' }, { s: SPK(62, 106, 6), c: '#8fe0ff' }, { s: SPK(86, 90, 7), c: '#8fe0ff' }] })],
+  blossom: [{ poly: UNION([0, 1, 2, 3, 4].map(i => [60 + 24 * Math.cos(i * 1.2566 - 1.5708), 58 + 24 * Math.sin(i * 1.2566 - 1.5708), 20])), p: 'pink', z: 9, inset: 6, ag: 0, band: 0, gl: [IP.arc(48, 40, 17, 200, 250, 4)] }, { poly: PG.circ(60, 58, 12, 10), p: 'gold', z: 5, inset: 3, ag: 0 }],
+  toxic: [CLOUD([[40, 40, 19], [64, 34, 23], [86, 44, 17], [60, 52, 20]], 'green'), { poly: [PG.rect(32, 78, 9, 18, 3), PG.rect(56, 88, 9, 18, 3), PG.rect(80, 78, 9, 18, 3)], p: 'lime', z: 5, inset: 2.5, ag: 0 }],
+};
+Object.assign(ICON_DEFS, ICON3, {
+  coin: COIN_FACE, shilling: COIN_FACE, clover: CLOVER_LEAVES(['green']), clover2: CLOVER_LEAVES(['orange']), clover3: CLOVER_LEAVES(['red', 'gold', 'green', 'blue']),
+  coins1: () => COINS3(0), coins2: () => COINS3(1), coins3: () => COINS3(2), coins4: () => COINS3(3),
+  ev_day: EVENTS3.day, ev_night: EVENTS3.night, ev_snow: EVENTS3.snow, ev_blossom: EVENTS3.blossom, ev_toxic: EVENTS3.toxic,
+});
+for (const k in EGGSPEC) ICON_DEFS['egg_' + k] = EGG(k);
+ICON_DEFS.egg = ICON_DEFS.egg_moss;
+// every voxel render the UI used is swapped for its smooth counterpart (the Keeper's Shop decor stays voxel)
+const SMOOTH = { 'voxel/UI_Gift': 'gift', 'voxel/UI_Calendar': 'calendar', 'voxel/UI_PotionGreen': 'potion', 'voxel/UI_PotionBlue': 'potion_blue', 'voxel/UI_PotionPurple': 'potion_purple',
+  'voxel/FieldGuide': 'book', 'voxel/FieldGuide_Tilted': 'book', 'voxel/Shilling': 'coin', 'voxel/Clover_Tier1': 'clover', 'voxel/Clover_Tier2': 'clover2', 'voxel/Clover_Tier3': 'clover3',
+  'voxel/Shillings_Tier1': 'coins1', 'voxel/Shillings_Tier2': 'coins2', 'voxel/Shillings_Tier3': 'coins3', 'voxel/Shillings_Tier4': 'coins4',
+  'voxel/Event_ClearDay': 'ev_day', 'voxel/Event_NightTime': 'ev_night', 'voxel/Event_Snowfall': 'ev_snow', 'voxel/Event_Blossom': 'ev_blossom', 'voxel/Event_ToxicRain': 'ev_toxic',
+  'voxel/PvP_Swords': 'sword', 'voxel/Safe_Shield': 'shield', 'voxel/VIP_Crown': 'crown', 'voxel/Gear': 'settings',
+  'voxel/Egg_Moss': 'egg_moss', 'voxel/Egg_Pebble': 'egg_pebble', 'voxel/Egg_Fern': 'egg_fern', 'voxel/Egg_Amber': 'egg_amber', 'voxel/Egg_Dusk': 'egg_dusk', 'voxel/Egg_Canopy': 'egg_canopy', 'voxel/Egg_Primordial': 'egg_primordial' };
 
 const ICON_SVG = {};
 function iconSVG(name) {
   if (ICON_SVG[name]) return ICON_SVG[name];
   const def = ICON_DEFS[name]; if (!def) return '';
-  return (ICON_SVG[name] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSVG2(def)));
+  return (ICON_SVG[name] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(typeof def === 'function' ? def() : iconSVG2(def)));
 }
 // every icon is also an asset key "pk/<name>", so IMG('pk/lock') and PK('lock') both work
 for (const k in ICON_DEFS) ASSETS['pk/' + k] = iconSVG(k);
-for (const k in ICON_VOX) ASSETS['pk/' + k] = ASSETS[ICON_VOX[k]];
+for (const k in SMOOTH) ASSETS[k] = ASSETS['pk/' + SMOOTH[k]];
 const PK = (name, px = 48, st = '') => `<img class="pk" src="${A('pk/' + name)}" style="width:${px}px;height:${px}px;object-fit:contain;${st}" draggable="false">`;
 const FI = {
   gear: (px = 56) => PK('settings', px), calendar: (px = 56) => PK('calendar', px),
