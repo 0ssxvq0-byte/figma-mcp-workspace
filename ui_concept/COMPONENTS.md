@@ -6,7 +6,7 @@ Open **Component Library** in the test sidebar to see all of them live.
 
 | Web component | What it is | Roblox build |
 |---|---|---|
-| `T(text, {fs, tf})` | Gradient-filled text with a thin ink outline (≈5% of size, max 2px) | `TextLabel` + `UIGradient` (fill) + `UIStroke` (Thickness 1.5–2, Color #0b0f1d, LineJoinMode Round) |
+| `T(text, {fs, tf})` | Gradient-filled text with a thin ink outline (≈7.5% of size, max 3px) | `TextLabel` + `UIGradient` (fill) + `UIStroke` (Thickness 1.5–2, Color #0b0f1d, LineJoinMode Round) |
 | `skin(color, inner)` | The faceted, outlined surface used by buttons, headers and tabs | `ImageLabel` (9-slice, SliceCenter) per colour **or** `Frame` + `UICorner` + `UIStroke` + `UIGradient`; inner `Frame` for the top highlight |
 | `UI.Button({label, color, size, w, icon})` | Skin + centred label (+ optional icon). Sizes S 44 / M 56 / L 72 / XL 84 px | `ImageButton` template with `UIListLayout` (Horizontal, Center, Padding 6) holding optional icon `ImageLabel` + text label. One template, colour swapped by attribute |
 | `UI.Header(title, color)` | Coloured title bar on every panel/dialog, with close X | `Frame` template: skin + title `TextLabel` + red close `UI.Button` anchored right (AnchorPoint 1,0.5) |
@@ -22,12 +22,17 @@ Open **Component Library** in the test sidebar to see all of them live.
 | Store divider (`.sdiv`) | Wooden band with fading ends and a centred section label | `Frame` with a brown `UIGradient` (Transparency fading at both ends) + `TextLabel` |
 | Incubator badge (`Incubators.card`) | Equal-size floating badge with a tail: egg in a circular progress ring, name, status/timer, one button | `BillboardGui` above each incubator; ring = two half-circle `ImageLabel`s rotated by progress (or a radial-progress sprite sheet) |
 | Layer stack (`Edit` > YOUR TANK) | Rows slide apart to open a gap under the pointer; a dashed preview shows where the dragged layer lands | `UIListLayout` rows; on drag, insert an empty `Frame` spacer at the hovered index and tween its Size Y 0→38 |
+| Icon (`PK(name)`, `ICON_DEFS`) | Every UI icon goes through ONE template: front-facing, 3-stop vertical gradient (light top, deep at 62%, light bottom, like the gold Robux reference), thin ink outline, short straight-down depth, top-edge highlight | Export with `node tools/icons/export.js` (256px PNGs + sheet.png), upload once, one `Icons` ModuleScript of asset ids. A new icon = a few shapes + a palette name |
+| Admin Panel (`Admin.def`) | Broadcast bar (Global / This Server switch, message, Send) + collapsible sections (Events, Give, Moderation, Teleport, Other) + player list that sets the target | Section = header `ImageButton` + body `Frame` with `ClipsDescendants`, Size Y tweened 0 to content height; only one open. Kick/Ban need a second click ("Sure?"). Check admin rights on the server |
+| Gift pane (`Store.gift`) | Store window slides left, a red pane expands from the gap with the item + every player in the server | Tween the Store frame Position X, then the pane's Size X from 0; rows fade in one by one |
+| Purchase lock | The buy that empties stock (or buys a backdrop) disables the button on that same click, before any animation | Set a `Debounce`/`Locked` attribute before the RemoteFunction call and check stock/ownership on the server too |
 | Hatch card (`HatchCard.build`) | Layered 3D card | `ViewportFrame` for the creature + stacked `ImageLabel`s offset by tilt (parallax), see the porting brief |
 | Hold button (`Release`) | Red skin; white fill grows left→right inside the border; label colour wipes red→white | Skin with `ClipsDescendants`; fill `Frame` Size X tweened by hold time; label uses `UIGradient` with a hard stop at the same X (Offset driven every frame) |
 
 ## Rules that keep things aligned
 - Everything is laid out on a **1920×1080** reference; use `Scale` sizes + `UIAspectRatioConstraint` per panel.
 - Centre text with `TextXAlignment Center` **and** let the label fill its parent: never offset text by hand.
-- Icons come from gvesster's **Free Icon Pack 3.0.1 (Basic)** (`assets/pk/`, see `ICON_PACK_LICENSE.txt`). Upload each PNG once and reference its asset id from one Icons module.
+- Icons are drawn by the one icon template in `src/js/05_icons.js` (no tilt, thin outlines). Upload each exported PNG once and reference its asset id from one Icons module.
   Collectibles (creatures, eggs, decor, currency) keep the voxel art.
+- Outlines: panels/buttons 3px ink, text stroke about 7.5% of the size (max 3px).
 - Motion: entrances 220–600 ms `Quint`/`Back` Out; exits 160–260 ms `Quad` In. All durations divide by the speed setting.

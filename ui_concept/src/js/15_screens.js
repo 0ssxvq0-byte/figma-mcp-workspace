@@ -8,7 +8,7 @@
 const Guide = {
   sel: 20, filter: 'all',
   def: {
-    id: 'guide', color: 'blue', title: 'Field Guide', icon: 'voxel/FieldGuide', hud: 'tile-guide',
+    id: 'guide', color: 'blue', title: 'Field Guide', iconHTML: PK('book', 146), hud: 'tile-guide',
     head: `<div class="gprog bar green-fill"><div class="fill" id="g-fill" style="--p:47%"></div><div class="content" style="justify-content:center">${T('14 / 30 discovered', { fs: 24 })}</div></div>`,
     build() { const cnt = r => { const l = SPECIES.filter(x => r === 'all' || x.rar === r); return l.filter(x => x.found).length + '/' + l.length; }; return `<div class="g-top stg">${['all', ...RAR].map(r => skin(r === 'all' ? 'blue' : 'r-' + r, T((r === 'all' ? 'All' : RNAME[r]) + ' ' + cnt(r), { fs: 17 }), { btn: 1, cls: 'gfil' + (r === 'all' ? ' on' : ''), attrs: `data-gf="${r}"` })).join('')}</div>
       <div class="g-grid scroll stg" id="g-grid"></div><div class="g-det stg" id="g-det"></div><div class="g-ms stg" id="g-ms"></div>`; },

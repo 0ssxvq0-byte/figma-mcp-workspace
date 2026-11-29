@@ -11,7 +11,7 @@
 .dcont { flex-direction: column; justify-content: space-between; padding: 6px 0 10px; gap: 0; }
 .dico { position: relative; margin: -4px 0; }
 .dimg { transition: transform calc(300ms / var(--spd)) var(--e-back); }
-.dcard:hover .dimg { transform: scale(1.1) rotate(-4deg); }
+.dcard:hover .dimg { transform: scale(1.1); }
 .dstat { position: relative !important; width: 232px; height: 54px; flex: none; }
 .dcard.big .dstat { width: 232px; height: 60px; }
 .dname { margin-top: 0; }
@@ -21,8 +21,8 @@
 .op { position: absolute; right: 2px; top: 120px; transform: rotate(20deg); z-index: 9; animation: opw calc(1.6s / var(--spd)) ease-in-out infinite; pointer-events: none; }
 @keyframes opw { 50% { transform: rotate(14deg) scale(1.12); } }
 /* ready: pulsing glow ring, bobbing icon, twinkles, pulsing button */
-.dcard.ready .dsk { box-shadow: 0 4px 0 var(--ink), 0 0 0 4px #b8f82e, 0 0 26px 4px rgba(184,248,46,.65); animation: readyring calc(1.3s / var(--spd)) ease-in-out infinite; }
-@keyframes readyring { 50% { box-shadow: 0 4px 0 var(--ink), 0 0 0 4px #ffffff, 0 0 40px 10px rgba(184,248,46,.9); } }
+.dcard.ready .dsk { box-shadow: 0 3px 0 var(--ink), 0 0 0 4px #b8f82e, 0 0 26px 4px rgba(184,248,46,.65); animation: readyring calc(1.3s / var(--spd)) ease-in-out infinite; }
+@keyframes readyring { 50% { box-shadow: 0 3px 0 var(--ink), 0 0 0 4px #ffffff, 0 0 40px 10px rgba(184,248,46,.9); } }
 .dcard.ready .dico { animation: bobz calc(1.5s / var(--spd)) ease-in-out infinite; }
 .dstat.pulse { animation: btnpulse calc(.9s / var(--spd)) ease-in-out infinite; }
 .spk { position: absolute; z-index: 6; width: 14px; height: 14px; opacity: 0; pointer-events: none; background: #fff; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
@@ -45,7 +45,7 @@
 
 /* polish: calm locked bars (the claimable card is the loud one), OP as a corner ribbon, gentle hover lift */
 .dstat.dlock .content { gap: 8px; } .dstat.dlock { opacity: .92; }
-.op { right: -10px; top: -14px; transform: rotate(14deg); padding: 2px 14px 6px; border-radius: 12px; border: 4px solid var(--ink); background: linear-gradient(180deg, #ffe45c, #ffbf1f); box-shadow: 0 4px 0 var(--ink); }
+.op { right: -10px; top: -14px; transform: rotate(14deg); padding: 2px 14px 6px; border-radius: 12px; border: 3px solid var(--ink); background: linear-gradient(180deg, #ffe45c, #ffbf1f); box-shadow: 0 3px 0 var(--ink); }
 @keyframes opw { 50% { transform: rotate(10deg) scale(1.08); } }
 .dcard .dsk { transition: transform var(--d-hover) var(--e-out), filter var(--d-hover); }
 .dcard.ready:hover .dsk { transform: translateY(-5px); }

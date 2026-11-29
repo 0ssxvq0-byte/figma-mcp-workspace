@@ -141,6 +141,8 @@ const Shop = {
   },
   buy(row, btn) {
     const perm = row.classList.contains('perm'), it = perm ? this.perm[+row.dataset.p] : G.shop.items[+row.dataset.i];
+    // hard lock: a sold-out (or maxed) item can never be bought again, however fast the clicks come in
+    if (!it || btn.classList.contains('disabled') || (!perm && it.stock <= 0) || (perm && it.lv >= it.max)) return;
     if (G.shillings < it.price) {
       Snd.error(); row.classList.remove('shake'); void row.offsetWidth; row.classList.add('shake'); btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake');
       Notify.toast({ kind: 'money', title: 'Not enough Shillings', sub: `You need ${fmt(it.price - G.shillings)} more`, key: 'poor' });
@@ -149,8 +151,10 @@ const Shop = {
     const [bx, by] = centerOf(btn); Snd.buy();
     Cash.add(-it.price); FX.coins(bx, by, 8);
     row.classList.remove('bought'); void row.offsetWidth; row.classList.add('bought'); setTimeout(() => row.classList.remove('bought'), 1300 / S.speed);
-    if (perm) { it.lv++; it.price = Math.round(it.price * 1.5 / 1000) * 1000; setTimeout(() => this.render(false), 420 / S.speed); Notify.toast({ kind: 'ok', title: it.name + ' upgraded', sub: `Level ${it.lv} / ${it.max}`, icon: it.icon }); return; }
+    if (perm) { it.lv++; if (it.lv >= it.max) { btn.classList.add('disabled'); btn.removeAttribute('data-buy'); } it.price = Math.round(it.price * 1.5 / 1000) * 1000; setTimeout(() => this.render(false), 420 / S.speed); Notify.toast({ kind: 'ok', title: it.name + ' upgraded', sub: `Level ${it.lv} / ${it.max}`, icon: it.icon }); return; }
     it.stock--;
+    // the moment the last one is bought the button is dead (the grey 'Sold Out' look follows after the animation)
+    if (it.stock <= 0) { btn.classList.add('disabled'); btn.removeAttribute('data-buy'); }
     Fly.to(it.icon || 'voxel/Terrarium', bx, by, $('#tab-base'), { size: 64, dur: 800 });
     const st = row.querySelector('.sstock'); setT(st.querySelector('.t'), this.stockText(it)); st.classList.remove('bump'); void st.offsetWidth; st.classList.add('bump');
     Notify.toast({ kind: 'ok', title: it.name + ' bought', sub: 'Added to your inventory', icon: it.icon || 'voxel/Terrarium', key: 'bought-' + it.id });

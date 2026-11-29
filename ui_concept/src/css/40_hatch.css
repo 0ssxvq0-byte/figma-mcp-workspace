@@ -8,10 +8,10 @@
 .inc.in { transform: none; opacity: 1; animation: incfloat calc(3.2s / var(--spd)) ease-in-out calc(500ms / var(--spd)) infinite; }
 .inc:nth-child(2).in { animation-delay: calc(-1s / var(--spd)); } .inc:nth-child(3).in { animation-delay: calc(-2.1s / var(--spd)); }
 @keyframes incfloat { 50% { translate: 0 -6px; } }
-.inc-card { position: relative; height: 300px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px 14px 16px; border-radius: 20px; border: 5px solid var(--ink);
-  background: linear-gradient(180deg, rgba(30,56,40,.96), rgba(16,32,24,.97)); box-shadow: 0 6px 0 var(--ink), 0 16px 30px rgba(0,0,0,.4), inset 0 3px 0 rgba(255,255,255,.1); }
-.inc-tail { position: absolute; left: 50%; bottom: -17px; width: 26px; height: 26px; margin-left: -13px; transform: rotate(45deg); background: rgb(16,32,24); border-right: 5px solid var(--ink); border-bottom: 5px solid var(--ink); border-radius: 0 0 6px 0; }
-.inc.ready .inc-card { box-shadow: 0 6px 0 var(--ink), 0 0 0 3px rgba(184,248,46,.6), 0 0 30px rgba(184,248,46,.45), 0 16px 30px rgba(0,0,0,.4), inset 0 3px 0 rgba(255,255,255,.1); }
+.inc-card { position: relative; height: 300px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px 14px 16px; border-radius: 20px; border: 3.5px solid var(--ink);
+  background: linear-gradient(180deg, rgba(30,56,40,.96), rgba(16,32,24,.97)); box-shadow: 0 4px 0 var(--ink), 0 16px 30px rgba(0,0,0,.4), inset 0 3px 0 rgba(255,255,255,.1); }
+.inc-tail { position: absolute; left: 50%; bottom: -17px; width: 26px; height: 26px; margin-left: -13px; transform: rotate(45deg); background: rgb(16,32,24); border-right: 3.5px solid var(--ink); border-bottom: 3.5px solid var(--ink); border-radius: 0 0 6px 0; }
+.inc.ready .inc-card { box-shadow: 0 4px 0 var(--ink), 0 0 0 3px rgba(184,248,46,.6), 0 0 30px rgba(184,248,46,.45), 0 16px 30px rgba(0,0,0,.4), inset 0 3px 0 rgba(255,255,255,.1); }
 /* the ring: background track + conic progress in the egg's rarity colour (full and green when ready) */
 .inc-ring { position: relative; width: 138px; height: 138px; flex: none; margin-bottom: 2px; }
 .inc-ring > i { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--rc) calc(var(--p) * 360deg), rgba(255,255,255,.1) 0); -webkit-mask: radial-gradient(circle, transparent 57px, #000 58px); mask: radial-gradient(circle, transparent 57px, #000 58px); transition: background calc(400ms / var(--spd)); }
@@ -81,8 +81,8 @@
 
 .raywrap { position: absolute; left: 50%; top: 62%; width: 760px; height: 760px; margin: -380px 0 0 -380px; -webkit-mask: radial-gradient(circle, #000, transparent 68%); mask: radial-gradient(circle, #000, transparent 68%); opacity: .8; }
 .rayspin { position: absolute; inset: 0; animation: spin calc(36s / var(--spd)) linear infinite; }
-.iplate { position: absolute; left: 28px; top: 478px; width: 464px; height: 232px; border-radius: 14px; background: linear-gradient(180deg, rgba(10,18,26,.88), rgba(8,14,20,.94)); border: 5px solid var(--ink); box-shadow: inset 0 0 0 2px rgba(255,255,255,.08); }
-.wb { position: absolute; left: 20px; top: 88px; width: 480px; height: 390px; border-radius: 18px; border: 6px solid var(--ink); box-shadow: inset 0 0 0 3px var(--rl), inset 0 0 0 7px var(--ink), 0 0 0 3px var(--rd); }
+.iplate { position: absolute; left: 28px; top: 478px; width: 464px; height: 232px; border-radius: 14px; background: linear-gradient(180deg, rgba(10,18,26,.88), rgba(8,14,20,.94)); border: 3.5px solid var(--ink); box-shadow: inset 0 0 0 2px rgba(255,255,255,.08); }
+.wb { position: absolute; left: 20px; top: 88px; width: 480px; height: 390px; border-radius: 18px; border: 4px solid var(--ink); box-shadow: inset 0 0 0 3px var(--rl), inset 0 0 0 7px var(--ink), 0 0 0 3px var(--rd); }
 .cshad2 { position: absolute; left: 130px; top: 430px; width: 260px; height: 40px; border-radius: 50%; background: radial-gradient(ellipse, rgba(0,0,0,.5), transparent 70%); }
 .creature { }
 .cr-bob { position: absolute; left: 70px; top: 112px; width: 380px; height: 380px; animation: crbob calc(2.6s / var(--spd)) ease-in-out infinite; }
@@ -105,7 +105,7 @@
 .fnote { position: absolute; left: 38px; top: 546px; width: 444px; }
 .fn-h { margin-bottom: 0; text-align: left; } .fn-h .t { text-align: left; }
 .fn-f { display: flex; justify-content: space-between; margin-top: 8px; gap: 8px; }
-.stk { position: absolute; left: -30px; top: 106px; transform: rotate(-12deg) scale(0); padding: 4px 18px 6px; border-radius: 8px; background: linear-gradient(180deg, #ffd84a, #ff9a14); border: 4px solid var(--ink); box-shadow: 0 4px 0 var(--ink); }
+.stk { position: absolute; left: -30px; top: 106px; transform: rotate(-12deg) scale(0); padding: 4px 18px 6px; border-radius: 8px; background: linear-gradient(180deg, #ffd84a, #ff9a14); border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
 .stk.slap { animation: slap calc(360ms / var(--spd)) cubic-bezier(.22,1,.36,1) forwards; }
 @keyframes slap { 0% { transform: rotate(-30deg) scale(2.4); opacity: 0; } 100% { transform: rotate(-12deg) scale(1); opacity: 1; } }
 /* holo foil: a rainbow band slides (transform only) under a FIXED star-pattern mask, and only shows when the card is tilted */

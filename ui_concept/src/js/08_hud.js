@@ -45,6 +45,7 @@ const HUD = {
     h.innerHTML = `
       <div class="hudv" id="hv-back"></div>
       ${skin('earth', FI.gear(54), { btn: 1, cls: 'hb', id: 'btn-settings', attrs: 'data-open="settings"' })}
+      ${skin('purple', PK('admin', 54), { btn: 1, cls: 'hb', id: 'btn-admin', attrs: 'data-open="admin"' })}
       ${tab('tab-shop', 'red', 'Shop', 56, '', 'shop')}
       ${tab('tab-base', 'blue', 'My Terrarium', 50, 'TERRARIUM', 'plot')}
       ${tab('tab-upg', 'green', 'Upgrades', 52, '', 'upgrades')}
@@ -55,7 +56,7 @@ const HUD = {
       ${skin('blue', `${PK('book', 92, 'margin-top:-6px')}${T('Field\nGuide', { fs: 30, st: 'line-height:.98' })}`, { btn: 1, cls: 'hb tile', id: 'tile-guide', attrs: 'data-open="guide"' })}
       ${skin('purple', `${FI.rebirth(64)}${T('Rebirth', { fs: 42 })}`, { btn: 1, cls: 'hb wide', id: 'tile-reb', attrs: 'data-open="rebirth"' })}
 
-      <div id="starter" class="hb" data-open="store"><div class="rays">${raysSVG(14, '#fffbe6', .8)}</div><div class="ico">${PK('gift', 150, 'width:100%;height:100%')}</div><div class="lbl">${T('Starter Pack', { fs: 30 })}</div><div class="price">${rbxIcon(36, '#7dff3a')}${T('19', { fs: 40, tf: 'green' })}</div></div>
+      <div id="starter" class="hb" data-open="store" data-sec="starter"><div class="rays">${raysSVG(14, '#fffbe6', .8)}</div><div class="ico">${PK('gift', 150, 'width:100%;height:100%')}</div><div class="lbl">${T('Starter Pack', { fs: 30 })}</div><div class="price">${rbxIcon(36, '#7dff3a')}${T('19', { fs: 40, tf: 'green' })}</div>${stTimer(20)}</div>
       <div id="eggs-cnt">${T('12/30', { fs: 24 })}</div>
       ${skin('emerald', `${IMG('voxel/Egg_Moss', '', 'icon lg')}${T('Eggs', { fs: 36 })}`, { btn: 1, cls: 'hb tile', id: 'tile-eggs', attrs: 'data-open="eggs"' })}
 
@@ -167,7 +168,7 @@ const Prompt = {
 };
 
 document.addEventListener('click', e => {
-  const o = e.target.closest('[data-open]'); if (o && o.closest('#hud')) { Snd.click(); const id = o.dataset.open; id === 'hub' ? Teleport.go('plot') : Panels.toggle(id); return; }
+  const o = e.target.closest('[data-open]'); if (o && o.closest('#hud')) { Snd.click(); const id = o.dataset.open; id === 'hub' ? Teleport.go('plot') : Panels.toggle(id, o.dataset.sec ? { sec: o.dataset.sec } : undefined); return; }
   const t = e.target.closest('[data-tele]'); if (t) { Snd.click(); Teleport.go(t.dataset.tele); return; }
   if (e.target.closest('#prompt')) Prompt.use();
 });

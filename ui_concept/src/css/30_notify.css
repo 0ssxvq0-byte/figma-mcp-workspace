@@ -18,7 +18,7 @@
 .toast-slot.out .toast { opacity: 0; transform: scaleX(.9); transition: opacity calc(360ms / var(--spd)) ease, transform calc(360ms / var(--spd)) ease; }
 .srow1 { display: flex; align-items: center; justify-content: center; gap: 12px; }
 .toast .ttxt { display: flex; flex-direction: column; align-items: center; line-height: 1; }
-.toast .tcount { min-width: 40px; height: 28px; border-radius: 14px; background: #ffd54a; color: #3a2400; display: none; align-items: center; justify-content: center; font-size: 18px; border: 3px solid var(--ink); }
+.toast .tcount { min-width: 40px; height: 28px; border-radius: 14px; background: #ffd54a; color: #3a2400; display: none; align-items: center; justify-content: center; font-size: 18px; border: 2.5px solid var(--ink); }
 .toast .tcount.on { display: flex; animation: pop var(--d-pop) var(--e-back); }
 .tk-green { --tc: #8ae712; } .tk-blue { --tc: #2fb6ff; } .tk-red { --tc: #ff4a5c; } .tk-orange { --tc: #ff9a1a; } .tk-gold { --tc: #ffd23a; } .tk-purple { --tc: #c070ff; }
 
@@ -26,7 +26,7 @@
 .banner { position: absolute; left: 50%; top: 146px; margin-left: -420px; width: 840px; height: 70px; pointer-events: auto; cursor: pointer; transform: translateY(-190px) scale(.9); opacity: 0; transition: transform calc(380ms / var(--spd)) var(--e-back), opacity calc(160ms / var(--spd)); }
 .banner.in { transform: none; opacity: 1; }
 .banner.out { transform: translateY(-160px); opacity: 0; transition: transform calc(320ms / var(--spd)) var(--e-in), opacity calc(300ms / var(--spd)); }
-.bn-red, .bn-green { border: 4px solid var(--ink); border-radius: 14px; overflow: hidden; box-shadow: 0 5px 0 var(--ink), 0 10px 18px rgba(0,0,0,.4); }
+.bn-red, .bn-green { border: 3px solid var(--ink); border-radius: 14px; overflow: hidden; box-shadow: 0 4px 0 var(--ink), 0 10px 18px rgba(0,0,0,.4); }
 .bn-red { background: linear-gradient(180deg, #ff5a6c, #c40b2c); }
 .bn-green { background: linear-gradient(180deg, #b8f82e, #2ea60c); }
 .banner .stripes { position: absolute; inset: 0; background: repeating-linear-gradient(115deg, rgba(0,0,0,.14) 0 18px, transparent 18px 36px); background-size: 72px 100%; animation: stripes calc(1.4s / var(--spd)) linear infinite; }
@@ -37,14 +37,14 @@
 .banner > .shine { position: absolute; z-index: 5; top: -20%; bottom: -20%; left: -40%; width: 22%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.5), transparent); transform: skewX(-18deg); pointer-events: none; }
 .banner.in > .shine { animation: shine calc(900ms / var(--spd)) var(--e-out) calc(300ms / var(--spd)); }
 /* rare hatch announcement */
-.banner.ann { height: 62px; width: 920px; margin-left: -460px; border-radius: 33px; border: 4px solid var(--ink); overflow: hidden; background: linear-gradient(180deg, #1a2438, #0c1220); box-shadow: 0 0 0 3px var(--rc), 0 0 28px var(--rc), 0 6px 0 var(--ink); transform: scaleX(.05) scaleY(.4); transition: transform calc(420ms / var(--spd)) var(--e-back), opacity calc(160ms / var(--spd)); }
+.banner.ann { height: 62px; width: 920px; margin-left: -460px; border-radius: 33px; border: 3px solid var(--ink); overflow: hidden; background: linear-gradient(180deg, #1a2438, #0c1220); box-shadow: 0 0 0 3px var(--rc), 0 0 28px var(--rc), 0 4px 0 var(--ink); transform: scaleX(.05) scaleY(.4); transition: transform calc(420ms / var(--spd)) var(--e-back), opacity calc(160ms / var(--spd)); }
 .banner.ann.in { transform: none; }
 .banner.ann.out { transform: scaleX(.05) scaleY(.2); opacity: 0; transition: transform calc(300ms / var(--spd)) var(--e-in), opacity calc(260ms / var(--spd)); }
 .banner.ann::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--rc) 45%, transparent), transparent 70%); animation: annpulse calc(1.3s / var(--spd)) ease-in-out infinite; }
 @keyframes annpulse { 50% { opacity: .4; } }
 .ann-in { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 12px; z-index: 2; white-space: nowrap; }
 /* area title card */
-.banner.acard { height: 112px; width: 640px; margin-left: -320px; top: 140px; border-radius: 16px; border: 4px solid var(--ink); overflow: hidden; background: linear-gradient(90deg, rgba(10,20,30,0), rgba(10,20,30,.88) 18%, rgba(10,20,30,.88) 82%, rgba(10,20,30,0)); border: 0; box-shadow: none; transform: translateY(-40px) scale(.9); }
+.banner.acard { height: 112px; width: 640px; margin-left: -320px; top: 140px; border-radius: 16px; border: 3px solid var(--ink); overflow: hidden; background: linear-gradient(90deg, rgba(10,20,30,0), rgba(10,20,30,.88) 18%, rgba(10,20,30,.88) 82%, rgba(10,20,30,0)); border: 0; box-shadow: none; transform: translateY(-40px) scale(.9); }
 .banner.acard.in { transform: none; } .banner.acard.out { transform: translateY(-30px); opacity: 0; transition-duration: calc(260ms / var(--spd)); }
 .acard-in { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 18px; }
 .acard-ico { width: 84px; height: 84px; flex: none; }
@@ -56,7 +56,7 @@
 .banner.acard.in::before, .banner.acard.in::after { transform: scaleX(1); }
 .banner.acard.pvp::before, .banner.acard.pvp::after { background: linear-gradient(90deg, transparent, #ff5a6c, transparent); }
 /* event card */
-.evcard { position: absolute; left: 50%; top: 146px; margin-left: -300px; width: 600px; height: 84px; display: flex; align-items: center; gap: 16px; padding: 0 22px 0 26px; border: 3px solid var(--ink); border-radius: 14px; background: rgba(14,24,20,.95); box-shadow: 0 5px 0 var(--ink); overflow: hidden; pointer-events: auto;
+.evcard { position: absolute; left: 50%; top: 146px; margin-left: -300px; width: 600px; height: 84px; display: flex; align-items: center; gap: 16px; padding: 0 22px 0 26px; border: 2.5px solid var(--ink); border-radius: 14px; background: rgba(14,24,20,.95); box-shadow: 0 4px 0 var(--ink); overflow: hidden; pointer-events: auto;
   transform: translateY(-150px); opacity: 0; transition: transform calc(380ms / var(--spd)) var(--e-back), opacity calc(160ms / var(--spd)); }
 .evcard.in { transform: none; opacity: 1; } .evcard.out { transform: translateY(-120px); opacity: 0; transition: transform calc(300ms / var(--spd)) var(--e-in), opacity calc(260ms / var(--spd)); }
 .evt { display: flex; flex-direction: column; align-items: flex-start; line-height: 1; } .evt .t { text-align: left; }

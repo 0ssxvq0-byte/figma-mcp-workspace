@@ -20,7 +20,9 @@ const Demo = {
   },
   exit() { Snd.close(); Tank.bd = this.prev.bd; Tank.renderBd(); Tank.hide(); this.cleanup(); Panels.open(this.prev.panel); },
   buy(id, btn) {
-    if (btn && btn.classList.contains('disabled')) return; if (Tank.owned.has(id)) return this.exit();
+    // owned backdrops can't be bought again: lock the button on the first click, before any animation
+    if (btn && btn.classList.contains('disabled')) return; if (Tank.owned.has(id)) { if (this.on) this.exit(); return; }
+    if (btn) { btn.classList.add('disabled'); btn.removeAttribute('data-bdbuy'); }
     const [x, y] = btn ? centerOf(btn) : [960, 900]; Snd.buy(); FX.confetti(x, y, ['#ffd54a', '#8aff2a', '#ffffff'], 24, 160, .7);
     Tank.owned.add(id); Notify.toast({ kind: 'ok', title: bdById(id).name + ' unlocked', sub: 'Equipped in your terrarium', key: 'bdbuy' });
     if (this.on) { Tank.bd = id; this.cleanup(); Tank.hide(); setTimeout(() => Panels.open(this.prev.panel), 200 / S.speed); }

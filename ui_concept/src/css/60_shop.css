@@ -14,9 +14,9 @@
 .shopcv.front { z-index: 6; }
 
 /* the rows */
-.srow { position: relative; display: flex; align-items: center; gap: 16px; padding: 12px 16px 12px 12px; border-radius: 12px; border: 4px solid var(--ink); background: linear-gradient(180deg, rgba(40,78,56,.72), rgba(26,52,38,.78)); box-shadow: 0 4px 0 var(--ink), inset 0 0 0 2px rgba(255,255,255,.07);
+.srow { position: relative; display: flex; align-items: center; gap: 16px; padding: 12px 16px 12px 12px; border-radius: 12px; border: 3px solid var(--ink); background: linear-gradient(180deg, rgba(40,78,56,.72), rgba(26,52,38,.78)); box-shadow: 0 3px 0 var(--ink), inset 0 0 0 2px rgba(255,255,255,.07);
   transition: transform var(--d-hover) var(--e-out), box-shadow var(--d-hover), background var(--d-hover); }
-.srow:hover { transform: translateY(-4px); box-shadow: 0 8px 0 var(--ink), 0 12px 18px rgba(0,0,0,.3), inset 0 0 0 2px rgba(255,255,255,.18); background: linear-gradient(180deg, rgba(52,98,70,.82), rgba(32,64,46,.86)); }
+.srow:hover { transform: translateY(-4px); box-shadow: 0 5px 0 var(--ink), 0 12px 18px rgba(0,0,0,.3), inset 0 0 0 2px rgba(255,255,255,.18); background: linear-gradient(180deg, rgba(52,98,70,.82), rgba(32,64,46,.86)); }
 .srow.rin { animation: rin calc(320ms / var(--spd)) var(--e-back) both; }
 @keyframes rin { from { opacity: 0; transform: translateY(30px) rotateX(50deg) scale(.9); } }
 .srow.rout { animation: rout calc(200ms / var(--spd)) var(--e-in) both; }
@@ -26,7 +26,7 @@
 .swell .content { z-index: 4; }
 .sicon { transition: transform calc(300ms / var(--spd)) var(--e-back); }
 .srow:hover .sicon { transform: scale(1.12) rotate(-5deg); }
-.bdthumb { width: 96px; height: 96px; border: 4px solid var(--ink); border-radius: 6px; overflow: hidden; background: #000; }
+.bdthumb { width: 96px; height: 96px; border: 3px solid var(--ink); border-radius: 6px; overflow: hidden; background: #000; }
 .sinfo { display: flex; flex-direction: column; align-items: flex-start; flex: 1; gap: 1px; min-width: 0; }
 .sinfo .t { text-align: left; }
 .sprice { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
@@ -38,7 +38,7 @@
 .srow.poor .sbuy:not(.disabled) { --c1: #b9bdb0; --c2: #878c7e; --c3: #5c6055; }
 .srow.out { opacity: .92; }
 .srow.out .swell { filter: saturate(.4) brightness(.8); }
-.srow.out .swell::after { content: "SOLD OUT"; position: absolute; left: -4px; right: -4px; top: 50%; z-index: 7; transform: translateY(-50%); padding: 6px 0 4px; text-align: center; font-size: 22px; letter-spacing: .06em; background: rgba(168,26,44,.96); border-block: 3px solid var(--ink); color: #fff; text-shadow: 0 2px 0 var(--ink); }
+.srow.out .swell::after { content: "SOLD OUT"; position: absolute; left: -4px; right: -4px; top: 50%; z-index: 7; transform: translateY(-50%); padding: 6px 0 4px; text-align: center; font-size: 22px; letter-spacing: .06em; background: rgba(168,26,44,.96); border-block: 2.5px solid var(--ink); color: #fff; text-shadow: 0 2px 0 var(--ink); }
 .srow.slam .swell::after { animation: soldin calc(300ms / var(--spd)) var(--e-back) both; }
 @keyframes soldin { from { transform: translateY(-50%) scaleY(0); } to { transform: translateY(-50%) scaleY(1); } }
 .sdone { position: absolute; inset: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: rgba(120,230,40,.55); opacity: 0; pointer-events: none; z-index: 9; }
@@ -79,12 +79,12 @@
 path.tw { animation: twk calc(2.4s / var(--spd)) ease-in-out infinite; animation-delay: var(--d); }
 .sunwrap { position: absolute; right: 150px; top: -64px; width: 130px; height: 130px; }
 .sunwrap svg { position: absolute; inset: -40px; width: 210px; height: 210px; animation: spin calc(30s / var(--spd)) linear infinite; }
-.sunc { position: absolute; left: 25px; top: 25px; width: 80px; height: 80px; border-radius: 50%; background: radial-gradient(circle at 38% 34%, #fffbd0, #ffd54a 60%, #ff9a14); border: 5px solid var(--ink); box-shadow: 0 0 30px rgba(255,220,100,.8); }
+.sunc { position: absolute; left: 25px; top: 25px; width: 80px; height: 80px; border-radius: 50%; background: radial-gradient(circle at 38% 34%, #fffbd0, #ffd54a 60%, #ff9a14); border: 3.5px solid var(--ink); box-shadow: 0 0 30px rgba(255,220,100,.8); }
 .shopp.panel { }
 
 /* backdrops tab */
 .bdrow { padding: 10px 14px 10px 10px; }
-.bdbig { width: 150px; height: 108px; flex: none; border: 4px solid var(--ink); border-radius: 8px; overflow: hidden; box-shadow: 0 3px 0 rgba(0,0,0,.4); }
+.bdbig { width: 150px; height: 108px; flex: none; border: 3px solid var(--ink); border-radius: 8px; overflow: hidden; box-shadow: 0 3px 0 rgba(0,0,0,.4); }
 .bdbtns { position: absolute; right: 14px; top: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 8px; justify-content: center; }
 .bdbtn { width: 128px; height: 46px; position: relative; }
 
@@ -100,7 +100,7 @@ path.tw { animation: twk calc(2.4s / var(--spd)) ease-in-out infinite; animation
 .tart { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; transition: filter calc(500ms / var(--spd)) ease, opacity calc(500ms / var(--spd)) ease; }
 .tglow { position: absolute; left: 50%; top: 50%; width: 230px; height: 150px; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(ellipse, color-mix(in srgb, var(--rc) 50%, transparent), transparent 70%); }
 .tart .icon { position: relative; transition: transform calc(300ms / var(--spd)) var(--e-back); } .stile:hover .tart .icon { transform: scale(1.08) rotate(-4deg); }
-.tbd { position: relative; width: 150px; height: 104px; border: 4px solid var(--ink); border-radius: 8px; overflow: hidden; } .tbd.wide { width: 230px; height: 116px; }
+.tbd { position: relative; width: 150px; height: 104px; border: 3px solid var(--ink); border-radius: 8px; overflow: hidden; } .tbd.wide { width: 230px; height: 116px; }
 .tbtn { width: 100%; height: 54px; flex: none; display: flex; gap: 10px; transition: opacity calc(220ms / var(--spd)) ease, transform calc(220ms / var(--spd)) ease; }
 .tbtn.swap { opacity: 0; transform: translateY(6px); }
 .tbtn .sbuy { position: relative !important; right: auto; bottom: auto; flex: 1; width: auto; height: 100%; } .tbtn .sbuy .content { gap: 8px; }
