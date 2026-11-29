@@ -56,7 +56,7 @@ const HUD = {
       ${skin('blue', `${PK('book', 92, 'margin-top:-6px')}${T('Field\nGuide', { fs: 30, st: 'line-height:.98' })}`, { btn: 1, cls: 'hb tile', id: 'tile-guide', attrs: 'data-open="guide"' })}
       ${skin('purple', `${FI.rebirth(64)}${T('Rebirth', { fs: 42 })}`, { btn: 1, cls: 'hb wide', id: 'tile-reb', attrs: 'data-open="rebirth"' })}
 
-      <div id="starter" class="hb" data-open="store" data-sec="starter"><div class="rays">${raysSVG(14, '#fffbe6', .8)}</div><div class="ico">${PK('gift', 150, 'width:100%;height:100%')}</div><div class="lbl">${T('Starter Pack', { fs: 30 })}</div><div class="price">${rbxIcon(36, '#7dff3a')}${T('19', { fs: 40, tf: 'green' })}</div>${stTimer(20)}</div>
+      <div id="starter" class="hb" data-open="store" data-sec="starter"><div class="rays">${raysSVG(14, '#fffbe6', .8)}</div><div class="ico">${IMG('voxel/UI_Gift', 'width:100%;height:100%;object-fit:contain')}</div><div class="lbl">${T('Starter Pack', { fs: 30 })}</div><div class="price">${rbxIcon(36, '#7dff3a')}${T('19', { fs: 40, tf: 'green' })}</div>${stTimer(20)}</div>
       <div id="eggs-cnt">${T('12/30', { fs: 24 })}</div>
       ${skin('emerald', `${IMG('voxel/Egg_Moss', '', 'icon lg')}${T('Eggs', { fs: 36 })}`, { btn: 1, cls: 'hb tile', id: 'tile-eggs', attrs: 'data-open="eggs"' })}
 

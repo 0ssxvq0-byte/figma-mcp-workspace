@@ -65,10 +65,10 @@ function clover(tier) {
         col = edge ? shade(base, .72) : vein ? shade(base, .82) : base;
       }
     }
-    const y = N - 1 - py, depth = stem ? 2 : dist < .25 ? 4 : dist > .9 ? 2 : 3;
-    for (let z = 0; z < depth; z++) g.set(px, y, z - (stem ? 0 : (depth - 3 > 0 ? 1 : 0)), g.jitter(col, .06));
+    const y = N - 1 - py, depth = stem ? 3 : dist < .25 ? 7 : dist > .9 ? 4 : 5 + (dist < .5 ? 1 : 0);
+    for (let z = 0; z < depth; z++) g.set(px, y, z - Math.floor(depth / 2), g.jitter(z === depth - 1 && !stem ? shade(col, 1.06) : col, .06));
   }
-  return { voxels: g.v, view: { rx: .28, ry: -.42 } };
+  return { voxels: g.v, view: { rx: .52, ry: -.62 } };
 }
 
 // ---------------------------------------------------------------- cash stacks (currency packs)
@@ -153,35 +153,35 @@ function toxicRain() {
       g.set(x, y + 3, zz, '#ecffb0');
     }
   }
-  return { voxels: g.v, view: { rx: .22, ry: -.45 } };
+  return { voxels: g.v, view: { rx: .45, ry: -.6 } };
 }
 function nightTime() {
   const g = new Grid(51);
   for (let x = 0; x < 18; x++) for (let y = 0; y < 20; y++) {
     const inA = (x + .5 - 8) ** 2 + (y + .5 - 11) ** 2 <= 7.6 ** 2, inB = (x + .5 - 11.5) ** 2 + (y + .5 - 13) ** 2 <= 6.6 ** 2;
     if (!inA || inB) continue;
-    for (let z = 0; z < 4; z++) g.set(x, y, z, g.jitter(mix('#fff27a', '#ffb81e', Math.min(1, (x + 20 - y) / 30)), .05));
+    for (let z = 0; z < 7; z++) g.set(x, y, z, g.jitter(mix('#fff27a', '#ffb81e', Math.min(1, (x + 20 - y) / 30)), .05));
   }
   blob(g, [[11, 4, 6, 3.2], [15, 5, 6, 3.8], [19, 4, 6, 2.8]], (x, y) => g.jitter(mix('#3a4a92', '#7488d8', Math.min(1, Math.max(0, (y - 1) / 7))), .06));
   for (const [sx, sy] of [[19, 16], [3, 19]]) for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) g.set(sx + dx, sy + dy, 1, '#fff27a');
-  return { voxels: g.v, view: { rx: .22, ry: -.4 } };
+  return { voxels: g.v, view: { rx: .45, ry: -.6 } };
 }
 
 function clearDay() {
   const g = new Grid(71), c = 11;
   for (let x = 0; x < 23; x++) for (let y = 0; y < 23; y++) {
     const d = Math.hypot(x + .5 - c - .5, y + .5 - c - .5), a = Math.atan2(y - c, x - c), ray = (Math.cos(a * 8) > .55) && d < 11.2 && d > 7.4;
-    if (d <= 6.6) for (let z = 0; z < 5; z++) g.set(x, y, z, g.jitter(mix('#ffd23a', '#fff6a0', Math.min(1, Math.max(0, (y - 4) / 13))), .05));
-    else if (ray) for (let z = 1; z < 4; z++) g.set(x, y, z, g.jitter(mix('#ff9a1a', '#ffc83a', (d - 7.4) / 4), .05));
+    if (d <= 6.6) for (let z = 0; z < 8; z++) g.set(x, y, z, g.jitter(mix('#ffd23a', '#fff6a0', Math.min(1, Math.max(0, (y - 4) / 13))), .05));
+    else if (ray) for (let z = 1; z < 7; z++) g.set(x, y, z, g.jitter(mix('#ff9a1a', '#ffc83a', (d - 7.4) / 4), .05));
   }
-  return { voxels: g.v, view: { rx: .22, ry: -.4 } };
+  return { voxels: g.v, view: { rx: .45, ry: -.6 } };
 }
 function snowfall() {
   const g = new Grid(72);
   blob(g, [[6, 13, 5, 4], [11.5, 14.5, 5, 5], [17, 13, 5, 3.8], [9, 10.5, 5, 3.6], [14, 10.5, 5, 3.5]],
     (x, y) => g.jitter(mix('#b8d4ee', '#ffffff', Math.min(1, Math.max(0, (y - 7) / 10))), .05));
   for (const [x, y] of [[5, 3], [11, 1], [17, 4], [8, -3], [14, -2]]) for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) g.set(x + dx, y + dy, 5, dx || dy ? '#d8f0ff' : '#ffffff');
-  return { voxels: g.v, view: { rx: .22, ry: -.45 } };
+  return { voxels: g.v, view: { rx: .45, ry: -.6 } };
 }
 function blossom() {
   const g = new Grid(73), c = 10;
@@ -189,7 +189,7 @@ function blossom() {
     ball(g, px, py, 2.5, 3.6, (x, y) => g.jitter(mix('#ff7ab8', '#ffd0e6', Math.min(1, Math.hypot(x - c, y - c) / 9)), .05)); }
   ball(g, c, c, 4, 2.6, () => g.jitter('#ffd23a', .08));
   for (const [x, y] of [[c - 1, c + 1], [c + 1, c], [c, c - 1]]) g.set(x, y, 7, '#fff3a0');
-  return { voxels: g.v, view: { rx: .25, ry: -.35 } };
+  return { voxels: g.v, view: { rx: .45, ry: -.55 } };
 }
 
 // ---------------------------------------------------------------- helpers for chunky shapes

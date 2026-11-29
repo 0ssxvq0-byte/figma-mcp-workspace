@@ -28,6 +28,8 @@ const Starter = {
   tick() { const f = this.fmt(); $$('.st-time .t').forEach(t => setT(t, f)); },
 };
 setInterval(() => Starter.tick(), 1000);
+// game-pass items are in-world things, so they use the voxel renders
+const POTV = { potion: 'voxel/UI_PotionGreen', potion_blue: 'voxel/UI_PotionBlue', potion_purple: 'voxel/UI_PotionPurple' };
 const stTimer = (fs = 22) => `<span class="st-time">${PK('clock', fs + 6)}${T(Starter.fmt(), { fs, tf: 'cream' })}</span>`;
 
 const Store = {
@@ -42,7 +44,7 @@ const Store = {
   },
   tile(o) {
     // potions: the liquid bubbles; Shillings: the stack floats
-    const art = o.pk ? `<div class="sc-pot" style="--liq:${o.liq}">${PK(o.pk, 124)}<b></b><b></b><b></b></div>` : IMG(o.art, 'width:132px;height:132px', 'icon lg sc-img');
+    const art = o.pk ? `<div class="sc-pot" style="--liq:${o.liq}">${IMG(POTV[o.pk], 'width:132px;height:132px', 'icon lg')}<b></b><b></b><b></b></div>` : IMG(o.art, 'width:132px;height:132px', 'icon lg sc-img');
     return `<div class="sc sct stg" data-item="${o.id}" style="--c1:${o.c1};--c2:${o.c2}"><div class="sc-pat"></div>
       <div class="sc-top">${T(o.title, { fs: 32 })}${T(o.desc, { fs: 17, tf: 'cream' })}</div>
       <div class="sc-art"><div class="sc-glow"></div>${art}${o.badge ? `<div class="sc-badge">${T(o.badge, { fs: 30, tf: 'gold' })}</div>` : ''}</div>
@@ -56,7 +58,7 @@ const Store = {
       const luck = { id: 'luck', title: 'Server Luck!', desc: 'Everyone on the server gets it.', c1: '#b8f04a', c2: '#2e9a12', price: 49, fx: sparks,
         art: () => `<div class="sc-luck">${IMG('voxel/Clover_Tier1', 'width:140px;height:140px', 'icon lg sc-spin')}<div class="sc-luck-t">${T('1x > 2x', { fs: 46, tf: 'gold' })}${T('Lasts 15 minutes', { fs: 24, tf: 'cream' })}</div></div>` };
       const bundle = { id: 'potpack', title: 'Potion Pack', desc: '2 of every potion.', tag: 'SAVE 30%', old: 214, price: 149, c1: '#7fd8ff', c2: '#3a5ae8',
-        art: () => `<div class="sc-trio">${STORE.potions.map(p => `<div class="sc-pot sm" style="--liq:${p.liq}">${PK(p.pk, 104)}<b></b><b></b></div>`).join('')}</div>` };
+        art: () => `<div class="sc-trio">${STORE.potions.map(p => `<div class="sc-pot sm" style="--liq:${p.liq}">${IMG(POTV[p.pk], 'width:110px;height:110px', 'icon lg')}<b></b><b></b></div>`).join('')}</div>` };
       const starter = { id: 'starter', title: 'Starter Pack!', desc: '5 Fern Eggs, 50K Shillings and x2 Server Luck.', tag: 'BEST DEAL!', old: 99, price: 19, c1: '#c070ff', c2: '#5a22c8', timer: 1, fx: sparks,
         art: () => `<div class="sc-plus">${IMG('voxel/Egg_Fern', 'width:104px;height:104px', 'icon lg sc-bob')}${T('+', { fs: 54 })}${IMG('voxel/Shillings_Tier2', 'width:104px;height:104px', 'icon lg sc-bob')}${T('+', { fs: 54 })}${IMG('voxel/Clover_Tier1', 'width:96px;height:96px', 'icon lg sc-bob')}</div>` };
       const cash = D.cash.map(o => ({ id: 'cash' + o.amt, title: o.amt + ' Shillings', desc: o.bonus ? 'Bonus Shillings included' : 'A little head start', c1: '#ffe07a', c2: '#e8a01a', art: o.art, price: o.price, badge: o.bonus }));
@@ -96,7 +98,8 @@ const Store = {
   },
   gift(id) {
     const o = this.items[id]; if (!o) return; Snd.click(); this.item = o;
-    const art = o.pk ? PK(o.pk, 84) : id === 'starter' ? PK('gift', 84) : id === 'luck' ? IMG('voxel/Clover_Tier1', 'width:84px;height:84px', 'icon') : id === 'potpack' ? PK('potion_blue', 84) : IMG(o.art, 'width:84px;height:84px', 'icon');
+    const V = k => IMG(k, 'width:84px;height:84px', 'icon');
+    const art = o.pk ? V(POTV[o.pk]) : id === 'starter' ? V('voxel/UI_Gift') : id === 'luck' ? V('voxel/Clover_Tier1') : id === 'potpack' ? V('voxel/UI_PotionBlue') : V(o.art);
     $('#gp-item').innerHTML = `<div class="gp-art" style="--c1:${o.c1};--c2:${o.c2}">${art}</div><div class="gp-it">${T(o.title, { fs: 28, cls: 'l' })}<span class="gp-pr">${rbxIcon(24)}${T(commas(o.price), { fs: 24, tf: 'green' })}</span></div>`;
     $('#gp-list').innerHTML = PLAYERS.filter(p => !p.you).map((p, i) => `<div class="gp-row" style="--i:${i}">${avatar(p, 44)}${T(p.name, { fs: 22, cls: 'l gp-n' })}${skin('green', `${PK('gift', 26)}${T('Gift', { fs: 22 })}`, { btn: 1, cls: 'gp-go', attrs: `data-gp="${p.id}"` })}</div>`).join('');
     const pw = $('#p-store'), gp = $('#gift-pane');

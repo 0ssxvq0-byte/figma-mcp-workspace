@@ -29,6 +29,9 @@ const PAL = {   //  hi         face       mid        side       deep
   brown:  ['#dc7a3c', '#c96a32', '#b45a2a', '#9a4524', '#6e2f17'],
   peach:  ['#ffc49b', '#ffb07b', '#ffa161', '#ff8f4a', '#f07a35'],
   white:  ['#ffffff', '#f2f5f8', '#dde4ea', '#b6c3cf', '#8c9aa8'],
+  forest: ['#3fae46', '#2b8f35', '#237a2d', '#1a5f24', '#0f3f17'],
+  bone:   ['#fffaf0', '#f1e6d2', '#dccbb0', '#b8a283', '#8c7659'],
+  cream:  ['#fff4dc', '#f6e4bf', '#e9d0a0', '#cfae78', '#a8854f'],
 };
 const INK = '#2a2346';
 const IP = {
@@ -65,6 +68,35 @@ const IP = {
 };
 const mixHex = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 
+// ---- polygon tools for the low-poly bevel (every edge becomes its own lit or shaded facet) -------------
+const PG = {
+  n: v => +v.toFixed(2),
+  d: P => 'M' + P.map(p => PG.n(p[0]) + ',' + PG.n(p[1])).join('L') + 'Z',
+  area(P) { let a = 0; for (let i = 0; i < P.length; i++) { const q = P[i], r = P[(i + 1) % P.length]; a += q[0] * r[1] - r[0] * q[1]; } return a / 2; },
+  inN(a, b, s) { const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1; return [-dy / L * s, dx / L * s]; },   // inward normal
+  inset(P, d) {
+    const N = P.length, s = Math.sign(PG.area(P));
+    return P.map((v, i) => {
+      const n1 = PG.inN(P[(i - 1 + N) % N], v, s), n2 = PG.inN(v, P[(i + 1) % N], s);
+      let bx = n1[0] + n2[0], by = n1[1] + n2[1]; const L = Math.hypot(bx, by) || 1; bx /= L; by /= L;
+      const m = d / Math.max(bx * n1[0] + by * n1[1], .4);
+      return [v[0] + bx * m, v[1] + by * m];
+    });
+  },
+  circ(cx, cy, r, n = 20, rot = 0, ry = r) { const P = []; for (let i = 0; i < n; i++) { const a = (rot + i * 360 / n - 90) * Math.PI / 180; P.push([cx + r * Math.cos(a), cy + ry * Math.sin(a)]); } return P; },
+  rect(x, y, w, h, c = 0) { return c ? [[x + c, y], [x + w - c, y], [x + w, y + c], [x + w, y + h - c], [x + w - c, y + h], [x + c, y + h], [x, y + h - c], [x, y + c]] : [[x, y], [x + w, y], [x + w, y + h], [x, y + h]]; },
+  rot(P, deg, cx = 60, cy = 60) { const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return P.map(([x, y]) => [cx + (x - cx) * c - (y - cy) * s, cy + (x - cx) * s + (y - cy) * c]); },
+  mv(P, dx, dy, k = 1, ox = 0, oy = 0) { return P.map(([x, y]) => [ox + (x - ox) * k + dx, oy + (y - oy) * k + dy]); },
+  fit(P, x0, y0, x1, y1) { const xs = P.map(p => p[0]), ys = P.map(p => p[1]), a = Math.min(...xs), b = Math.max(...xs), c = Math.min(...ys), e = Math.max(...ys), k = Math.min((x1 - x0) / (b - a), (y1 - y0) / (e - c));
+    return P.map(([x, y]) => [x0 + (x1 - x0 - (b - a) * k) / 2 + (x - a) * k, y0 + (y1 - y0 - (e - c) * k) / 2 + (y - c) * k]); },
+  heart(n = 30) { const P = []; for (let i = 0; i < n; i++) { const t = i / n * Math.PI * 2; P.push([16 * Math.sin(t) ** 3, -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))]); } return P; },
+  gear(cx, cy, n, ro, ri) { const P = [], s = Math.PI / n; for (let i = 0; i < n; i++) { const a = i * 2 * s - Math.PI / 2; [[ri, -s * .64], [ro, -s * .34], [ro, s * .34], [ri, s * .64]].forEach(([R, o]) => P.push([cx + R * Math.cos(a + o), cy + R * Math.sin(a + o)])); } return P; },
+  star(cx, cy, ro, ri) { return IP.starPts(cx, cy, ro, ri); },
+  cen(P) { return [P.reduce((s, p) => s + p[0], 0) / P.length, P.reduce((s, p) => s + p[1], 0) / P.length]; },
+};
+const LIGHT = [-.5, -.866];   // light from the top, a little to the left
+const toneOf = (c, lum) => { const lv = [c[3], c[2], mixHex(c[2], c[1], .5), mixHex(c[1], c[0], .35), mixHex(c[1], c[0], .7), c[0]]; return lv[Math.max(0, Math.min(5, Math.floor((lum + 1) / 2 * 6)))]; };
+
 // ---- the renderer --------------------------------------------------------------------------------
 // part: { s: shape | [shapes], p: palette, z: depth (9), band: 1 | [from,to] | 0, bev: lip width, tf: transform,
 //         split: region drawn in the mid tone, fac: [[lit],[face],[shaded]] facet regions, hole: recessed shapes,
@@ -84,8 +116,47 @@ function iconSVG2(def) {
   const inside = (arr, tf, content) => `<g mask="url(#${M(G(arr, '#fff', tf))})">${content}</g>`;
   const rim = (arr, tf, dx, dy, fill) => `<g mask="url(#${M(G(arr, '#fff', tf) + G(arr, '#000', `translate(${dx},${dy}) ${tf}`))})">${G(arr, fill, tf)}</g>`;
   const band = (b, fill) => { const [a, c] = Array.isArray(b) ? b : [92, 146]; return `<path d="M${a + 40},-40L${c + 40},-40L-40,${c + 40}L-40,${a + 40}Z" fill="${fill}"/>`; };
+  // poly part: { poly: pts | [pts...], p, z, inset, fc: face tone, band, faces: [[pts, colour]], holes: [pts], sym, gl, ag: auto glint (1) }
+  const polyPart = pt => {
+    const c = PAL[pt.p || 'gold'], polys = Array.isArray(pt.poly[0][0]) ? pt.poly : [pt.poly], z = pt.z ?? 9, d = pt.inset ?? 6, S = polys.map(PG.d);
+    let o = '';
+    if (z > 0) for (let k = z; k > 0; k -= 1.25) o += G(S, k > z * .55 ? c[4] : c[3], `translate(0,${k})`);
+    const inner = [];
+    polys.forEach((P, pi) => {
+      const N = P.length, I = d > 0 ? PG.inset(P, d) : P, sg = Math.sign(PG.area(P)); let best = -9, bi = 0;
+      inner.push(PG.d(I));
+      if (d > 0) for (let i = 0; i < N; i++) {
+        const a = P[i], b = P[(i + 1) % N], nn = PG.inN(a, b, sg), lum = -(nn[0] * LIGHT[0] + nn[1] * LIGHT[1]), col = toneOf(c, lum);
+        if (lum > best && Math.hypot(b[0] - a[0], b[1] - a[1]) > 8) { best = lum; bi = i; }
+        o += `<path d="${PG.d([a, b, I[(i + 1) % N], I[i]])}" fill="${col}" stroke="${col}" stroke-width=".7" stroke-linejoin="round"/>`;
+      }
+      o += `<path d="${PG.d(I)}" fill="${c[pt.fc ?? 1]}"/>`;
+      if (pt.ag !== 0 && pi === 0 && d > 0) {   // auto glint on the brightest facet
+        const a = P[bi], b = P[(bi + 1) % N], u = t => [a[0] + (b[0] - a[0]) * t + (I[bi][0] - a[0]) * .3, a[1] + (b[1] - a[1]) * t + (I[bi][1] - a[1]) * .3];
+        o += `<path d="${IP.sliver([.14, .26, .38, .5, .62, .74, .86].map(u), Math.min(d * .5, 3.6), PG.cen(P))}" fill="#ffffff"/>`;
+      }
+    });
+    if (pt.band !== 0 && pt.band !== undefined) o += inside(inner, '', band(pt.band, c[0]));
+    for (const [F, col] of pt.faces || []) o += inside(inner, '', `<path d="${PG.d(F)}" fill="${col}"/>`);
+    for (const H of pt.holes || []) {
+      const N = H.length, hd = pt.hd ?? 4, I = PG.inset(H, hd), sg = Math.sign(PG.area(H));
+      for (let i = 0; i < N; i++) { const a = H[i], b = H[(i + 1) % N], nn = PG.inN(a, b, sg), col = toneOf(c, nn[0] * LIGHT[0] + nn[1] * LIGHT[1]);
+        o += `<path d="${PG.d([a, b, I[(i + 1) % N], I[i]])}" fill="${col}" stroke="${col}" stroke-width=".7"/>`; }
+      o += `<path d="${PG.d(I)}" fill="${pt.holeC || c[3]}"/>`;
+    }
+    for (const sy of pt.sym || []) {
+      const SS = [].concat(sy.s);
+      if (sy.c) { o += G(SS, sy.c); continue; }
+      if (sy.p === 'ink') { o += G(SS, INK); continue; }
+      if (sy.p === 'white' || !sy.p) { o += G(SS, '#ffffff'); o += rim(SS, '', 2.6, 2.6, mixHex('#ffffff', c[1], .13)); continue; }
+      const q = PAL[sy.p]; o += G(SS, q[2]); o += rim(SS, '', 2.4, 2.4, q[4]);
+    }
+    for (const g of pt.gl || []) o += `<path d="${g}" fill="#ffffff"/>`;
+    return pt.cl ? inside(pt.cl, '', o) : o;
+  };
   let body = '';
   for (const pt of def) {
+    if (pt.poly) { body += polyPart(pt); continue; }
     const c = PAL[pt.p || 'gold'], S = [].concat(pt.s), z = pt.z ?? 9, tf = pt.tf || '';
     let o = '';
     if (z > 0) for (let k = z; k > 0; k -= 1.25) o += G(S, c[3], `translate(0,${k}) ${tf}`);   // extruded side
@@ -98,6 +169,7 @@ function iconSVG2(def) {
     if (pt.hole) { o += G(pt.hole, c[2], tf); o += rim(pt.hole, tf, 0, pt.hz || 4, c[4]); }        // recess, dark top wall
     for (const sy of pt.sym || []) {
       const SS = [].concat(sy.s), k = sy.k || 'raise';
+      if (sy.c) { o += G(SS, sy.c, tf); continue; }
       if (sy.p === 'ink') { o += G(SS, INK, tf); continue; }
       if (sy.p === 'white' || !sy.p) { o += G(SS, '#ffffff', tf); o += rim(SS, tf, 2.6, 2.6, mixHex('#ffffff', c[1], .13)); continue; }
       const q = PAL[sy.p];
@@ -115,27 +187,73 @@ function iconSVG2(def) {
 const BTN = (p, sym) => [{ s: IP.c(60, 54, 50), p, z: 11, sym: [{ s: sym, p: 'white' }] }];
 const HEART = 'M60,102C16,74 6,48 20,29C33,12 50,17 60,31C70,17 87,12 100,29C114,48 104,74 60,102Z';
 const SHIELD = 'M60,5L106,19V55C106,83 86,97 60,107C34,97 14,83 14,55V19Z', SHIELD_IN = 'M60,20L92,30V55C92,75 78,85 60,92C42,85 28,75 28,55V30Z';
-const starFacets = (cx, cy, ro, ri) => {   // the pack's bevelled star: every arm split into a lit half and a shaded half
-  const P = IP.starPts(cx, cy, ro, ri), out = [[], [], []];
-  for (let i = 0; i < 10; i++) {
-    const a = P[i], b = P[(i + 1) % 10], mx = (a[0] + b[0]) / 2 - cx, my = (a[1] + b[1]) / 2 - cy, L = Math.hypot(mx, my);
-    const lit = (-mx - my) / (L * Math.SQRT2);   // light from the top-left
-    out[lit > .3 ? 0 : lit > -.45 ? 1 : 2].push(`M${cx},${cy}L${IP.n(a[0])},${IP.n(a[1])}L${IP.n(b[0])},${IP.n(b[1])}Z`);
-  }
-  return out;
-};
 const ROT_TIP = (() => {   // arrow head for the circular arrow, placed on the arc at -24 degrees, pointing clockwise
   const a = -24 * Math.PI / 180, P = [58 + 36 * Math.cos(a), 58 + 36 * Math.sin(a)], t = [-Math.sin(a), Math.cos(a)], nn = [t[1], -t[0]];
   const B = [P[0] - t[0] * 5, P[1] - t[1] * 5];
   return IP.rp([[B[0] + nn[0] * 19, B[1] + nn[1] * 19], [P[0] + t[0] * 20, P[1] + t[1] * 20], [B[0] - nn[0] * 19, B[1] - nn[1] * 19]], 4);
 })();
-const POTION = liq => [
-  { s: IP.rr(45, 5, 30, 17, 5), p: 'brown', z: 5, bev: 2.5 },
-  { s: IP.rr(40, 19, 40, 15, 6), p: 'glass', z: 4 },
-  { s: IP.rp([[38, 32], [82, 32], [106, 102], [14, 102]], 11), p: 'glass', z: 7, band: [80, 150],
-    gl: [IP.edge(33, 46, 26, 68, 21, 90, 5, [60, 70]), IP.edge(44, 37, 52, 36, 60, 37, 3, [60, 70])] },
-  { s: IP.rp([[29, 60], [91, 60], [100, 96], [20, 96]], 8), p: liq, z: 0, bev: 3, sym: [{ s: IP.star(46, 76, 8, 3.2, 1), p: 'white' }] },
-];
+// ---- low-poly helpers for the hand-built icons ----
+const LN = P => 'M' + P.map(p => PG.n(p[0]) + ',' + PG.n(p[1])).join('L');
+const SPK = (x, y, r) => `M${x},${y - r}Q${x},${y} ${x + r},${y}Q${x},${y} ${x},${y + r}Q${x},${y} ${x - r},${y}Q${x},${y} ${x},${y - r}Z`;   // 4-point sparkle
+const HALF = (C, dir, P = 120) => {   // the half-plane on the shaded side of an axis through C pointing along dir
+  let p = [-dir[1], dir[0]]; if (p[0] * LIGHT[0] + p[1] * LIGHT[1] > 0) p = [-p[0], -p[1]];
+  return [[C[0] - dir[0] * P, C[1] - dir[1] * P], [C[0] + dir[0] * P, C[1] + dir[1] * P], [C[0] + dir[0] * P + p[0] * P, C[1] + dir[1] * P + p[1] * P], [C[0] - dir[0] * P + p[0] * P, C[1] - dir[1] * P + p[1] * P]];
+};
+const LEAFP = (cx, cy, w, h) => [[0, -1], [.56, -.6], [.9, -.1], [.82, .4], [.46, .8], [0, 1], [-.46, .8], [-.82, .4], [-.9, -.1], [-.56, -.6]].map(([x, y]) => [cx + x * w / 2, cy + y * h / 2]);
+const HEART_P = PG.fit(PG.heart(32), 8, 10, 112, 104);
+const SHIELD_P = [[60, 4], [106, 16], [105, 56], [94, 80], [60, 106], [26, 80], [15, 56], [14, 16]];
+const starFaces = (cx, cy, ro, ri, c) => {   // the pack's bevelled star: each arm split into a lit and a shaded half
+  const P = IP.starPts(cx, cy, ro, ri), out = [];
+  for (let i = 0; i < 10; i++) {
+    const a = P[i], b = P[(i + 1) % 10], mx = (a[0] + b[0]) / 2 - cx, my = (a[1] + b[1]) / 2 - cy, L = Math.hypot(mx, my), lit = (mx * LIGHT[0] + my * LIGHT[1]) / L;
+    out.push([[[cx, cy], a, b], lit > .3 ? mixHex(c[1], c[0], .55) : lit > -.4 ? c[1] : c[2]]);
+  }
+  return out;
+};
+const SWORD = deg => {
+  const R = P => PG.rot(PG.mv(P, 0, 0, 1.16, 60, 58), deg, 60, 58);
+  return [
+    { poly: R([[53, 80], [53, 22], [60, 8], [67, 22], [67, 80]]), p: 'steel', z: 7, inset: 3, ag: 0, faces: [[R([[60, 2], [70, 20], [70, 84], [60, 84]]), PAL.steel[2]]],
+      gl: [IP.sliver(R([[57, 24], [57, 40], [57, 56], [57, 70]]), 2.2, R([[64, 50]])[0])] },
+    { poly: R(PG.rect(55, 86, 10, 17, 2)), p: 'brown', z: 7, inset: 2.5, ag: 0, sym: [{ s: { l: LN(R([[55, 91], [65, 91]])) + LN(R([[55, 97], [65, 97]])), w: 2 }, c: PAL.brown[4] }] },
+    { poly: R(PG.rect(40, 77, 40, 10, 3)), p: 'gold', z: 7, inset: 3 },
+    { poly: R(PG.circ(60, 107, 6.5, 8, 22.5)), p: 'gold', z: 6, inset: 2.5, ag: 0 },
+  ];
+};
+const CLOVER = () => {
+  const C = [60, 52], out = [{ s: { l: 'M62,60c6,16 14,30 30,44', w: 9 }, p: 'forest', z: 5, bev: 2 }];
+  for (const a of [-135, -45, 45, 135]) {
+    const r = a * Math.PI / 180, dir = [Math.cos(r), Math.sin(r)], k = 1.42;
+    const P = PG.heart(24).map(([x, y]) => [x * k, (y - 17) * k]).map(([x, y]) => { const t = r + Math.PI / 2, c = Math.cos(t), s = Math.sin(t); return [C[0] + dir[0] * 1 + x * c - y * s, C[1] + dir[1] * 1 + x * s + y * c]; });
+    out.push({ poly: P, p: 'green', z: 8, inset: 4.5, faces: [[HALF(C, dir), PAL.green[2]]], sym: [{ s: { l: LN([[C[0] + dir[0] * 8, C[1] + dir[1] * 8], [C[0] + dir[0] * 30, C[1] + dir[1] * 30]]), w: 2.5 }, c: PAL.green[0] }] });
+  }
+  out.push({ poly: PG.circ(60, 52, 7, 8), p: 'green', z: 2, inset: 2.5, ag: 0 });
+  return out;
+};
+const LEAF = () => {
+  const R = [[60, 4], [78, 16], [92, 34], [98, 56], [92, 76], [76, 92], [60, 100]], L = R.map(([x, y]) => [120 - x, y]);
+  const V = [[60, 4], [60, 18], [61, 36], [61, 56], [60, 76], [60, 92], [60, 100]], c = PAL.green, faces = [];
+  for (let k = 0; k < 6; k++) {
+    faces.push([[L[k], L[k + 1], V[k + 1], V[k]], k % 2 ? c[1] : mixHex(c[1], c[0], .55)]);
+    faces.push([[R[k], R[k + 1], V[k + 1], V[k]], k % 2 ? c[2] : mixHex(c[2], c[3], .35)]);
+  }
+  return [
+    { s: { l: 'M60,96c-2,8 -6,13 -12,18', w: 7 }, p: 'forest', z: 3, bev: 2 },
+    { poly: R.concat(L.slice(1, -1).reverse()), p: 'green', z: 8, inset: 3, faces, sym: [{ s: { l: LN(V.slice(1, -1)), w: 3 }, c: mixHex(c[0], '#ffffff', .25) }] },
+  ];
+};
+const POT = liq => {
+  const q = PAL[liq], liqP = []; for (let i = 0; i <= 16; i++) { const a = (-11 + i * 202 / 16) * Math.PI / 180; liqP.push([60 + 30 * Math.cos(a), 72 + 30 * Math.sin(a)]); }
+  return [
+    { poly: PG.circ(60, 72, 38, 24), p: 'glass', z: 7, inset: 6 },
+    { poly: liqP, p: liq, z: 0, inset: 4, ag: 0, faces: [[HALF([60, 72], [.2, 1]), q[2]]],
+      sym: [{ s: PG.d(PG.circ(60, 66.5, 28.5, 16, 0, 5)), c: q[0] }, { s: [IP.c(48, 80, 3.5), IP.c(70, 88, 2.5), IP.c(58, 92, 2)], c: 'rgba(255,255,255,.75)' }] },
+    { poly: PG.rect(44, 20, 32, 20, 3), p: 'glass', z: 3, inset: 4, gl: [IP.arc(60, 72, 31, 196, 250, 5), SPK(86, 62, 6)] },
+    { poly: PG.rect(40, 16, 40, 9, 3), p: 'glass', z: 3, inset: 3 },
+    { poly: PG.rect(48, 4, 24, 14, 3), p: 'brown', z: 4, inset: 3.5 },
+  ];
+};
+const GEMR = (cx, cy, r) => [[cx, cy - r], [cx + r, cy], [cx, cy + r], [cx - r, cy]];
 const ICON_DEFS = {
   // ---- round buttons (the pack's Checkmark / Close Button: band, no glint) ----
   check: BTN('green', { l: 'M34,55l17,17l34,-34', w: 16, cap: 'butt', join: 'miter' }),
@@ -150,42 +268,15 @@ const ICON_DEFS = {
     { s: { d: IP.hex(60, 54, 52, 9) + IP.hex(60, 54, 44, 6), eo: 1 }, p: 'gold', z: 8, gl: [IP.edge(20, 34, 36, 21, 56, 9, 4, [60, 54])] },
     { s: { d: IP.hex(60, 54, 36, 6) + IP.rr(47.5, 41.5, 25, 25, 1.5), eo: 1 }, p: 'gold', z: 5, bev: 2.5 },
   ],
-  coin: [{ s: IP.c(60, 54, 50), p: 'gold', z: 10, bev: 3.5, hole: [IP.c(60, 54, 36)], hz: 5,
-    sym: [{ s: { l: 'M74,40c-5,-6 -27,-7 -27,5c0,13 27,9 27,22c0,12 -22,12 -29,5', w: 10 }, p: 'gold' }], gl: [IP.arc(60, 54, 46, 192, 246, 6)] }],
-  settings: [{ s: IP.gear(60, 55, 8, 51, 39, 4), p: 'grey', z: 9, bev: 3, hole: [IP.c(60, 55, 17)], hz: 5, gl: [IP.arc(60, 55, 16, 200, 250, 3.5), IP.edge(18, 40, 22, 30, 30, 23, 4, [60, 55])] }],
-  heart: [{ s: HEART, p: 'red', z: 9, bev: 3.5, gl: [IP.arc(38, 40, 19, 188, 250, 6)] }],
-  star: [{ s: IP.star(60, 58, 55, 26, 4), p: 'gold', z: 9, fac: starFacets(60, 58, 55, 26), gl: [IP.edge(55, 13, 49, 26, 43, 39, 4, [60, 58])] }],
-  shield: [
-    { s: SHIELD, p: 'blue', z: 8, bev: 3, gl: [IP.edge(20, 24, 40, 14, 58, 9, 4, [60, 55])] },
-    { s: SHIELD_IN, p: 'green', z: 0, inner: 4, innerC: '#1f5ee0' },
-  ],
   admin: [
     { s: SHIELD, p: 'gold', z: 8, bev: 3, gl: [IP.edge(20, 24, 40, 14, 58, 9, 4, [60, 55])] },
     { s: SHIELD_IN, p: 'purple', z: 0, inner: 4, innerC: '#ff6724', sym: [{ s: IP.star(60, 56, 22, 10, 2.5), p: 'white' }] },
   ],
   pin: [{ s: 'M60,106C40,82 17,64 17,43a43,43 0 0 1 86,0C103,64 80,82 60,106Z', p: 'red', z: 8, bev: 3, sym: [{ s: IP.c(60, 43, 15), p: 'white' }], gl: [IP.arc(60, 43, 38, 196, 248, 5)] }],
-  leaf: [
-    { s: { l: 'M61,96l-7,14', w: 8 }, p: 'brown', z: 3 },
-    { s: 'M60,4C102,22 108,70 61,102C14,70 18,22 60,4Z', p: 'green', z: 8, split: 'M60,0C65,36 65,68 61,110H130V0Z', sym: [{ s: { l: 'M59,24C63,48 63,72 61,94', w: 5 }, p: 'green', k: 'sink' }], gl: [IP.edge(30, 56, 32, 30, 54, 13, 5, [60, 55])] },
-  ],
-  home: [
-    { s: IP.rp([[24, 50], [96, 50], [96, 104], [24, 104]], 6), p: 'paper', z: 8, sym: [{ s: IP.rr(50, 70, 20, 34, 5), p: 'brown', k: 'sink' }] },
-    { s: { l: 'M12,58L60,16L108,58', w: 17 }, p: 'red', z: 8, gl: [IP.edge(14, 52, 34, 34, 54, 16, 4, [60, 40])] },
-  ],
   lightning: [{ s: IP.rp([[72, 4], [20, 64], [53, 64], [41, 106], [102, 42], [68, 42], [86, 4]], 5), p: 'gold', z: 8,
     split: 'M60,53L130,53V130H40Z', gl: [IP.edge(68, 12, 52, 30, 30, 58, 4, [60, 55])] }],
   codes: [{ s: 'M18,22h84a8,8 0 0 1 8,8v14a10,10 0 0 0 0,20v14a8,8 0 0 1 -8,8h-84a8,8 0 0 1 -8,-8v-14a10,10 0 0 0 0,-20v-14a8,8 0 0 1 8,-8Z', p: 'purple', z: 9, bev: 3,
     sym: [{ s: IP.star(60, 54, 21, 9.5, 2.5), p: 'gold' }], gl: [IP.edge(14, 40, 14, 25, 30, 25, 4, [60, 54])] }],
-  lock: [
-    { s: { l: 'M38,50V36a22,22 0 0 1 44,0V50', w: 13, cap: 'butt' }, p: 'steel', z: 6 },
-    { s: IP.rr(16, 44, 88, 60, 13), p: 'gold', z: 9, bev: 3.5, sym: [{ s: [IP.c(60, 67, 9.5), IP.rp([[54.5, 69], [65.5, 69], [68, 90], [52, 90]], 3)], p: 'brown', k: 'sink' }],
-      gl: [IP.edge(21, 72, 20, 50, 40, 48, 5, [60, 74])] },
-  ],
-  unlock: [
-    { s: { l: 'M82,50V32a22,22 0 0 0 -44,0V36', w: 13, cap: 'butt' }, p: 'steel', z: 6 },
-    { s: IP.rr(16, 44, 88, 60, 13), p: 'green', z: 9, bev: 3.5, sym: [{ s: [IP.c(60, 67, 9.5), IP.rp([[54.5, 69], [65.5, 69], [68, 90], [52, 90]], 3)], p: 'green', k: 'sink' }],
-      gl: [IP.edge(21, 72, 20, 50, 40, 48, 5, [60, 74])] },
-  ],
   trash: [
     { s: { l: 'M45,22V17a7,7 0 0 1 7,-7h16a7,7 0 0 1 7,7v5', w: 7 }, p: 'grey', z: 3 },
     { s: IP.rp([[23, 40], [97, 40], [90, 104], [30, 104]], 8), p: 'grey', z: 8, sym: [{ s: { l: 'M46,56l2,34M60,56v34M74,56l-2,34', w: 7 }, p: 'grey', k: 'sink' }] },
@@ -194,11 +285,6 @@ const ICON_DEFS = {
   rotate: [
     { s: { l: 'M90.9,43.4A36,36 0 1 0 89.2,79.2', w: 15, cap: 'butt' }, p: 'green', z: 8, gl: [IP.arc(58, 58, 41, 190, 240, 4)] },
     { s: ROT_TIP, p: 'green', z: 8 },
-  ],
-  music: [{ s: [IP.c(42, 82, 22), IP.rr(54, 12, 13, 72, 4), IP.rp([[58, 12], [101, 20], [101, 40], [62, 33]], 5)], p: 'pink', z: 8, bev: 3, gl: [IP.arc(42, 82, 17, 195, 250, 5)] }],
-  sound: [
-    { s: [{ l: 'M80,40c8,9 8,23 0,32', w: 9 }, { l: 'M94,26c16,16 16,44 0,60', w: 9 }], p: 'blue', z: 6 },
-    { s: IP.rp([[10, 38], [34, 38], [64, 14], [64, 98], [34, 74], [10, 74]], 7), p: 'navy', z: 8, bev: 3, gl: [IP.edge(14, 60, 12, 42, 30, 41, 3.5, [40, 56])] },
   ],
   megaphone: [
     { s: IP.rr(27, 64, 16, 32, 6), p: 'grey', z: 6 },
@@ -211,22 +297,6 @@ const ICON_DEFS = {
     { s: { l: 'M80,78l22,22', w: 17 }, p: 'brown', z: 7 },
     { s: { d: IP.c(50, 48, 42) + IP.c(50, 48, 29), eo: 1 }, p: 'gold', z: 8, bev: 3, gl: [IP.arc(50, 48, 38, 192, 246, 4.5)] },
     { s: IP.c(50, 48, 29.5), p: 'glass', z: 0, inner: 3.5, innerC: '#ff8a22', gl: [IP.arc(50, 48, 22, 200, 250, 4)] },
-  ],
-  sword: [
-    { s: IP.rp([[52, 80], [52, 20], [60, 4], [68, 20], [68, 80]], 3), p: 'steel', z: 6, tf: 'rotate(45 60 60) translate(60 62) scale(1.17) translate(-60 -60)', split: 'M60,0V90H80V0Z' },
-    { s: [IP.rr(54, 86, 12, 18, 3)], p: 'brown', z: 6, tf: 'rotate(45 60 60) translate(60 62) scale(1.17) translate(-60 -60)' },
-    { s: [IP.rr(32, 76, 56, 12, 6), IP.c(60, 108, 8)], p: 'gold', z: 6, tf: 'rotate(45 60 60) translate(60 62) scale(1.17) translate(-60 -60)' },
-  ],
-  skull: [{ s: 'M14,50a46,46 0 0 1 92,0c0,18 -8,28 -18,32v14a8,8 0 0 1 -8,8h-40a8,8 0 0 1 -8,-8v-14c-10,-4 -18,-14 -18,-32Z', p: 'white', z: 8, bev: 3,
-    sym: [{ s: [IP.c(40, 54, 12), IP.c(80, 54, 12), IP.rp([[60, 68], [67, 80], [53, 80]], 2)], p: 'ink' }], gl: [IP.arc(60, 50, 41, 196, 246, 5)] }],
-  crown: [
-    { s: IP.rp([[8, 28], [36, 56], [60, 14], [84, 56], [112, 28], [102, 100], [18, 100]], [6, 4, 6, 4, 6, 8, 8]), p: 'gold', z: 9, bev: 3, gl: [IP.edge(14, 40, 16, 34, 22, 40, 3, [60, 70]), IP.edge(54, 30, 57, 23, 60, 20, 3, [60, 70])] },
-    { s: [IP.c(36, 80, 8), IP.c(60, 78, 10), IP.c(84, 80, 8)], p: 'red', z: 3, bev: 2, band: 0 },
-  ],
-  cart: [
-    { s: { l: 'M4,16h14l10,64h66', w: 8 }, p: 'grey', z: 5 },
-    { s: IP.rp([[14, 28], [108, 28], [98, 78], [24, 78]], 8), p: 'red', z: 8, bev: 3, sym: [{ s: { l: 'M44,40v26M61,40v26M78,40v26', w: 7 }, p: 'red', k: 'sink' }] },
-    { s: [IP.c(36, 98, 9), IP.c(86, 98, 9)], p: 'navy', z: 4 },
   ],
   warn: [{ s: IP.rp([[60, 6], [114, 100], [6, 100]], 14), p: 'gold', z: 10, sym: [{ s: [IP.rr(54, 38, 12, 34, 5), IP.c(60, 85, 7)], p: 'ink' }], gl: [IP.edge(52, 20, 38, 42, 22, 72, 4, [60, 70])] }],
   clock: [
@@ -241,36 +311,91 @@ const ICON_DEFS = {
       p: 'green', z: 0, bev: 2.5, cl: IP.c(60, 54, 50) },
   ],
   // ---- things you collect or open: drawn in the same 2.5D style (no voxels) ----
-  gift: [
-    { s: IP.rr(18, 52, 84, 52, 6), p: 'purple', z: 7, split: 'M60,40H130V120H60Z' },
-    { s: IP.rr(52, 52, 16, 52, 0), p: 'gold', z: 7 },
-    { s: IP.rr(11, 36, 98, 20, 6), p: 'purple', z: 6, bev: 2.5, gl: [IP.edge(15, 46, 15, 39, 24, 39, 3, [60, 46])] },
-    { s: IP.rr(51, 36, 18, 20, 0), p: 'gold', z: 6, band: 0 },
-    { s: ['M60,38C40,2 6,8 14,30C19,43 44,43 60,38Z', 'M60,38C80,2 114,8 106,30C101,43 76,43 60,38Z'], p: 'gold', z: 5, bev: 2.5, gl: [IP.edge(18, 24, 22, 12, 36, 10, 4, [36, 28])] },
-    { s: IP.rr(49, 24, 22, 20, 7), p: 'orange', z: 4, bev: 2 },
-  ],
   calendar: [
     { s: IP.rr(14, 22, 92, 84, 12), p: 'paper', z: 8, bev: 3 },
     { s: 'M26,22h68a12,12 0 0 1 12,12v14h-92v-14a12,12 0 0 1 12,-12Z', p: 'red', z: 0, gl: [IP.edge(18, 36, 18, 26, 30, 26, 3, [60, 35])] },
     { s: [IP.rr(33, 10, 11, 25, 5.5), IP.rr(76, 10, 11, 25, 5.5)], p: 'steel', z: 3, band: 0 },
     { s: IP.rr(14, 46, 92, 2, 0), p: 'paper', z: 0, band: 0, sym: [{ s: [{ l: 'M35,59H57L47,71H49A11,11 0 0 1 49,93H34', w: 9, cap: 'butt', join: 'miter' }, { l: 'M67,64L78,58V95', w: 9, cap: 'butt', join: 'miter' }], p: 'ink' }] },
   ],
+  // ---- low-poly bevelled icons (every edge its own lit or shaded facet) ----
+  settings: [{ poly: PG.gear(60, 54, 8, 52, 40), p: 'grey', z: 10, inset: 6, holes: [PG.circ(60, 54, 17, 8, 22.5)], hd: 5, holeC: PAL.grey[2] }],
+  star: [{ poly: PG.star(60, 57, 57, 25), p: 'gold', z: 9, inset: 7, faces: starFaces(60, 57, 57, 25, PAL.gold), sym: [{ s: SPK(84, 30, 7), c: '#ffffff' }] }],
+  heart: [{ poly: HEART_P, p: 'red', z: 10, inset: 8, faces: [[HALF([60, 60], [.5, .86]), PAL.red[2]]], sym: [{ s: SPK(36, 36, 6), c: '#ffffff' }] }],
+  shield: [
+    { poly: SHIELD_P, p: 'blue', z: 9, inset: 7, holes: [PG.inset(SHIELD_P, 12)], hd: 4, holeC: PAL.green[1] },
+    { poly: PG.inset(SHIELD_P, 16), p: 'green', z: 0, inset: 0, ag: 0, faces: [[[[60, -10], [130, -10], [130, 130], [60, 130]], PAL.green[2]]] },
+    { poly: LEAFP(60, 55, 30, 44), p: 'gold', z: 4, inset: 3, sym: [{ s: { l: 'M60,40V70', w: 2.5 }, c: PAL.gold[3] }] },
+  ],
+  lock: [
+    { s: { l: 'M37,50V36a23,23 0 0 1 46,0V50', w: 13, cap: 'butt' }, p: 'steel', z: 7, bev: 2.5, gl: [IP.arc(60, 36, 25, 200, 250, 3)] },
+    { poly: PG.rect(14, 44, 92, 62, 9), p: 'gold', z: 9, inset: 7, sym: [{ s: [IP.c(60, 68, 9.5), IP.rp([[54.5, 70], [65.5, 70], [68, 92], [52, 92]], 3)], p: 'brown' }] },
+  ],
+  music: [
+    { poly: [PG.rect(42, 26, 10, 64, 2), PG.rect(92, 16, 10, 64, 2)], p: 'pink', z: 9, inset: 3, ag: 0 },
+    { poly: [PG.rot(PG.circ(34, 88, 16, 14, 0, 12), -22, 34, 88), PG.rot(PG.circ(84, 78, 16, 14, 0, 12), -22, 84, 78)], p: 'pink', z: 9, inset: 5 },
+    { poly: [[42, 22], [102, 8], [102, 28], [42, 42]], p: 'pink', z: 9, inset: 5, sym: [{ s: SPK(30, 84, 5), c: '#ffffff' }] },
+  ],
+  sound: [
+    { s: [{ l: 'M80,40c8,9 8,23 0,32', w: 9 }, { l: 'M94,26c16,16 16,44 0,60', w: 9 }], p: 'blue', z: 6, bev: 2.5, gl: [IP.arc(80, 56, 14, 280, 330, 2.5), IP.arc(86, 56, 26, 285, 330, 3)] },
+    { poly: [[8, 38], [32, 38], [62, 12], [62, 100], [32, 74], [8, 74]], p: 'navy', z: 9, inset: 6 },
+    { poly: PG.rect(56, 8, 12, 96, 4), p: 'gold', z: 9, inset: 3.5 },
+    { poly: PG.circ(20, 56, 6, 8, 22.5), p: 'gold', z: 2, inset: 2.5, ag: 0 },
+  ],
+  sword: [...SWORD(-42), ...SWORD(42)],
+  skull: [
+    { poly: PG.rect(34, 78, 52, 26, 6), p: 'bone', z: 9, inset: 5, ag: 0, sym: [{ s: { l: 'M48,88V102M60,88V102M72,88V102', w: 3 }, c: INK }] },
+    { poly: PG.circ(60, 46, 46, 18, 0, 42), p: 'bone', z: 9, inset: 6, faces: [[HALF([60, 46], [.25, 1]), PAL.bone[2]]],
+      sym: [{ s: [PG.d([[28, 48], [46, 44], [54, 56], [48, 70], [32, 70], [24, 58]]), PG.d([[92, 48], [74, 44], [66, 56], [72, 70], [88, 70], [96, 58]]), PG.d([[60, 72], [66, 82], [54, 82]])], c: INK },
+        { s: [IP.c(36, 53, 3.2), IP.c(78, 53, 3.2)], c: '#ffffff' }, { s: { l: 'M84,12l-6,10l7,6l-6,9', w: 2.5 }, c: PAL.bone[3] }] },
+  ],
+  crown: [
+    { poly: [[16, 80], [8, 28], [36, 52], [60, 16], [84, 52], [112, 28], [104, 80]], p: 'gold', z: 10, inset: 6, sym: [] },
+    { poly: [PG.circ(8, 26, 7, 8, 22.5), PG.circ(60, 13, 8, 8, 22.5), PG.circ(112, 26, 7, 8, 22.5)], p: 'gold', z: 4, inset: 3 },
+    { poly: PG.circ(60, 52, 8, 6), p: 'red', z: 3, inset: 3 },
+    { poly: PG.rect(12, 72, 96, 30, 4), p: 'gold', z: 10, inset: 5, fc: 2 },
+    { poly: GEMR(60, 87, 11), p: 'red', z: 3, inset: 4 },
+    { poly: [PG.circ(32, 87, 7, 8, 22.5), PG.circ(88, 87, 7, 8, 22.5)], p: 'blue', z: 3, inset: 3, ag: 0 },
+  ],
+  cart: [
+    { s: { l: 'M4,16H18L30,82H98', w: 8 }, p: 'grey', z: 5, bev: 2 },
+    { poly: [[14, 26], [112, 26], [100, 76], [28, 76]], p: 'red', z: 9, inset: 6, holes: [PG.rect(33, 36, 17, 13, 2), PG.rect(55, 36, 17, 13, 2), PG.rect(77, 36, 17, 13, 2), PG.rect(35, 55, 15, 12, 2), PG.rect(55, 55, 17, 12, 2), PG.rect(77, 55, 15, 12, 2)], hd: 3, holeC: PAL.red[4] },
+    { poly: PG.rect(10, 20, 106, 10, 3), p: 'red', z: 4, inset: 3 },
+    { poly: [PG.circ(38, 98, 10, 10), PG.circ(88, 98, 10, 10)], p: 'navy', z: 4, inset: 4, ag: 0, sym: [{ s: [IP.c(38, 98, 3.5), IP.c(88, 98, 3.5)], c: PAL.grey[1] }] },
+  ],
+  home: [
+    { poly: PG.rect(78, 16, 14, 30, 2), p: 'brown', z: 6, inset: 3 },
+    { poly: PG.rect(22, 54, 76, 50, 2), p: 'cream', z: 9, inset: 5, ag: 0 },
+    { poly: [PG.rect(28, 72, 14, 14, 2), PG.rect(78, 72, 14, 14, 2)], p: 'glass', z: 0, inset: 3, ag: 0, sym: [{ s: { l: 'M35,73V85M29,79H41M85,73V85M79,79H91', w: 2 }, c: PAL.cream[1] }] },
+    { poly: PG.rect(48, 70, 24, 34, 2), p: 'brown', z: 0, inset: 4, ag: 0, sym: [{ s: IP.c(66, 89, 2.6), c: PAL.gold[1] }] },
+    { poly: [[4, 62], [60, 10], [116, 62], [104, 70], [60, 30], [16, 70]], p: 'red', z: 9, inset: 5 },
+  ],
+  leaf: LEAF(),
+  clover: CLOVER(),
+  gift: [
+    { poly: PG.rect(16, 54, 88, 50, 3), p: 'purple', z: 7, inset: 5, ag: 0, sym: [{ s: IP.rr(16, 54, 88, 6, 0), c: PAL.purple[3] }] },
+    { poly: PG.rect(52, 54, 16, 50), p: 'gold', z: 7, inset: 3, ag: 0, sym: [{ s: IP.rr(52, 54, 16, 6, 0), c: PAL.gold[3] }] },
+    { poly: [[12, 38], [108, 38], [98, 25], [22, 25]], p: 'purple', z: 0, inset: 0, fc: 0, ag: 0 },
+    { poly: [[53, 38], [67, 38], [65, 25], [55, 25]], p: 'gold', z: 0, inset: 0, fc: 0, ag: 0 },
+    { poly: PG.rect(10, 38, 100, 18, 3), p: 'purple', z: 0, inset: 4 },
+    { poly: PG.rect(51, 38, 18, 18), p: 'gold', z: 0, inset: 3, ag: 0 },
+    { poly: [[[58, 30], [44, 12], [30, 6], [18, 10], [16, 22], [26, 31], [44, 33]], [[62, 30], [76, 12], [90, 6], [102, 10], [104, 22], [94, 31], [76, 33]]], p: 'gold', z: 4, inset: 4.5,
+      holes: [[[46, 26], [36, 15], [27, 15], [25, 22], [33, 27]], [[74, 26], [84, 15], [93, 15], [95, 22], [87, 27]]], hd: 2.5, holeC: PAL.orange[3] },
+    { poly: PG.rect(49, 20, 22, 17, 4), p: 'orange', z: 3, inset: 3.5, ag: 0 },
+  ],
   book: [
-    { s: 'M78,92v20l6,-5l6,5V92Z', p: 'red', z: 0 },
-    { s: IP.rr(24, 12, 82, 92, 8), p: 'paper', z: 6, band: 0 },
-    { s: IP.rr(14, 6, 84, 94, 9), p: 'green', z: 5, bev: 3, split: 'M0,0H30V120H0Z',
-      sym: [{ s: IP.rr(42, 24, 44, 26, 6), p: 'paper', k: 'flat' }], gl: [IP.edge(19, 30, 18, 12, 34, 10, 4, [60, 54])] },
-    { s: 'M64,28C76,32 78,44 66,48C56,44 54,34 64,28Z', p: 'green', z: 2, band: 0 },
+    { poly: PG.rect(12, 92, 92, 15, 4), p: 'forest', z: 0, inset: 3, ag: 0 },
+    { poly: PG.rect(22, 84, 80, 15, 2), p: 'paper', z: 0, inset: 2, ag: 0, sym: [{ s: { l: 'M26,90H98M26,95H98', w: 1.6 }, c: PAL.paper[3] }] },
+    { poly: [[84, 96], [94, 96], [94, 116], [89, 111], [84, 116]], p: 'red', z: 0, inset: 2, ag: 0 },
+    { poly: PG.rect(8, 4, 18, 98, 5), p: 'forest', z: 3, inset: 4 },
+    { poly: PG.rect(18, 4, 88, 86, 4), p: 'green', z: 3, inset: 6, sym: [{ s: [IP.rr(48, 64, 40, 4, 2), IP.rr(54, 72, 28, 4, 2)], c: PAL.gold[2] }] },
+    { poly: [[[88, 4], [106, 4], [106, 22]], [[106, 72], [106, 90], [88, 90]]], p: 'gold', z: 0, inset: 3, ag: 0 },
+    { poly: PG.rect(42, 18, 52, 38, 4), p: 'paper', z: 3, inset: 4, ag: 0 },
+    { poly: LEAFP(68, 37, 18, 26), p: 'green', z: 2, inset: 2.5, ag: 0, sym: [{ s: { l: 'M68,28V46', w: 2 }, c: PAL.green[0] }] },
   ],
-  potion: POTION('green'), potion_blue: POTION('blue'), potion_purple: POTION('purple'),
-  clover: [
-    { s: { l: 'M62,72c4,14 10,24 22,34', w: 8 }, p: 'green', z: 4 },
-    { s: [IP.c(41, 34, 21), IP.c(79, 34, 21), IP.c(41, 70, 21), IP.c(79, 70, 21), IP.c(60, 52, 18)], p: 'green', z: 8, bev: 3, split: 'M60,52L130,-18V130H-10Z', gl: [IP.arc(41, 34, 17, 190, 250, 5)] },
-  ],
-  egg: [{ s: 'M60,6C88,6 104,48 104,68C104,92 84,107 60,107C36,107 16,92 16,68C16,48 32,6 60,6Z', p: 'peach', z: 6, bev: 3,
-    split: 'M0,0H28C22,40 24,80 40,120H0Z', gl: [IP.arc(60, 60, 41, 200, 246, 5)] }],
+  potion: POT('green'), potion_blue: POT('blue'), potion_purple: POT('purple'),
 };
-ICON_DEFS.shilling = ICON_DEFS.coin;
+// money and eggs are in-world items: their names resolve to the voxel renders
+const ICON_VOX = { coin: 'voxel/Shilling', shilling: 'voxel/Shilling', egg: 'voxel/Egg_Moss' };
 
 const ICON_SVG = {};
 function iconSVG(name) {
@@ -280,6 +405,7 @@ function iconSVG(name) {
 }
 // every icon is also an asset key "pk/<name>", so IMG('pk/lock') and PK('lock') both work
 for (const k in ICON_DEFS) ASSETS['pk/' + k] = iconSVG(k);
+for (const k in ICON_VOX) ASSETS['pk/' + k] = ASSETS[ICON_VOX[k]];
 const PK = (name, px = 48, st = '') => `<img class="pk" src="${A('pk/' + name)}" style="width:${px}px;height:${px}px;object-fit:contain;${st}" draggable="false">`;
 const FI = {
   gear: (px = 56) => PK('settings', px), calendar: (px = 56) => PK('calendar', px),
