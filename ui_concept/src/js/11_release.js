@@ -8,13 +8,13 @@
 // ====================================================================================================
 const Release = {
   holdState: null,
-  show(kind) {
-    if (Panels.cur) Panels.close(true); Incubators.hide(true);
+  show(kind, sid) {
+    this.sid = sid; if (Panels.cur) Panels.close(true); Incubators.hide(true);
     const bulk = kind === 'bulk';
     const sp = bulk ? null : kind === 'common' ? SPECIES.find(s => s.name === 'Garden Snail') : kind === 'epic' ? SPECIES.find(s => s.name === 'Crested Gecko') : SPECIES.find(s => s.name === 'Chameleon');
     const worth = kind === 'common' ? 45 : kind === 'epic' ? 2400 : 48000;
     const dlg = html(`<div class="dlg rel-dlg" style="width:${bulk ? 720 : 640}px">${bulk ? this.bulk() : this.single(kind, sp, worth)}</div>`);
-    const ov = Overlay.show(dlg, { cls: 'rel-ovl', onHide: () => this.stopHold() });
+    const ov = Overlay.show(dlg, { cls: 'rel-ovl', onHide: () => { this.stopHold(); setTimeout(() => { if (!Panels.cur && !Overlay.active) { Teleport.busy = false; if (G.area !== 'plot') Area.set('plot'); Panels.open('hub'); } }, 220 / S.speed); } });
     dlg.querySelectorAll('.stg').forEach((e, i) => e.style.setProperty('--i', i));
     Snd.open();
     dlg.addEventListener('click', e => {
@@ -33,11 +33,11 @@ const Release = {
         <div class="rel-main stg"><div class="skin r-${sp.rar} rel-tile"><div class="glow"></div><div class="content">${IMG(sp.icon, 'width:124px;height:124px', 'icon lg rel-cr')}</div></div>
           <div class="rel-info">${T(sp.name, { fs: 50, cls: 'l' })}<div class="pills2"><span class="pill r-${sp.rar}">${T(RNAME[sp.rar].toUpperCase(), { fs: 21 })}</span><span class="pill jb">${IMG(job.icon, 'width:24px;height:24px;margin-right:4px', 'icon')}${T(job.label, { fs: 21 })}</span></div>
           <div class="worth">${T('Worth', { fs: 28, tf: 'cream' })}${IMG('voxel/Shilling', 'width:40px;height:40px')}${T(fmt(worth), { fs: 48, tf: 'gold' })}</div></div></div>
-        ${hold ? `<div class="warn stg">${IMG('fluent/sparkles', 'width:34px;height:34px', 'icon plain')}${T(kind === 'legendary' ? 'Legendary creatures are almost impossible to find again!' : 'Epic creatures are hard to find again!', { fs: 25, tf: 'ink', st: '' })}</div>` : ''}
+        ${hold ? `<div class="warn stg">${T(kind === 'legendary' ? 'Legendary creatures are much harder to find again.' : 'Epic creatures are harder to find again.', { fs: 24, tf: 'ink', cls: 'l wrap', st: 'width:540px;white-space:normal;line-height:1.1' })}</div>` : ''}
         <div class="rel-keep stg">${IMG('voxel/FieldGuide', 'width:38px;height:38px')}${T('Releasing keeps your Field Guide entry.', { fs: 23 })}</div>
         <div class="rel-btns stg">${skin('gray', T(hold ? 'Keep' : 'Cancel', { fs: 42 }), { btn: 1, cls: 'rbtn', attrs: 'data-x="1"' })}
           ${hold ? `<div class="holdwrap" id="holdwrap"><div class="skin red holdskin"><i class="shine"></i><div class="content" style="z-index:3">${T('Hold to Release', { fs: 42 })}</div>
-            <div class="hfill"><div class="hline"></div><div class="content hl2">${T('Hold to Release', { fs: 42, st: '--tf:linear-gradient(180deg,#ff6a7e,#d4122e)' }).replace('<span class="o">', '<span class="o" style="display:none">')}</div></div></div></div>`
+            <div class="hfill"><div class="content hl2">${T('Hold to Release', { fs: 42, st: '--tf:linear-gradient(180deg,#ff6a7e,#d4122e)' }).replace('<span class="o">', '<span class="o" style="display:none">')}</div></div></div><div class="hline"></div></div></div>`
             : skin('red', `${T('Release', { fs: 40 })}${IMG('voxel/Shilling', 'width:36px;height:36px')}${T(fmt(worth), { fs: 40, tf: 'gold' })}`, { btn: 1, cls: 'rbtn big', attrs: 'data-confirm="1"' })}</div>
         ${hold ? `<div class="hint stg">${T('Press and hold. Let go to cancel.', { fs: 20, tf: 'muted' })}</div>` : ''}
       </div>`;
@@ -68,7 +68,7 @@ const Release = {
     const tile = dlg.querySelector('.rel-cr'), [x, y] = centerOf(tile);
     FX.leaves(x, y, 18); FX.sparkle(x, y, 14, ['#b8f82e', '#ffffff', '#fff3a0']); FX.ring(x, y, '#b8f82e', 200);
     anim(tile, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(8px) scale(.9)', offset: .2 }, { transform: 'translateY(-210px) scale(1.5) rotate(8deg)', opacity: 0 }], { dur: 620, ease: 'in', fill: 'forwards' });
-    setTimeout(() => { Overlay.hide(); Cash.add(worth); Notify.toast({ kind: 'ok', title: sp.name + ' released', sub: `+${fmt(worth)} Shillings · Field Guide entry kept`, icon: sp.icon }); HUD.setBio(G.bio + 1); }, 520 / S.speed);
+    setTimeout(() => { if (this.sid != null) { G.creatures = G.creatures.filter(x => x !== this.sid); G.holding = G.holding.filter(x => x !== this.sid); Tank.mount(); } Overlay.hide(); Cash.add(worth); Notify.toast({ kind: 'ok', title: sp.name + ' released', sub: `+${fmt(worth)} Shillings · Field Guide entry kept`, icon: sp.icon }); HUD.setBio(G.bio + 1); }, 520 / S.speed);
   },
   // ---------------- hold to release ----------------
   setupHold(dlg, sp, worth, dur) {
@@ -87,7 +87,7 @@ const Release = {
       skinEl.style.filter = p > .6 ? `brightness(${1 + (p - .6) * .8})` : '';
       if (st.holding) {
         st.tick += dt; if (st.tick > .09 - p * .04) { st.tick = 0; Snd.shake(p); Snd.tick(p); }
-        if (p > .45 && Math.random() < .35 + p * .5) { const b = fill.getBoundingClientRect(), [fx, fy] = toStage(b.left + rnd(.1, .9) * b.width, b.bottom - p * b.height); FX.burst(fx, fy, { n: 1, col: ['#ffffff', '#ffe9ec'], shape: ['px', 'star'], speed: [40, 160], ang: [-130, -50], size: [5, 11], life: [.3, .6], g: 300, blend: 'lighter' }); }
+        if (p > .45 && Math.random() < .35 + p * .5) { const b = fill.getBoundingClientRect(), [fx, fy] = toStage(b.left + p * b.width, b.top + rnd(.1, .9) * b.height); FX.burst(fx, fy, { n: 1, col: ['#ffffff', '#ffe9ec'], shape: ['px', 'star'], speed: [40, 160], ang: [-60, 60], size: [5, 10], life: [.3, .55], g: 200, blend: 'lighter' }); }
       }
       if (st.p >= 1 && st.holding) { st.done = true; Loop.del(st.loop); this.complete(dlg, sp, worth, wrap, skinEl); }
       else if (!st.holding && st.p <= 0) { Loop.del(st.loop); st.loop = null; wrap.style.transform = ''; }

@@ -1,7 +1,7 @@
 /* ======================================================================
    DAILY REWARDS
    ====================================================================== */
-.streak { position: absolute !important; left: 560px; top: 19px; height: 50px; width: 224px; border-radius: 25px; z-index: 6; }
+.streak { position: absolute; left: 560px; top: 17px; height: 54px; display: flex; align-items: center; gap: 8px; z-index: 6; }
 .claimall { position: absolute !important; right: 104px; top: 12px; width: 250px; height: 66px; z-index: 6; }
 #dgrid { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: 1fr 1fr; gap: 14px; padding: 16px 20px 18px; }
 .dcard { position: relative; perspective: 900px; }
@@ -30,10 +30,12 @@
 .spk.a { left: 14%; top: 30%; } .spk.b { right: 14%; top: 22%; animation-delay: -.5s !important; width: 18px; height: 18px; } .spk.c { left: 22%; top: 60%; animation-delay: -1s !important; } .spk.d { right: 20%; top: 52%; animation-delay: -1.4s !important; }
 @keyframes spk { 0%, 100% { opacity: 0; transform: scale(.3) rotate(0); } 50% { opacity: 1; transform: scale(1.3) rotate(90deg); } }
 /* claimed: dimmed + check stamp */
-.dcard.claimed .dsk { filter: saturate(.55) brightness(.78); }
-.dcard.claimed .dico, .dcard.claimed .dname { opacity: .75; }
-.dcard.locked .dsk { filter: saturate(.7) brightness(.82); }
-.dcard.locked .dico { filter: brightness(.6) saturate(.5); }
+/* the board only dims while a reward is waiting to be claimed; once everything is claimed it brightens back up */
+#dgrid.has-ready .dcard.claimed .dsk { filter: saturate(.55) brightness(.78); }
+#dgrid.has-ready .dcard.claimed .dico, #dgrid.has-ready .dcard.claimed .dname { opacity: .75; }
+#dgrid.has-ready .dcard.locked .dsk { filter: saturate(.7) brightness(.8); }
+#dgrid.has-ready .dcard.locked .dico { filter: brightness(.6) saturate(.5); }
+.dsk, .dico { transition: filter calc(400ms / var(--spd)), opacity calc(400ms / var(--spd)); }
 .dstamp { position: absolute; left: 50%; top: 38%; width: 110px; height: 110px; margin: -55px 0 0 -55px; z-index: 8; transform: scale(0) rotate(-30deg); opacity: 0; pointer-events: none; }
 .dcard.big .dstamp { width: 170px; height: 170px; margin: -85px 0 0 -85px; top: 42%; }
 .dcard.claimed .dstamp { transform: scale(1) rotate(-8deg); opacity: 1; filter: drop-shadow(0 4px 0 rgba(0,0,0,.4)); }

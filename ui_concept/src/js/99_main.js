@@ -6,7 +6,6 @@ const Timers = {
   fmtMS: s => `${Math.floor(s / 60)}m ${String(Math.floor(s % 60)).padStart(2, '0')}s`,
   tick() {
     const left = Math.max(0, (G.keeperEnds - Date.now()) / 1000);
-    const r = $('#restock .t:last-child'); if (r) setT(r, Timers.fmtMS(left));
     if ((typeof Shop !== 'undefined' && Shop) && Shop.tickTimer) Shop.tickTimer(left);
     if (left <= 0) { G.keeperEnds = Date.now() + 300000; if ((typeof Shop !== 'undefined' && Shop)) Shop.restock(true); }
     if ((typeof Incubators !== 'undefined' && Incubators) && Incubators.tick) Incubators.tick();

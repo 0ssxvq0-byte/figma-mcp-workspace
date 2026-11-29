@@ -5,11 +5,12 @@
 // stock and restocks animate.
 // ====================================================================================================
 const SHOP_W = 1158, SHOP_H = 586;
+const BD_PRICE = { bog: 49, canyon: 79, dunes: 29, pines: 39, lagoon: 59, moonlit: 69, sunset: 79, aurora: 79, cavern: 49 };
 const FXC = {   // per-theme ambient particle recipes. (sys, prefill, front) -> spawns one particle
   day: { rate: 6, make(s, pre, f) { if (Math.random() < .12) return s.burst(rnd(0, SHOP_W), pre ? rnd(0, SHOP_H) : -10, { n: 1, col: ['#6ada12', '#b8f82e', '#3b9c22'], shape: 'leaf', speed: [20, 50], ang: [60, 110], size: [7, 12], life: [6, 9], g: 14, sway: 36, vr: 2.4 });
       s.burst(rnd(0, SHOP_W), pre ? rnd(0, SHOP_H) : SHOP_H + 10, { n: 1, col: ['rgba(255,238,160,.9)', 'rgba(255,255,220,.8)'], shape: 'glow', speed: [10, 28], ang: [-80, -20], size: [5, 12 * (f ? 1.4 : 1)], life: [6, 10], g: -3, sway: 12, fade: 'inout', blend: 'lighter' }); } },
   night: { rate: 3.2, make(s, pre, f) { s.burst(rnd(0, SHOP_W), rnd(60, SHOP_H), { n: 1, col: ['rgba(214,255,120,.95)', 'rgba(170,255,160,.9)'], shape: 'firefly', speed: [6, 26], ang: [0, 360], size: [4, f ? 9 : 7], life: [5, 10], g: 0, sway: 46, swayF: 1.1, fade: 'inout', tw: 3, blend: 'lighter' }); } },
-  snow: { rate: 26, make(s, pre, f) { s.burst(rnd(-20, SHOP_W + 20), pre ? rnd(0, SHOP_H) : -16, { n: 1, col: ['#ffffff', '#e8f5ff', '#d4ebff'], shape: 'flake', speed: [26, 56], ang: [75, 105], size: f ? [12, 22] : [7, 14], life: [6, 10], g: 14, sway: 38, swayF: 1.4, vr: 1.2, fade: 'inout' }); } },
+  snow: { rate: 16, make(s, pre, f) { s.burst(rnd(-20, SHOP_W + 20), pre ? rnd(0, SHOP_H) : -16, { n: 1, col: ['rgba(255,255,255,.9)', 'rgba(230,245,255,.8)'], shape: Math.random() < .12 ? 'flake' : 'dot', speed: [26, 54], ang: [78, 102], size: f ? [6, 10] : [3, 7], life: [7, 11], g: 10, sway: 30, swayF: 1.2, vr: 1, fade: 'inout' }); } },
   toxic: { rate: 60, make(s, pre, f) { if (Math.random() < .045) return s.burst(rnd(0, SHOP_W), SHOP_H + 10, { n: 1, col: ['rgba(190,255,90,.9)'], shape: 'bubble', speed: [30, 80], ang: [-100, -80], size: [10, 26], life: [2, 4.5], g: -14, sway: 20, fade: 'inout' });
       s.burst(rnd(0, SHOP_W + 360), pre ? rnd(0, SHOP_H) : -30, { n: 1, col: ['rgba(200,255,110,.8)', 'rgba(160,240,80,.7)'], shape: 'rain', speed: [800, 1000], ang: [72, 76], size: [3, f ? 5 : 4], life: [.7, 1], g: 0 }); } },
   blossom: { rate: 9, make(s, pre, f) { s.burst(rnd(-30, SHOP_W), pre ? rnd(0, SHOP_H) : -14, { n: 1, col: ['#ffb3d1', '#ff8fbd', '#ffd6e6', '#fff0f6'], shape: 'petal', speed: [34, 80], ang: [28, 70], size: [8, f ? 17 : 13], life: [6, 10], g: 22, sway: 54, swayF: 1.6, vr: 2.2, fade: 'inout' }); } },
@@ -24,8 +25,8 @@ const Shop = {
     return pool.map(it => ({ ...it, stock: it.bd ? 1 : rndi(1, 6) }));
   },
   def: {
-    id: 'keeper', color: 'red', title: "Keeper's Shop", icon: 'voxel/Keeper', hud: 'tab-shop', cls: 'shopp',
-    head: `<div class="shop-timer skin dark"><div class="content" style="justify-content:flex-start;padding:0 14px;gap:10px"><span id="sh-label">${T('New stock in', { fs: 24 })}</span><span id="sh-time">${T('3m 51s', { fs: 28, tf: 'gold' })}</span></div><div class="stbar"><i></i></div></div>`,
+    id: 'keeper', color: 'red', title: "Keeper's Shop", icon: 'voxel/Decor_Fern', hud: 'tab-shop', cls: 'shopp',
+    head: `<div class="shop-timer"><span id="sh-label">${T('New stock in', { fs: 26 })}</span><span id="sh-time">${T('3m 51s', { fs: 30, tf: 'gold' })}</span></div>`,
     build() { return Shop.html(); },
     init(n) { Shop.bind(n); },
     onOpen(n) { Shop.open(n); },
@@ -36,20 +37,21 @@ const Shop = {
       <div class="tl tl-night"><div class="stars"></div></div><div class="tl tl-snow"><div class="fog f1"></div><div class="fog f2"></div></div><div class="tl tl-toxic"></div><div class="tl tl-blossom"></div>
       <canvas class="shopcv back" width="${SHOP_W}" height="${SHOP_H}"></canvas>
       <div class="shop-in">
-        <div class="shop-tabs stg">${[['rotating', 'Rotating'], ['perm', 'Permanent']].map(([id, l]) => skin(id === 'rotating' ? 'green' : 'green', T(l, { fs: 28 }), { btn: 1, cls: 'tab' + (id === 'rotating' ? ' on' : ''), attrs: `data-stab="${id}"` })).join('')}
-          <div class="shop-note">${T('Items rotate every 5 minutes. Everyone on the server sees the same stock.', { fs: 19, tf: 'cream' })}</div></div>
+        <div class="shop-tabs stg">${[['rotating', 'Rotating'], ['perm', 'Permanent'], ['bd', 'Backdrops']].map(([id, l]) => skin(id === 'rotating' ? 'green' : 'green', T(l, { fs: 28 }), { btn: 1, cls: 'tab' + (id === 'rotating' ? ' on' : ''), attrs: `data-stab="${id}"` })).join('')}
+          </div>
         <div class="shop-grid" id="shop-grid"></div></div>
       <canvas class="shopcv front" width="${SHOP_W}" height="${SHOP_H}"></canvas>`;
   },
   decoHTML() {
     const r = rngSeed(11); let cap = '', piles = '', drips = '', stars = '';
     // lumpy snow cap: a union of circles along the top edge (the svg gets the shared ink outline filter)
-    for (let x = 150; x < 1160; x += 20) cap += `<circle cx="${x + r() * 10}" cy="${-3 + r() * 4}" r="${9 + r() * 9}"/>`;
-    cap += `<rect x="150" y="-4" width="1010" height="10" rx="5"/>`;
-    for (const [cx, dir] of [[8, 1], [1160, -1]]) { for (let k = 0; k < 7; k++) piles += `<circle cx="${cx + dir * k * 16}" cy="${684 - 4 - Math.max(0, 22 - k * 3.2) * .9 + (r() - .5) * 4}" r="${22 - k * 2.2}"/>`; piles += `<rect x="${dir > 0 ? cx - 18 : cx - 100}" y="${684 - 8}" width="118" height="12" rx="6"/>`; }
+    // smooth snow drift along the top edge + icicles + soft mounds in the bottom corners
+    cap = `<path d="M150 8 C190 -10 230 -8 270 4 C320 -14 380 -6 430 4 C490 -12 560 -8 620 4 C690 -14 760 -6 830 4 C900 -12 970 -8 1040 4 C1090 -8 1130 -6 1162 6 V16 H150Z" fill="#f4faff" stroke="${'#0b0f1d'}" stroke-width="3.5" stroke-linejoin="round"/><path d="M158 12 H1158" stroke="#cfe3f5" stroke-width="5" stroke-linecap="round"/>`;
+    for (const x of [640, 700, 790, 880, 960, 1060, 1120]) cap += `<path d="M${x} 14 L${x + 9} 14 L${x + 4.5} ${26 + (x % 5) * 5}Z" fill="#d6ecff" stroke="#0b0f1d" stroke-width="2.5" stroke-linejoin="round"/>`;
+    piles = `<path d="M-14 690 C-10 660 24 650 56 662 C90 656 118 670 130 690Z" fill="#f4faff" stroke="#0b0f1d" stroke-width="3.5"/><path d="M1182 690 C1178 660 1144 650 1112 662 C1078 656 1050 670 1038 690Z" fill="#f4faff" stroke="#0b0f1d" stroke-width="3.5"/>`;
     for (let i = 0; i < 11; i++) { const x = 70 + i * 100 + (r() * 36 | 0), len = 22 + (r() * 38 | 0); drips += `<g class="drip" style="--d:${(r() * 2).toFixed(2)}s"><path d="M${x} 678 h20 v${len} a10 10 0 0 1 -20 0z" fill="#8aff2a" stroke="#0b0f1d" stroke-width="3.5" stroke-linejoin="round"/><rect x="${x + 4}" y="684" width="4" height="${len - 8}" fill="#d8ffa0" opacity=".7"/></g>`; }
     for (let i = 0; i < 18; i++) stars += `<path class="tw" style="--d:${(r() * 3).toFixed(2)}s" d="M${(r() * 1100 + 30) | 0} ${(r() * 60 - 46) | 0} l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2z" fill="#fff"/>`;
-    return `<div class="deco d-snow"><svg width="1168" height="684" style="position:absolute;left:0;top:0;overflow:visible;filter:url(#outline-sm)"><g fill="#fff">${cap}${piles}</g></svg></div>
+    return `<div class="deco d-snow"><svg width="1168" height="684" style="position:absolute;left:0;top:0;overflow:visible">${cap}${piles}</svg></div>
       <div class="deco d-toxic"><svg width="1168" height="760" style="position:absolute;left:0;top:0;overflow:visible">${drips}</svg></div>
       <div class="deco d-night"><svg width="1168" height="140" style="position:absolute;left:0;top:0;overflow:visible">${stars}<circle cx="1060" cy="-16" r="30" fill="#eef4ff" stroke="#0b0f1d" stroke-width="4"/><circle cx="1074" cy="-24" r="26" fill="#2a3f78"/></svg></div>
       <div class="deco d-day"><div class="sunwrap">${raysSVG(12, '#fff6b0', .9, 5)}<div class="sunc"></div></div></div>
@@ -66,6 +68,8 @@ const Shop = {
     this.built = true;
     n.addEventListener('click', e => {
       const t = e.target.closest('[data-stab]'); if (t) { Snd.tab(); this.setTab(t.dataset.stab); return; }
+      const dm = e.target.closest('[data-demo]'); if (dm) { Demo.start(dm.closest('.srow').dataset.bd); return; }
+      const bb = e.target.closest('[data-bdbuy]'); if (bb) { Demo.buy(bb.closest('.srow').dataset.bd, bb); return; }
       const b = e.target.closest('[data-buy]'); if (b) this.buy(b.closest('.srow'), b);
     });
     G.shop.items = this.pickItems();
@@ -105,11 +109,17 @@ const Shop = {
     const afford = G.shillings >= it.price, out = it.stock <= 0;
     return `<div class="srow ${out ? 'out' : ''} ${afford ? '' : 'poor'}" data-i="${i}" style="--i:${i}">
       ${this.well(it)}
-      <div class="sinfo">${T(it.name, { fs: 36, cls: 'l' })}<div class="sstock">${T(out ? 'No stock' : it.stock === 1 ? '1 left' : 'x' + it.stock + ' Stock', { fs: 21, tf: out ? 'red' : 'cream', cls: 'l' })}</div>
-        <div class="sprice">${IMG('voxel/Shilling', 'width:34px;height:34px')}${T(fmt(it.price), { fs: 36, tf: afford ? 'gold' : 'red' })}</div></div>
-      <span class="pill r-${it.rar} srar">${T(RNAME[it.rar].toUpperCase(), { fs: 18 })}</span>
-      ${skin(out ? 'gray' : 'green', T(out ? 'Sold Out' : 'Buy', { fs: 34 }), { btn: !out, cls: 'sbuy' + (out ? ' disabled' : ''), attrs: out ? '' : 'data-buy="1"' })}
-      ${out ? `<div class="stamp">${T('SOLD OUT', { fs: 30, tf: 'red' })}</div>` : ''}<div class="sdone"><svg viewBox="0 0 24 24"><path d="M4 12 L10 18 L20 6" fill="none" stroke="#0b0f1d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 12 L10 18 L20 6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>`;
+      <div class="sinfo">${T(it.name, { fs: 31, cls: 'l' })}<div class="sline"><span class="pill r-${it.rar}">${T(RNAME[it.rar].toUpperCase(), { fs: 14 })}</span><span class="sstock">${T(out ? 'No stock' : it.stock === 1 ? '1 left' : 'x' + it.stock + ' Stock', { fs: 19, tf: out ? 'red' : 'cream', cls: 'l' })}</span></div>
+        <div class="sprice">${IMG('voxel/Shilling', 'width:30px;height:30px')}${T(fmt(it.price), { fs: 32, tf: afford ? 'gold' : 'red' })}</div></div>
+      ${skin(out ? 'gray' : 'green', T(out ? 'Sold Out' : 'Buy', { fs: 30 }), { btn: !out, cls: 'sbuy' + (out ? ' disabled' : ''), attrs: out ? '' : 'data-buy="1"' })}
+      <div class="sdone"><svg viewBox="0 0 24 24"><path d="M4 12 L10 18 L20 6" fill="none" stroke="#0b0f1d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 12 L10 18 L20 6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>`;
+  },
+  bdHTML(bd, i) {
+    const own = Tank.owned.has(bd.id), price = BD_PRICE[bd.id] || 49;
+    return `<div class="srow bdrow" data-bd="${bd.id}" style="--i:${i}"><div class="bdbig">${sceneSVG(bd.pal)}</div>
+      <div class="sinfo">${T(bd.name.replace(' Backdrop', ''), { fs: 30, cls: 'l' })}<div class="sline"><span class="pill r-${bd.rar}">${T(RNAME[bd.rar].toUpperCase(), { fs: 14 })}</span></div>
+        <div class="sprice">${own ? T('Owned', { fs: 28, tf: 'green' }) : `${rbxIcon(28, '#7dff3a')}${T(String(price), { fs: 32, tf: 'green' })}`}</div></div>
+      <div class="bdbtns">${skin('blue', T('Demo', { fs: 26 }), { btn: 1, cls: 'bdbtn', attrs: 'data-demo="1"' })}${own ? skin('gray', T('Owned', { fs: 24 }), { cls: 'bdbtn disabled' }) : skin('green', `${rbxIcon(22, '#fff')}${T(String(price), { fs: 26 })}`, { btn: 1, cls: 'bdbtn', attrs: 'data-bdbuy="1"' })}</div></div>`;
   },
   permHTML(p, i) {
     const afford = G.shillings >= p.price, maxed = p.lv >= p.max;
@@ -120,7 +130,7 @@ const Shop = {
   },
   render(animate) {
     const grid = $('#shop-grid'); if (!grid) return;
-    const list = this.tab === 'rotating' ? G.shop.items.map((it, i) => this.rowHTML(it, i)) : this.perm.map((p, i) => this.permHTML(p, i));
+    const list = this.tab === 'rotating' ? G.shop.items.map((it, i) => this.rowHTML(it, i)) : this.tab === 'bd' ? BACKDROPS.filter(b => b.id !== 'meadow').slice(0, 6).map((b, i) => this.bdHTML(b, i)) : this.perm.map((p, i) => this.permHTML(p, i));
     grid.innerHTML = list.join('');
     if (animate) grid.querySelectorAll('.srow').forEach((r, i) => { r.classList.add('rin'); r.style.animationDelay = (i * 45 / S.speed + 60 / S.speed) + 'ms'; });
   },
@@ -151,7 +161,7 @@ const Shop = {
   },
   restock(announce) {
     G.shop.items = this.pickItems();
-    if (announce) { const r = $('#restock'); r.classList.remove('flash'); void r.offsetWidth; r.classList.add('flash'); Snd.shimmer(2); Notify.toast({ kind: 'shop', title: 'The Keeper restocked!', sub: 'Fresh items are on the shelves', key: 'restock' }); }
+    if (announce) { Snd.shimmer(2); Notify.toast({ kind: 'shop', title: 'The Keeper has restocked his shop!', sub: 'Fresh items are on the shelves', key: 'restock', icon: 'voxel/Decor_Fern' }); }
     if (Panels.cur === 'keeper' && this.tab === 'rotating') {
       const rows = $$('#shop-grid .srow');
       rows.forEach((r, i) => setTimeout(() => r.classList.add('rout'), i * 40 / S.speed));

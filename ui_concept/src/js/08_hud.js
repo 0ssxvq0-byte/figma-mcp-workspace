@@ -42,37 +42,35 @@ const HUD = {
   shown: { money: 0, bio: 0 },
   build() {
     const h = $('#hud');
-    const tab = (id, color, label, fs, icon, open, tele) => hbtn(color, T(label, { fs }), `<div class="stick">${IMG(icon, 'width:100%;height:100%', 'icon lg')}</div>`, { cls: 'tabbtn', id, attrs: `data-tele="${tele}"` });
+    const tab = (id, color, label, fs, icon, open, tele) => hbtn(color, icon + T(label, { fs }), '', { cls: 'tabbtn', id, attrs: `data-tele="${tele}"` });
     h.innerHTML = `
       <div class="hudv" id="hv-back"></div>
-      ${skin('earth', IMG('voxel/Gear', 'filter:url(#outline-sm)'), { btn: 1, cls: 'hb', id: 'btn-settings', attrs: 'data-open="settings"' })}
+      ${skin('earth', FI.gear(54), { btn: 1, cls: 'hb', id: 'btn-settings', attrs: 'data-open="settings"' })}
       <div id="area" class="hb"><div class="skin dark pillbg"></div>
         <div class="tile"><div class="skin blue"><div class="content"></div></div></div>
         <div class="txt"><div class="tag"><i class="dot"></i><span class="swap" id="area-tag"></span></div><div class="nm"><span class="swap" id="area-name"></span></div></div>
-        <div class="pvpchip skin red"><div class="content" style="position:relative;inset:auto;padding:0 12px 2px">${T('PvP ON', { fs: 22 })}</div></div>
       </div>
-      ${tab('tab-shop', 'red', 'Shop', 48, 'voxel/Keeper', 'keeper', 'shop')}
-      ${tab('tab-base', 'blue', 'My Terrarium', 42, 'voxel/Terrarium', 'hub', 'plot')}
-      ${tab('tab-upg', 'green', 'Upgrades', 38, 'voxel/Satchel', 'upgrades', 'upgrades')}
-      <div id="restock">${T('The Keeper restocks in', { fs: 24 })}${T('3m 51s', { fs: 26, tf: 'gold', cls: '', st: '' })}</div>
+      ${tab('tab-shop', 'red', 'Shop', 46, FI.shop(54), 'keeper', 'shop')}
+      ${tab('tab-base', 'blue', 'My Terrarium', 42, FI.tank(60), 'hub', 'plot')}
+      ${tab('tab-upg', 'green', 'Upgrades', 38, FI.upgrade(50), 'upgrades', 'upgrades')}
 
-      ${hbtn('green', T('Daily Rewards', { fs: 37 }), `<div class="stickd">${IMG('misc/calendar', 'width:100%;height:100%', 'icon lg')}</div>`, { cls: 'wide', id: 'btn-daily', attrs: 'data-open="daily"' })}
+      ${hbtn('green', T('Daily Rewards', { fs: 37 }), `<div class="stickd">${FI.calendar(82)}</div>`, { cls: 'wide', id: 'btn-daily', attrs: 'data-open="daily"' })}
       <div class="badge" id="badge-daily">${T('!', { fs: 34 })}</div>
       ${skin('red', `<span class="wm rbxwm"></span>${rbxIcon(84)}${T('Store', { fs: 40 })}`, { btn: 1, cls: 'hb tile', id: 'tile-store', attrs: 'data-open="store"' }).replace('<span class="wm rbxwm"></span>', '')}
       ${skin('blue', `${IMG('voxel/FieldGuide_Tilted', '', 'icon lg')}${T('Field\nGuide', { fs: 30, st: 'line-height:.98' })}`, { btn: 1, cls: 'hb tile', id: 'tile-guide', attrs: 'data-open="guide"' })}
-      ${skin('purple', `${IMG('misc/rebirth', '', 'icon')}${T('Rebirth', { fs: 42 })}`, { btn: 1, cls: 'hb wide', id: 'tile-reb', attrs: 'data-open="rebirth"' })}
+      ${skin('purple', `${FI.rebirth(64)}${T('Rebirth', { fs: 42 })}`, { btn: 1, cls: 'hb wide', id: 'tile-reb', attrs: 'data-open="rebirth"' })}
 
       <div id="starter" class="hb" data-open="store"><div class="rays">${raysSVG(14, '#fffbe6', .8)}</div><div class="ico">${IMG('misc/gift', 'width:100%;height:100%', 'icon lg')}</div><div class="lbl">${T('Starter Pack', { fs: 30 })}</div><div class="price">${rbxIcon(36, '#7dff3a')}${T('19', { fs: 40, tf: 'green' })}</div></div>
       <div id="eggs-cnt">${T('12/30', { fs: 24 })}</div>
       ${skin('emerald', `${IMG('voxel/Egg_Moss', '', 'icon lg')}${T('Eggs', { fs: 36 })}`, { btn: 1, cls: 'hb tile', id: 'tile-eggs', attrs: 'data-open="eggs"' })}
 
-      <div id="rebirths">${IMG('misc/rebirth', '', 'icon')}${T(String(G.rebirths), { fs: 46, tf: 'purple' })}</div>
+      <div id="rebirths">${FI.rebirth(50)}${T(String(G.rebirths), { fs: 46, tf: 'purple' })}</div>
       <div id="money-row">${IMG('voxel/Shilling', '', 'icon coin')}<span id="money">${T(commas(G.shillings), { fs: 60, tf: 'gold' })}</span>
         ${skin('green', T('+', { fs: 54, st: 'margin-top:-6px' }), { btn: 1, id: 'btn-add', attrs: 'data-open="store"' })}</div>
       <div id="bio-icon">${IMG('voxel/Seedling', 'width:100%;height:100%', 'icon lg')}</div>
       <div id="xpbar"><div class="bar green-fill"><div class="fill" style="--p:57%"></div><div class="content">${T('Bioactivity', { fs: 34 })}<span id="bio-val">${T('57 / 100', { fs: 32 })}</span></div></div></div>
       <div id="income">${T('INCOME', { fs: 15, tf: 'cream' })}${T('1.07x', { fs: 36, tf: 'gold', st: 'margin-top:-2px' })}</div>
-      <div id="events"><div class="head">${T('ACTIVE EVENTS', { fs: 22, tf: 'cream' })}</div><div id="ev-list"></div></div>
+      <div id="events"><div id="ev-list"></div></div>
       <div id="prompt"><div class="key"><span>E</span></div><div id="prompt-t"></div></div>
       <div class="hudv" id="hv-front" style="z-index:30"></div>`;
     // the Store tile uses the real Robux symbol (mask) with the shared outline
@@ -110,7 +108,7 @@ const HUD = {
     const have = new Set([...list.children].map(n => n.dataset.id));
     [...list.children].forEach(n => { if (!rows.find(r => r.id === n.dataset.id)) { n.classList.add('out'); setTimeout(() => n.remove(), 240 / S.speed); } });
     for (const r of rows) if (!have.has(r.id)) {
-      list.insertAdjacentHTML('beforeend', `<div class="event" data-id="${r.id}" style="--ac:${r.ac}"><div class="ev-txt">${T(r.name, { fs: 20, tf: 'cream' })}${T(r.val, { fs: 30, tf: 'green', st: `--tf:linear-gradient(180deg,#fff,${r.ac} 55%,${r.ac})` })}</div>${IMG(r.icon, '', 'icon ev-icon ' + (r.pulse ? 'pulse' : ''))}<div class="ev-bar"><i style="--p:${r.p}%"></i></div></div>`);
+      list.insertAdjacentHTML('beforeend', `<div class="event" data-id="${r.id}" style="--ac:${r.ac}">${IMG(r.icon, '', 'icon ev-icon ' + (r.pulse ? 'pulse' : ''))}<div class="ev-txt">${T(r.name, { fs: 19, tf: 'cream', cls: 'l' })}${T(r.val, { fs: 25, cls: 'l', st: `--tf:linear-gradient(180deg,#fff,${r.ac} 60%,${r.ac})` })}</div></div>`);
     }
   },
   setArea(id, instant) { Area.set(id, instant); },
@@ -140,7 +138,7 @@ const Area = {
     const tile = pill.querySelector('.tile .skin'), tag = $('#area-tag'), nm = $('#area-name');
     const draw = () => {
       tile.className = 'skin ' + a.color; tile.querySelector('.content').innerHTML = IMG(a.icon, 'width:54px;height:54px');
-      tag.innerHTML = T(a.tag, { fs: 17, tf: a.pvp ? 'red' : 'gold' }); nm.innerHTML = T(a.name, { fs: a.name.length > 15 ? 26 : a.name.length > 12 ? 29 : 32, cls: 'l' });
+      tag.innerHTML = T(a.pvp ? 'PvP ON' : a.tag, { fs: 17, tf: a.pvp ? 'red' : 'gold' }); nm.innerHTML = T(a.name, { fs: a.name.length > 15 ? 26 : a.name.length > 12 ? 29 : 32, cls: 'l' });
       pill.style.setProperty('--ac', a.pvp ? '#ff5a6c' : '#7dff3a'); pill.classList.toggle('pvp', !!a.pvp);
     };
     if (instant) { draw(); World.set(id, G.theme, true); return; }
@@ -153,7 +151,7 @@ const Area = {
       anim(tag, [{ transform: 'translateY(16px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { dur: 200, ease: 'back', delay: 40 });
       anim(nm, [{ transform: 'translateY(26px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { dur: 240, ease: 'back', delay: 70 });
       const tl = pill.querySelector('.pillbg'); tl.classList.remove('btn'); anim(pill, [{ transform: 'scale(1)' }, { transform: 'scale(1.06)', offset: .4 }, { transform: 'scale(1)' }], { dur: 320, ease: 'out' });
-      const [x, y] = centerOf(pill.querySelector('.tile')); FX.sparkle(x, y, 10, a.pvp ? ['#ff8a8a', '#ffffff'] : ['#fff3a0', '#ffffff', '#9ff4ff']);
+      const [x, y] = centerOf(pill.querySelector('.tile')); FX.sparkle(x, y, 6, a.pvp ? ['#ff8a8a', '#ffffff'] : ['#fff3a0', '#ffffff', '#9ff4ff']);
     });
     World.set(id, G.theme);
     if (id !== 'wilds' && prev !== 'wilds') Notify.areaCard(id);

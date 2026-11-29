@@ -13,7 +13,7 @@ const Panels = {
     if (n) return n;
     const head = d.noHead ? '' : `
       <div class="skin phead ${d.color}"><div class="dots"></div><div class="content" style="justify-content:flex-start">
-        <div class="ttl" style="margin-left:${d.icon ? 142 : 28}px">${T(d.title, { fs: d.titleSize || 58 })}</div>${d.head || ''}</div></div>
+        <div class="ttl" style="margin-left:${d.icon || d.iconHTML ? 142 : 28}px">${T(d.title, { fs: d.titleSize || 58 })}</div>${d.head || ''}</div></div>
       ${d.noClose ? '' : `<div class="skin red btn xbtn" data-close="1"><i class="shine"></i><div class="content">${T('X', { fs: 50 })}</div></div>`}`;
     const wrap = html(`<div class="pwrap" id="pw-${id}">
       ${d.dim ? '<div class="pdim" data-close="1"></div>' : ''}
@@ -21,7 +21,7 @@ const Panels = {
         <div class="vback"></div>
         <div class="panel ${d.cls || ''}"><div class="body-studs studs"></div><div class="body-rim"></div>
           <div class="pbody">${d.build ? d.build() : ''}</div>${head}</div>
-        ${d.icon ? `<div class="phead-icon">${IMG(d.icon, '', 'icon lg')}</div>` : ''}
+        ${d.iconHTML ? `<div class="phead-icon">${d.iconHTML}</div>` : d.icon ? `<div class="phead-icon">${IMG(d.icon, '', 'icon lg')}</div>` : ''}
         <div class="vfront"></div>
       </div></div>`);
     $('#panels').appendChild(wrap);
@@ -38,14 +38,14 @@ const Panels = {
     if (this.cur === id) return;
     if (this.cur) this.close(true);
     const d = this.defs[id], n = this.ensure(id);
-    this.cur = id; clearTimeout(this.tm);
+    this.cur = id; clearTimeout(this.node(id).parentElement._tm);
     const wrap = n.parentElement;
     wrap.style.zIndex = 20;
     this.newVines(n, d);
     n.querySelectorAll('.stg').forEach((e, i) => { if (!e.style.getPropertyValue('--i')) e.style.setProperty('--i', Math.min(i, 14)); });
     wrap.classList.add('show'); void n.offsetWidth;
     n.classList.add('open'); wrap.classList.add('open');
-    Snd.open();
+    Snd.open(); if (typeof Incubators !== 'undefined') Incubators.hide(true);
     if (d.hud) $('#' + d.hud)?.classList.add('sel');
     if (d.body) document.body.classList.add(d.body);
     if (d.dimHud) $('#hud').classList.add('dim');
@@ -62,7 +62,8 @@ const Panels = {
     if (d.body) document.body.classList.remove(d.body);
     if (d.dimHud) $('#hud').classList.remove('dim');
     if (d.onClose) d.onClose(n);
-    this.tm = setTimeout(() => wrap.classList.remove('show'), 160 / S.speed);
+    clearTimeout(wrap._tm); wrap._tm = setTimeout(() => { if (!wrap.classList.contains('open')) wrap.classList.remove('show'); }, 200 / S.speed);
+    if (d.closeTo && !instant) setTimeout(() => { if (!Panels.cur) Panels.open(d.closeTo); }, 120 / S.speed);
     Bus.emit('panel', null);
   },
   toggle(id, opts) { this.cur === id ? this.close() : this.open(id, opts); },

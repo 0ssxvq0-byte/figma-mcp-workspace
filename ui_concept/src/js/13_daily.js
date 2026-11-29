@@ -15,8 +15,8 @@ const DAYS = [
 const Daily = {
   state(d) { return G.daily.claimed.includes(d.n) ? 'claimed' : d.n <= G.daily.day ? 'ready' : 'locked'; },
   def: {
-    id: 'daily', color: 'blue', title: 'Daily Rewards', icon: 'misc/calendar', hud: 'btn-daily',
-    head: `<div class="streak skin dark"><div class="content" style="gap:8px;padding:0 14px">${IMG('voxel/Seedling', 'width:40px;height:40px')}<span id="d-streak">${T('3 day streak', { fs: 26 })}</span></div></div>
+    id: 'daily', color: 'blue', title: 'Daily Rewards', iconHTML: FI.calendar(146), hud: 'btn-daily',
+    head: `<div class="streak">${IMG('voxel/Decor_Fern', 'width:46px;height:46px')}<span id="d-streak">${T('3 day streak', { fs: 28 })}</span></div>
            <div class="skin gold btn claimall" data-claimall="1"><i class="shine"></i><div class="content">${T('CLAIM ALL', { fs: 34 })}</div></div>`,
     build() { return '<div id="dgrid"></div>'; },
     init(n) {
@@ -44,7 +44,7 @@ const Daily = {
     if (!animate) g.querySelectorAll('.stg').forEach(e => { e.style.transition = 'none'; e.style.opacity = 1; e.style.transform = 'none'; });
     this.badge();
   },
-  badge() { const any = DAYS.some(d => this.state(d) === 'ready'); $('#badge-daily').classList.toggle('gone', !any); },
+  badge() { const any = DAYS.some(d => this.state(d) === 'ready'); $('#badge-daily').classList.toggle('gone', !any); const g = $('#dgrid'); if (g) g.classList.toggle('has-ready', any); },
   claim(n, quiet) {
     const d = DAYS[n - 1]; if (this.state(d) !== 'ready') return;
     G.daily.claimed.push(n);

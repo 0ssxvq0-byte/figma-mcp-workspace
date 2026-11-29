@@ -2,16 +2,14 @@
    KEEPER'S SHOP (living, themed)
    ====================================================================== */
 #p-keeper .pbody { overflow: hidden; }
-.shop-timer { position: absolute !important; left: 612px; top: 17px; width: 400px; height: 52px; z-index: 6; border-radius: 26px; --c1: #3a1a28; --c2: #2a1220; --c3: #1d0c16; }
-.shop-timer .content { position: absolute; }
-.stbar { position: absolute; left: 14px; right: 14px; bottom: 6px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.15); z-index: 6; overflow: hidden; }
-.stbar i { display: block; height: 100%; background: linear-gradient(90deg, #ffd54a, #ff9a14); transform-origin: left; transition: transform .5s linear; }
+.shop-timer { position: absolute; left: 600px; top: 18px; z-index: 6; display: flex; align-items: center; gap: 10px; height: 52px; }
 .shop-in { position: absolute; inset: 0; z-index: 3; padding: 14px 20px 0; display: flex; flex-direction: column; gap: 12px; }
 .shop-tabs { display: flex; align-items: center; gap: 10px; height: 54px; flex: none; }
-.shop-tabs .tab { height: 52px; width: 190px; position: relative; }
-.shop-tabs .tab:nth-child(2) { width: 220px; }
+.shop-tabs .tab { height: 50px; width: 180px; position: relative; }
+.shop-tabs .tab:nth-child(2) { width: 210px; }
+.shop-tabs .tab:nth-child(3) { width: 200px; }
 .shop-note { margin-left: auto; opacity: .85; }
-.shop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; grid-auto-rows: 150px; align-content: start; }
+.shop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; grid-auto-rows: 148px; align-content: start; }
 .shopcv { position: absolute; left: 0; top: 0; width: 1158px; height: 586px; pointer-events: none; z-index: 1; }
 .shopcv.front { z-index: 6; }
 
@@ -23,28 +21,26 @@
 @keyframes rin { from { opacity: 0; transform: translateY(30px) rotateX(50deg) scale(.9); } }
 .srow.rout { animation: rout calc(200ms / var(--spd)) var(--e-in) both; }
 @keyframes rout { to { opacity: 0; transform: translateY(-20px) rotateX(-70deg) scale(.9); } }
-.swell { width: 124px; height: 124px; flex: none; position: relative; border-radius: 10px; }
+.swell { width: 112px; height: 112px; flex: none; position: relative; border-radius: 10px; }
 .swell .glow { position: absolute; inset: 0; z-index: 2; background: radial-gradient(circle at 50% 45%, rgba(255,255,255,.45), transparent 62%); }
 .swell .content { z-index: 4; }
 .sicon { transition: transform calc(300ms / var(--spd)) var(--e-back); }
 .srow:hover .sicon { transform: scale(1.12) rotate(-5deg); }
-.bdthumb { width: 104px; height: 104px; border: 4px solid var(--ink); border-radius: 6px; overflow: hidden; background: #000; }
+.bdthumb { width: 96px; height: 96px; border: 4px solid var(--ink); border-radius: 6px; overflow: hidden; background: #000; }
 .sinfo { display: flex; flex-direction: column; align-items: flex-start; flex: 1; gap: 1px; min-width: 0; }
 .sinfo .t { text-align: left; }
 .sprice { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
 .sstock.bump { animation: pop var(--d-pop) var(--e-back); }
-.srar { position: absolute; left: 12px; top: 118px; width: 124px; z-index: 6; }
-.sbuy { position: absolute !important; right: 16px; bottom: 14px; width: 168px; height: 58px; }
-.srow { padding-bottom: 22px; }
-.sinfo { padding-bottom: 6px; }
+.sline { display: flex; align-items: center; gap: 8px; margin-top: 1px; }
+.sline .pill { padding: 0 8px 2px; border-width: 2px; }
+.sbuy { position: absolute !important; right: 16px; bottom: 14px; width: 156px; height: 54px; }
+
 .srow.poor .sbuy:not(.disabled) { --c1: #b9bdb0; --c2: #878c7e; --c3: #5c6055; }
 .srow.out { opacity: .92; }
 .srow.out .swell { filter: saturate(.4) brightness(.8); }
-.stamp { position: absolute; left: 6px; top: 46px; width: 140px; text-align: center; transform: rotate(-16deg); z-index: 8; pointer-events: none; padding: 1px 0 3px; background: rgba(255,255,255,.9); border: 4px solid #d9372a; border-radius: 6px; }
-.stamp .t .o { display: none; }
-.stamp .t .f { background: linear-gradient(180deg, #ff5a4a, #c42a1c); -webkit-background-clip: text; background-clip: text; }
-.srow.slam .stamp { animation: slam calc(380ms / var(--spd)) var(--e-back) both; }
-@keyframes slam { from { transform: rotate(-30deg) scale(3); opacity: 0; } to { transform: rotate(-16deg) scale(1); opacity: 1; } }
+.srow.out .swell::after { content: "SOLD OUT"; position: absolute; left: -4px; right: -4px; top: 50%; z-index: 7; transform: translateY(-50%); padding: 6px 0 4px; text-align: center; font-size: 22px; letter-spacing: .06em; background: rgba(168,26,44,.96); border-block: 3px solid var(--ink); color: #fff; text-shadow: 0 2px 0 var(--ink); }
+.srow.slam .swell::after { animation: soldin calc(300ms / var(--spd)) var(--e-back) both; }
+@keyframes soldin { from { transform: translateY(-50%) scaleY(0); } to { transform: translateY(-50%) scaleY(1); } }
 .sdone { position: absolute; inset: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: rgba(120,230,40,.55); opacity: 0; pointer-events: none; z-index: 9; }
 .sdone svg { width: 74px; height: 74px; transform: scale(0); }
 .srow.bought .sdone { animation: doneb calc(780ms / var(--spd)) linear both; }
@@ -65,7 +61,7 @@
 .tl-night { background: linear-gradient(180deg, rgba(14,30,96,.62), rgba(8,18,56,.45)); }
 .tl-night .stars { position: absolute; inset: 0; background-image: radial-gradient(2px 2px at 60px 40px, #fff, transparent), radial-gradient(2px 2px at 220px 90px, #fff, transparent), radial-gradient(1.5px 1.5px at 400px 30px, #fff, transparent), radial-gradient(2px 2px at 640px 70px, #cfe0ff, transparent), radial-gradient(1.5px 1.5px at 800px 120px, #fff, transparent), radial-gradient(2px 2px at 980px 50px, #fff, transparent), radial-gradient(1.5px 1.5px at 1100px 100px, #fff, transparent); animation: twk calc(3s / var(--spd)) ease-in-out infinite; }
 @keyframes twk { 50% { opacity: .5; } }
-.tl-snow { background: linear-gradient(180deg, rgba(214,238,255,.42), rgba(200,230,255,.1) 55%, rgba(220,240,255,.26)); box-shadow: inset 0 0 90px rgba(210,236,255,.4); }
+.tl-snow { background: linear-gradient(180deg, rgba(220,240,255,.34), rgba(200,230,255,.06) 50%, rgba(220,240,255,.14)); box-shadow: inset 0 0 60px rgba(215,238,255,.22); }
 .fog { position: absolute; width: 900px; height: 220px; border-radius: 50%; background: radial-gradient(ellipse, rgba(230,244,255,.5), transparent 70%); filter: blur(10px); animation: fogd calc(26s / var(--spd)) linear infinite alternate; }
 .fog.f1 { left: -200px; top: 300px; } .fog.f2 { left: 400px; top: 80px; animation-duration: calc(34s / var(--spd)); animation-direction: alternate-reverse; opacity: .7; }
 @keyframes fogd { to { transform: translateX(380px); } }
@@ -85,3 +81,9 @@
 .sunwrap svg { position: absolute; inset: -40px; width: 210px; height: 210px; animation: spin calc(30s / var(--spd)) linear infinite; }
 .sunc { position: absolute; left: 25px; top: 25px; width: 80px; height: 80px; border-radius: 50%; background: radial-gradient(circle at 38% 34%, #fffbd0, #ffd54a 60%, #ff9a14); border: 5px solid var(--ink); box-shadow: 0 0 30px rgba(255,220,100,.8); }
 .shopp.panel { }
+
+/* backdrops tab */
+.bdrow { padding: 10px 14px 10px 10px; }
+.bdbig { width: 150px; height: 108px; flex: none; border: 4px solid var(--ink); border-radius: 8px; overflow: hidden; box-shadow: 0 3px 0 rgba(0,0,0,.4); }
+.bdbtns { position: absolute; right: 14px; top: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 8px; justify-content: center; }
+.bdbtn { width: 128px; height: 46px; position: relative; }

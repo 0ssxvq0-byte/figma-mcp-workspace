@@ -22,13 +22,15 @@ const Sidebar = {
         <button class="sb" data-act="welcome">Welcome Back</button></div>
       <h2>Hatch reveal (3D card)</h2>
       <div class="grid three">${RAR.map(r => `<button class="sb" data-hatch="${r}" style="border-left:4px solid ${RCOL[r]}">${RNAME[r]}</button>`).join('')}</div>
-      <label class="row"><span>NEW SPECIES sticker</span><input type="checkbox" id="sb-first" checked></label>
+      <label class="row"><span>Brand-new species</span><input type="checkbox" id="sb-first" checked></label>
+      <div class="sub" style="margin:2px 0 6px">Full 3D card = brand-new Legendary / Mythic only. Everything else slides in at the side.</div>
+      <div class="grid">${btn('Stack: 3 new cards', 'h3', 'accent')}${btn('Stack: 5 new cards', 'h5', 'accent')}</div>
       <label class="row"><span>Terrarium full (Holding)</span><input type="checkbox" id="sb-full"></label>
       <div class="grid one">${btn('Show incubator pop-ups', 'incubators', 'accent')}</div>
       <h2>Release</h2><div class="grid">${btn('Common (confirm)', 'rel-common')}${btn('Epic (hold)', 'rel-epic')}${btn('Legendary (hold, longer)', 'rel-leg')}${btn('Bulk Commons', 'rel-bulk')}</div>
       <h2>Notifications</h2><div class="grid">
         ${btn('Egg ready', 'n-egg')}${btn('New species', 'n-species')}${btn('Not enough Shillings', 'n-money')}${btn('Terrarium full', 'n-tank')}${btn('Egg inventory full', 'n-inv')}${btn('Code redeemed', 'n-code')}
-        ${btn('Enter the Wilds', 'n-wilds', 'warn')}${btn('Safe again', 'n-safe', 'accent')}${btn('Rare hatch (Epic)', 'n-ann-epic')}${btn('Mythic hatch', 'n-ann-mythic')}${btn('Event card', 'n-event')}${btn('Egg banked flight', 'n-flight')}
+        ${btn('Enter the Wilds', 'n-wilds', 'warn')}${btn('Safe again', 'n-safe', 'accent')}${btn('Event card', 'n-event')}${btn('Egg banked flight', 'n-flight')}
         ${btn('+ Shillings', 'n-plus')}${btn('- Shillings', 'n-minus')}${btn('+ Bioactivity', 'n-bio')}${btn('Toast spam (merge)', 'n-spam')}${btn('Daily: unlock next day', 'n-day')}</div>
       <h2>Area (section indicator)</h2><div class="grid">${Object.keys(AREAS).map(a => `<button class="sb" data-area="${a}">${AREAS[a].name.replace('The ', '')}</button>`).join('')}</div>
       <h2>Weather theme (shop + world)</h2><div class="grid">${Object.keys(THEMES).map(t => `<button class="sb ${t === 'day' ? 'on' : ''}" data-theme="${t}">${THEMES[t].name}</button>`).join('')}</div>
@@ -37,7 +39,7 @@ const Sidebar = {
       <label class="row"><span>Animation speed <b id="sb-spd">1.0x</b></span><input type="range" id="sb-speed" min="50" max="250" value="100"></label>
       <label class="row"><span>Sound</span><input type="checkbox" id="sb-sound" checked></label>
       <label class="row"><span>Volume</span><input type="range" id="sb-vol" min="0" max="100" value="50"></label>
-      <label class="row"><span>Particles</span><select id="sb-q"><option value="1">High</option><option value=".5">Low</option><option value=".001">Off</option></select></label>
+      <label class="row"><span>Particles</span><select id="sb-q"><option value="1">High</option><option value=".6" selected>Medium</option><option value=".3">Low</option><option value=".001">Off</option></select></label>
       <label class="row"><span>Vines</span><input type="checkbox" id="sb-vines" checked></label>
       <label class="row"><span>Screen shake</span><input type="checkbox" id="sb-shake" checked></label>
       <div class="grid one" style="margin-top:10px">${btn('Reset everything (reload)', 'reset', 'warn')}</div>`;
@@ -67,6 +69,7 @@ const Sidebar = {
       incubators: () => { if (Panels.cur) Panels.close(true); Incubators.show(); },
       welcome: () => (typeof Welcome !== 'undefined' && Welcome) && Welcome.show(),
       'rel-common': () => Release.show('common'), 'rel-epic': () => Release.show('epic'), 'rel-leg': () => Release.show('legendary'), 'rel-bulk': () => Release.show('bulk'),
+      h3: () => Hatch.start({ count: 3, rars: ['legendary', 'mythic'], first: true }), h5: () => Hatch.start({ count: 5, rars: ['mythic', 'legendary'], first: true }),
       'n-egg': () => Notify.toast({ kind: 'egg', title: 'Your Moss Egg is ready!', sub: 'Head to your incubator to hatch it', icon: 'voxel/Egg_Moss' }),
       'n-species': () => Notify.toast({ kind: 'species', title: 'New species: Stag Beetle', sub: 'Added to your Field Guide' }),
       'n-money': () => Notify.toast({ kind: 'money', title: 'Not enough Shillings', sub: 'You need 12K more' }),
@@ -74,7 +77,6 @@ const Sidebar = {
       'n-inv': () => Notify.toast({ kind: 'inv', title: 'Egg inventory is full', sub: '30 / 30 eggs banked' }),
       'n-code': () => Notify.toast({ kind: 'code', title: 'Code redeemed!', sub: '+5,000 Shillings' }),
       'n-wilds': () => Teleport.go('wilds'), 'n-safe': () => Teleport.go('plot'),
-      'n-ann-epic': () => Notify.announce('Sam', SPECIES.find(s => s.name === 'Crested Gecko')), 'n-ann-mythic': () => Notify.announce('Sam', SPECIES.find(s => s.name === 'Goliath Birdeater')),
       'n-event': () => Notify.event({ icon: 'voxel/Clover_Tier2', title: 'Server Luck x3!', sub: 'Lasts 10 minutes', c: 'gold' }),
       'n-flight': () => Notify.eggFlight(960, 640, pick(EGGS).icon),
       'n-plus': () => Cash.add(rndi(2, 90) * 100), 'n-minus': () => Cash.add(-rndi(2, 40) * 100), 'n-bio': () => HUD.setBio(G.bio + 6 > 100 ? 20 : G.bio + 6),

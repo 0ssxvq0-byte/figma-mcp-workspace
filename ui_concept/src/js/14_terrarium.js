@@ -109,37 +109,36 @@ function Slider(host, o) {
 // FINE-TUNE overlay: sliders for the selected prop. Toggle with the toolbar button or the T key.
 // ---------------------------------------------------------------------------------------------
 const FineTune = {
-  open: false, sl: {}, built: false,
-  build() {
-    if (this.built) return; this.built = true;
-    const n = html(`<div id="finetune"><div class="ft-head">${skin('green', T('Fine-Tune', { fs: 32 }), { cls: 'ft-title' })}<div class="ft-chips" id="ft-chips"></div>
-      ${skin('gray', T('Reset', { fs: 26 }), { btn: 1, cls: 'ft-btn', attrs: 'data-ft="reset"' })}${skin('red', T('X', { fs: 30 }), { btn: 1, cls: 'ft-x', attrs: 'data-ft="close"' })}</div>
-      <div class="ft-grid"><div id="sl-x"></div><div id="sl-y"></div><div id="sl-s"></div><div id="sl-r"></div></div>
-      <div class="ft-foot">${skin('blue', `${IMG('fluent/water_wave', 'width:30px;height:30px', 'icon plain')}${T('Flip', { fs: 26 })}`, { btn: 1, cls: 'ft-btn', attrs: 'data-ft="flip"' })}${T('Drag props directly in the tank, or use the sliders for precision. Double-click a slider to reset it.', { fs: 18, tf: 'cream', cls: 'l wrap', st: 'width:470px;white-space:normal' })}</div></div>`);
-    $('#stage').appendChild(n);
+  sl: {},
+  // rendered inside the Edit Tank panel as its own tab
+  render(b) {
+    if (!Tank.props.length) { b.innerHTML = `<div class="ft-empty">${T('Add a prop to the tank, then select it here to fine-tune it.', { fs: 24, tf: 'cream', cls: 'wrap', st: 'width:340px;white-space:normal;text-align:center' })}</div>`; return; }
+    b.innerHTML = `<div class="ft-panel"><div class="ft-chips" id="ft-chips"></div><div class="ft-name" id="ft-name"></div>
+      <div id="sl-x"></div><div id="sl-y"></div><div id="sl-s"></div><div id="sl-r"></div>
+      <div class="ft-btns">${skin('blue', `${FI.rotate(30)}${T('Flip', { fs: 26 })}`, { btn: 1, cls: 'ft-btn', attrs: 'data-ft="flip"' })}${skin('gray', T('Reset', { fs: 26 }), { btn: 1, cls: 'ft-btn', attrs: 'data-ft="reset"' })}${skin('red', FI.trash(32), { btn: 1, cls: 'ft-btn sm', attrs: 'data-ft="del"' })}</div></div>`;
     const upd = k => v => { const p = Tank.cur; if (!p) return; if (k === 'x') p.x = .05 + (v + 100) / 200 * .9; if (k === 'y') p.y = v * 2.4; if (k === 's') p.s = v / 100; if (k === 'r') p.r = v; Tank.upd(p); };
-    this.sl.x = Slider($('#sl-x'), { label: 'Position', icon: 'fluent/water_wave', min: -100, max: 100, value: 0, def: 0, unit: '', onInput: upd('x') });
-    this.sl.y = Slider($('#sl-y'), { label: 'Height', min: 0, max: 100, value: 0, def: 0, unit: '%', onInput: upd('y') });
-    this.sl.s = Slider($('#sl-s'), { label: 'Scale', min: 40, max: 220, value: 100, def: 100, unit: '%', onInput: upd('s') });
-    this.sl.r = Slider($('#sl-r'), { label: 'Rotation', min: -180, max: 180, value: 0, def: 0, unit: '°', onInput: upd('r') });
-    n.addEventListener('click', e => {
-      const b = e.target.closest('[data-ft]'); if (b) { Snd.click(); const a = b.dataset.ft, p = Tank.cur;
-        if (a === 'close') this.toggle(false); if (a === 'flip' && p) { p.flip = !p.flip; Tank.upd(p); }
-        if (a === 'reset' && p) { Object.assign(p, { y: 0, s: 1, r: 0, flip: false }); Tank.upd(p); this.sync(); FX.sparkle(...centerOf($(`.prop[data-uid="${p.uid}"]`)), 8); } return; }
-      const c = e.target.closest('[data-pu]'); if (c) { Tank.select(+c.dataset.pu); }
-    });
+    this.sl.x = Slider($('#sl-x', b), { label: 'Position', min: -100, max: 100, value: 0, def: 0, onInput: upd('x') });
+    this.sl.y = Slider($('#sl-y', b), { label: 'Height', min: 0, max: 100, value: 0, def: 0, unit: '%', onInput: upd('y') });
+    this.sl.s = Slider($('#sl-s', b), { label: 'Scale', min: 40, max: 220, value: 100, def: 100, unit: '%', onInput: upd('s') });
+    this.sl.r = Slider($('#sl-r', b), { label: 'Rotation', min: -180, max: 180, value: 0, def: 0, unit: '°', onInput: upd('r') });
+    b.onclick = e => {
+      const f = e.target.closest('[data-ft]'); if (f) { Snd.click(); const p = Tank.cur, a = f.dataset.ft;
+        if (a === 'flip' && p) { p.flip = !p.flip; Tank.upd(p); } if (a === 'del' && p) { Tank.removeProp(p.uid); }
+        if (a === 'reset' && p) { Object.assign(p, { y: 0, s: 1, r: 0, flip: false }); Tank.upd(p); this.sync(); FX.sparkle(...centerOf($(`.prop[data-uid="${p.uid}"]`)), 6); } return; }
+      const c = e.target.closest('[data-pu]'); if (c) Tank.select(+c.dataset.pu);
+    };
+    this.sync();
   },
-  chips() { $('#ft-chips').innerHTML = Tank.props.map(p => `<div class="ftc ${p.uid === Tank.sel ? 'on' : ''}" data-pu="${p.uid}">${IMG(p.icon, 'width:38px;height:38px')}</div>`).join(''); },
-  sync(fromDrag) {
-    if (!this.built) return; this.chips(); const p = Tank.cur; if (!p) return;
+  sync() {
+    if (Panels.cur !== 'edit' || Edit.tab !== 'tune') return;
+    if (!$('#sl-x')) { Edit.render(false); return; }
+    const p = Tank.cur; if (!p) return;
+    $('#ft-chips').innerHTML = Tank.props.map(q => `<div class="ftc ${q.uid === Tank.sel ? 'on' : ''}" data-pu="${q.uid}">${IMG(q.icon, 'width:40px;height:40px')}</div>`).join('');
+    setT($('#ft-name .t') || (($('#ft-name').innerHTML = T(p.name, { fs: 30 })), $('#ft-name .t')), p.name);
     this.sl.x.set((p.x - .05) / .9 * 200 - 100); this.sl.y.set(p.y / 2.4); this.sl.s.set(p.s * 100); this.sl.r.set(p.r);
   },
-  toggle(on) {
-    this.build(); this.open = on === undefined ? !this.open : on;
-    $('#finetune').classList.toggle('in', this.open); $('#ft-toggle')?.classList.toggle('on', this.open); this.sync(); Snd[this.open ? 'open' : 'close']();
-  },
 };
-document.addEventListener('keydown', e => { if ((e.key === 't' || e.key === 'T') && Panels.cur === 'edit') FineTune.toggle(); });
+document.addEventListener('keydown', e => { if ((e.key === 't' || e.key === 'T') && Panels.cur === 'edit' && !e.target.closest('input')) { Edit.tab = 'tune'; $$('[data-etab]').forEach(x => x.classList.toggle('on', x.dataset.etab === 'tune')); Edit.render(true); } });
 
 // ---------------------------------------------------------------------------------------------
 // EDIT TANK panel (right side)
@@ -147,20 +146,19 @@ document.addEventListener('keydown', e => { if ((e.key === 't' || e.key === 'T')
 const Edit = {
   tab: 'layers',
   def: {
-    id: 'edit', dock: 'side', color: 'green', title: 'Edit Tank', icon: 'voxel/Terrarium', left: 1484, top: 130, w: 428, h: 840, dim: false, hud: 'tab-base', body: 'edit-open', dimHud: false, titleSize: 38,
-    build() { return `<div class="edit-tabs stg">${['layers', 'plants', 'decor', 'backdrops'].map(t => skin('green', T(t[0].toUpperCase() + t.slice(1), { fs: 19 }), { btn: 1, cls: 'tab' + (t === 'layers' ? ' on' : ''), attrs: `data-etab="${t}"` })).join('')}</div>
+    id: 'edit', dock: 'side', color: 'green', title: 'Edit Tank', iconHTML: FI.tank(146), left: 1432, top: 130, w: 480, h: 840, dim: false, hud: 'tab-base', body: 'edit-open', dimHud: false, titleSize: 38, closeTo: 'hub',
+    build() { return `<div class="edit-tabs stg">${[['layers', 'Layers'], ['plants', 'Plants'], ['decor', 'Decor'], ['backdrops', 'Backdrops'], ['tune', 'Fine-Tune']].map(([t, l]) => skin('green', T(l, { fs: 17 }), { btn: 1, cls: 'tab' + (t === 'layers' ? ' on' : ''), attrs: `data-etab="${t}"` })).join('')}</div>
       <div id="edit-body" class="stg"></div>
-      <div class="edit-tools stg">${skin('dark', IMG('fluent/sparkles', 'width:34px;height:34px', 'icon plain'), { btn: 1, cls: 'etool', attrs: 'data-etool="fine" id="ft-toggle" title="Fine-Tune sliders (T)"' })}
-        ${skin('blue', T('↻', { fs: 36 }), { btn: 1, cls: 'etool', attrs: 'data-etool="rot"' })}${skin('red', IMG('fluent/broom', 'width:34px;height:34px', 'icon plain'), { btn: 1, cls: 'etool', attrs: 'data-etool="del"' })}${skin('green', T('DONE', { fs: 38 }), { btn: 1, cls: 'edone', attrs: 'data-close="1"' })}</div>`; },
+      <div class="edit-tools stg">${skin('blue', FI.rotate(40), { btn: 1, cls: 'etool', attrs: 'data-etool="rot" title="Rotate"' })}${skin('red', FI.trash(40), { btn: 1, cls: 'etool', attrs: 'data-etool="del" title="Remove"' })}${skin('green', T('DONE', { fs: 38 }), { btn: 1, cls: 'edone', attrs: 'data-close="1"' })}</div>`; },
     init(n) {
       n.addEventListener('click', e => {
         const t = e.target.closest('[data-etab]'); if (t) { Snd.tab(); Edit.tab = t.dataset.etab; n.querySelectorAll('[data-etab]').forEach(x => x.classList.toggle('on', x === t)); Edit.render(true); return; }
         const tl = e.target.closest('[data-etool]'); if (tl) { Snd.click(); const k = tl.dataset.etool, p = Tank.cur;
-          if (k === 'fine') FineTune.toggle(); if (k === 'rot' && p) { p.r = (p.r + 45 + 180) % 360 - 180; Tank.upd(p); FineTune.sync(); } if (k === 'del' && p) Tank.removeProp(p.uid); return; }
+          if (k === 'rot' && p) { p.r = (p.r + 45 + 180) % 360 - 180; Tank.upd(p); FineTune.sync(); } if (k === 'del' && p) Tank.removeProp(p.uid); return; }
       });
     },
-    onOpen(n) { Tank.show(); Edit.render(true); },
-    onClose() { Tank.hide(); FineTune.toggle(false); },
+    onOpen(n) { Edit.tab = 'layers'; n.querySelectorAll('[data-etab]').forEach(x => x.classList.toggle('on', x.dataset.etab === 'layers')); Tank.show(); Edit.render(true); },
+    onClose() { },
   },
   has(id) { return Tank.props.some(p => p.id === id); },
   refresh() { if (Panels.cur === 'edit') this.render(false); },
@@ -169,11 +167,12 @@ const Edit = {
     if (this.tab === 'layers') {
       b.innerHTML = `<div class="yt"><div class="yt-h">${T('YOUR TANK', { fs: 22, tf: 'cream' })}${T('top ↑', { fs: 18, tf: 'muted' })}</div><div class="yt-stack">${Tank.layers.slice().reverse().map(id => { const it = TANK_ITEMS.layers.find(x => x[0] === id); return `<div class="yt-row" style="${LAYER_CSS[id]}" data-rm="${id}">${T(it[1], { fs: 22 })}</div>`; }).join('') || `<div class="yt-empty">${T('Drop a layer here', { fs: 22, tf: 'muted' })}</div>`}</div></div>
         <div class="egrid scroll">${TANK_ITEMS.layers.map(it => this.card(it, Tank.layers.includes(it[0]))).join('')}</div>`;
+    } else if (this.tab === 'tune') { FineTune.render(b); this.bindDrag(); return;
     } else if (this.tab === 'backdrops') {
-      b.innerHTML = `<div class="bdnow"><div class="bdnow-img">${sceneSVG(bdById(Tank.bd).pal)}</div>${T(bdById(Tank.bd).name, { fs: 26 })}</div>
+      b.innerHTML = `<div class="bdnow"><div class="bdnow-img">${sceneSVG(bdById(Tank.bd).pal)}</div><div class="bdn-t">${T('Equipped', { fs: 18, tf: 'muted', cls: 'l' })}${T(bdById(Tank.bd).name.replace(' Backdrop', ''), { fs: 28, cls: 'l' })}</div></div>
         <div class="egrid scroll bd">${BACKDROPS.map(bd => { const own = Tank.owned.has(bd.id), eq = Tank.bd === bd.id;
-          return `<div class="ecard bdc ${own ? '' : 'locked'} ${eq ? 'eq' : ''}" data-bd="${bd.id}"><div class="bdthumb2">${sceneSVG(bd.pal)}${own ? '' : `<div class="bdlock">${IMG('fluent/locked', 'width:44px;height:44px', 'icon plain')}</div>`}</div>${T(bd.name.replace(' Backdrop', ''), { fs: 20 })}
-          ${own ? skin(eq ? 'gray' : 'green', T(eq ? 'Equipped' : 'Equip', { fs: 20 }), { btn: !eq, cls: 'ebtn' }) : T(bd.how, { fs: 16, tf: 'muted', cls: 'wrap', st: 'width:150px;white-space:normal;line-height:1' })}</div>`; }).join('')}</div>`;
+          return `<div class="ecard bdc ${own ? '' : 'locked'} ${eq ? 'eq' : ''}" data-bd="${bd.id}"><div class="bdthumb2">${sceneSVG(bd.pal)}<span class="pill r-${bd.rar} bdp">${T(RNAME[bd.rar].toUpperCase(), { fs: 13 })}</span>${own ? '' : `<div class="bdlock">${FI.lock(40)}</div>`}</div>${T(bd.name.replace(' Backdrop', ''), { fs: 22 })}
+          ${own ? skin(eq ? 'gray' : 'green', T(eq ? 'Equipped' : 'Equip', { fs: 20 }), { btn: !eq, cls: 'ebtn' }) : skin('blue', T('Demo', { fs: 20 }), { btn: 1, cls: 'ebtn', attrs: 'data-edemo="1"' })}</div>`; }).join('')}</div>`;
     } else {
       const list = TANK_ITEMS[this.tab];
       b.innerHTML = `<div class="egrid scroll full">${list.map(it => this.card(it, this.has(it[0]))).join('')}</div>${T('Drag an item into the tank, or click to add. Select a prop in the tank to fine-tune it.', { fs: 19, tf: 'cream', cls: 'wrap', st: 'width:370px;white-space:normal;margin:6px auto 0;display:block' })}`;
@@ -186,7 +185,7 @@ const Edit = {
     const b = $('#edit-body');
     b.querySelectorAll('.ecard[data-it]').forEach(c => c.addEventListener('pointerdown', e => this.startDrag(e, c)));
     b.querySelectorAll('[data-rm]').forEach(r => r.addEventListener('click', () => { Tank.layers = Tank.layers.filter(x => x !== r.dataset.rm); Tank.renderSub(); this.render(false); Snd.close(); }));
-    b.querySelectorAll('[data-bd]').forEach(c => c.addEventListener('click', () => { const id = c.dataset.bd; if (!Tank.owned.has(id)) { Snd.error(); Notify.toast({ kind: 'info', title: 'Backdrop locked', sub: 'Get it from: ' + bdById(id).how, key: 'bdl' }); return; } Tank.bd = id; Tank.renderBd(); Snd.pop(); this.render(false); }));
+    b.querySelectorAll('[data-bd]').forEach(c => c.addEventListener('click', () => { const id = c.dataset.bd; if (!Tank.owned.has(id)) { Demo.start(id); return; } Tank.bd = id; Tank.renderBd(); Snd.pop(); this.render(false); }));
   },
   startDrag(e, card) {
     const id = card.dataset.it, all = [...TANK_ITEMS.layers, ...TANK_ITEMS.plants, ...TANK_ITEMS.decor], item = all.find(x => x[0] === id), isLayer = this.tab === 'layers';
@@ -200,7 +199,7 @@ const Edit = {
       window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); drop.classList.remove('on', 'over');
       if (!ghost) { this.clickAdd(item, isLayer); return; }
       ghost.remove();
-      if (over) { const r = g.getBoundingClientRect(); isLayer ? this.addLayer(id) : Tank.addProp(item, clamp((ev.clientX - r.left) / r.width, .08, .92), 0); }
+      if (over) { const r = g.getBoundingClientRect(); isLayer ? this.addLayer(id, Math.round(((r.bottom - ev.clientY) / STAGE.scale - 14) / 24)) : Tank.addProp(item, clamp((ev.clientX - r.left) / r.width, .08, .92), 0); }
     };
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
   },
@@ -208,7 +207,7 @@ const Edit = {
     if (isLayer) { Tank.layers.includes(item[0]) ? (Tank.layers = Tank.layers.filter(x => x !== item[0]), Snd.close()) : this.addLayer(item[0]); Tank.renderSub(); this.render(false); return; }
     const ex = Tank.props.find(p => p.id === item[0]); ex ? Tank.removeProp(ex.uid) : Tank.addProp(item);
   },
-  addLayer(id) { if (!Tank.layers.includes(id)) { if (Tank.layers.length >= 7) { Notify.toast({ kind: 'tank', title: 'Layer limit reached', sub: 'Remove a layer first', key: 'll' }); return; } Tank.layers.push(id); Snd.pop(); } Tank.renderSub(); this.render(false); const [x, y] = centerOf($('#tk-sub')); FX.puff(x, y - 10, '#c9a46a', 6); },
+  addLayer(id, at) { if (Tank.layers.includes(id)) Tank.layers = Tank.layers.filter(x => x !== id); else if (Tank.layers.length >= 7) { Notify.toast({ kind: 'tank', title: 'Layer limit reached', sub: 'Remove a layer first', key: 'll' }); return; } at = at == null ? Tank.layers.length : clamp(at, 0, Tank.layers.length); Tank.layers.splice(at, 0, id); Snd.pop(); Tank.renderSub(); this.render(false); const [x, y] = centerOf($('#tk-sub')); FX.puff(x, y - 10, '#c9a46a', 6); },
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -217,13 +216,13 @@ const Edit = {
 const Hub = {
   tab: 'creatures', cap: 8,
   def: {
-    id: 'hub', dock: 'hub', color: 'blue', title: 'My Terrarium', icon: 'voxel/Terrarium', left: 1244, top: 150, w: 668, h: 740, dim: false, hud: 'tab-base', body: 'hub-open', titleSize: 52,
+    id: 'hub', dock: 'hub', color: 'blue', title: 'My Terrarium', iconHTML: FI.tank(146), left: 1244, top: 150, w: 668, h: 740, dim: false, hud: 'tab-base', body: 'hub-open', titleSize: 52,
     build() { return `<div class="hub-tabs stg">${[['creatures', 'Creatures'], ['holding', 'Holding'], ['decor', 'Decor'], ['stats', 'Stats']].map(([t, l]) => skin('blue', T(l, { fs: 25 }) + (t === 'holding' ? '<span class="cbadge" id="hold-badge"></span>' : ''), { btn: 1, cls: 'tab' + (t === 'creatures' ? ' on' : ''), attrs: `data-htab="${t}"` })).join('')}</div>
       <div id="hub-body" class="stg"></div><div class="hub-foot stg" id="hub-foot"></div>`; },
     init(n) {
       n.addEventListener('click', e => {
         const t = e.target.closest('[data-htab]'); if (t) { Snd.tab(); if (t.dataset.htab === 'decor') { Panels.open('edit'); return; } Hub.tab = t.dataset.htab; n.querySelectorAll('[data-htab]').forEach(x => x.classList.toggle('on', x === t)); Hub.render(true); return; }
-        const r = e.target.closest('[data-rel]'); if (r) { const s = SPECIES[+r.dataset.rel]; Release.show(['epic', 'legendary', 'mythic'].includes(s.rar) ? (s.rar === 'epic' ? 'epic' : 'legendary') : 'common'); return; }
+        const r = e.target.closest('[data-rel]'); if (r) { const s = SPECIES[+r.dataset.rel]; Release.show(['epic', 'legendary', 'mythic'].includes(s.rar) ? (s.rar === 'epic' ? 'epic' : 'legendary') : 'common', +r.dataset.rel); return; }
         const m = e.target.closest('[data-mv]'); if (m) { Hub.move(+m.dataset.mv, m.dataset.dir); return; }
         if (e.target.closest('[data-bulk-open]')) { Release.show('bulk'); return; }
         if (e.target.closest('[data-upg]')) { Panels.open('upgrades'); return; }
@@ -245,14 +244,18 @@ const Hub = {
       b.innerHTML = `<div class="hnote">${IMG('fluent/hourglass_not_done', 'width:34px;height:34px', 'icon plain')}${T('These creatures are waiting for room. Move them into your tank when there is space.', { fs: 21, tf: 'ink', cls: 'l wrap', st: 'width:500px;white-space:normal' })}</div><div class="clist scroll short">${G.holding.map(id => row(id, 'hold')).join('') || T('Nothing waiting. Nice and tidy!', { fs: 26, tf: 'muted' })}</div>`;
       f.innerHTML = `${skin('green', T('Upgrade Tank', { fs: 28 }), { btn: 1, cls: 'fbtn', attrs: 'data-upg="1"' })}${skin('red', T('Release Commons', { fs: 28 }), { btn: 1, cls: 'fbtn', attrs: 'data-bulk-open="1"' })}`;
     } else {
-      const inputs = [['Plants', 'voxel/Decor_Fern', 82], ['Decor', 'voxel/Decor_MossyRock', 54], ['Creature variety', 'voxel/Creature_StagBeetle', 71], ['Humidity', 'fluent/droplet', 38]];
-      b.innerHTML = `<div class="zone"><div class="zl">${T('Bioactivity zone', { fs: 26, tf: 'cream' })}${T('Thriving', { fs: 30, tf: 'green' })}</div><div class="zbar"><i style="--c:#ff5a4a;flex:1"></i><i style="--c:#ffd54a;flex:1.2"></i><i style="--c:#8ae712;flex:1.6"></i><i style="--c:#5fd0f2;flex:1"></i><b style="left:${G.bio}%"></b></div></div>
-        ${inputs.map(([n, ic, v]) => `<div class="sinp">${IMG(ic, 'width:44px;height:44px', 'icon')}${T(n, { fs: 26, cls: 'l', st: 'width:210px' })}<div class="bar green-fill" style="flex:1;height:26px"><div class="fill" style="--p:${v}%"></div></div>${T(v + '%', { fs: 22, tf: 'gold' })}</div>`).join('')}
-        <div class="income2">${T('Income multiplier', { fs: 26, tf: 'cream' })}${T('1.07x', { fs: 44, tf: 'gold' })}</div>`;
+      const tiles = [['Plants', IMG('voxel/Decor_Fern', 'width:50px;height:50px'), 82, 'green'], ['Decor', IMG('voxel/Decor_MossyRock', 'width:50px;height:50px'), 54, 'gold'], ['Variety', IMG('voxel/Creature_StagBeetle', 'width:50px;height:50px'), 71, 'green'], ['Humidity', FI.drop(46), 38, 'blue']];
+      const C = 2 * Math.PI * 78, pct = G.bio / G.bioMax;
+      b.innerHTML = `<div class="st-top zone"><div class="gauge"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="78" fill="none" stroke="#0b0f1d" stroke-width="30"/><circle cx="100" cy="100" r="78" fill="none" stroke="#243a2c" stroke-width="20"/>
+          <circle cx="100" cy="100" r="78" fill="none" stroke="url(#gg)" stroke-width="20" stroke-linecap="round" stroke-dasharray="${C * pct} ${C}" transform="rotate(-90 100 100)"/><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8ff6a"/><stop offset="1" stop-color="#4cb81f"/></linearGradient></defs></svg>
+          <div class="gnum">${T(String(Math.round(G.bio)), { fs: 78 })}${T('of ' + G.bioMax, { fs: 22, tf: 'cream' })}</div></div>
+        <div class="st-r">${T('Bioactivity', { fs: 34, cls: 'l' })}<span class="zchip">${T('THRIVING', { fs: 22, tf: 'green' })}</span>${T('Your terrarium is in a healthy zone. Add more variety to reach Flourishing.', { fs: 19, tf: 'cream', cls: 'l wrap', st: 'width:300px;white-space:normal;line-height:1.1' })}
+          <div class="inc3">${T('Income', { fs: 20, tf: 'cream' })}${T('1.07x', { fs: 36, tf: 'gold' })}</div></div></div>
+        <div class="st-grid">${tiles.map(([n, ic, v, c], i) => `<div class="st-tile stg" style="--i:${i}">${ic}<div class="st-tt">${T(n, { fs: 26, cls: 'l' })}<div class="bar ${c === 'green' ? 'green-fill' : c === 'blue' ? 'blue-fill' : ''}" style="height:20px"><div class="fill" style="--p:${v}%"></div></div></div>${T(v + '%', { fs: 30, tf: c === 'blue' ? 'blue' : 'gold' })}</div>`).join('')}</div>`;
       f.innerHTML = skin('green', T('Edit Tank', { fs: 30 }), { btn: 1, cls: 'fbtn wide2', attrs: 'data-htab-open="1"' });
       f.querySelector('.fbtn').addEventListener('click', () => Panels.open('edit'));
     }
-    if (animate) b.querySelectorAll('.crow,.sinp,.zone,.hnote').forEach((e, i) => { e.classList.add('rin'); e.style.animationDelay = (i * 40 / S.speed + 80 / S.speed) + 'ms'; });
+    if (animate) b.querySelectorAll('.crow,.st-tile,.zone,.hnote').forEach((e, i) => { e.classList.add('rin'); e.style.animationDelay = (i * 40 / S.speed + 80 / S.speed) + 'ms'; });
   },
   move(sid, dir) {
     if (dir === 'hold') { G.creatures = G.creatures.filter(x => x !== sid); G.holding.push(sid); Notify.toast({ kind: 'info', title: SPECIES[sid].name + ' moved to Holding', icon: SPECIES[sid].icon, key: 'mv' }); }

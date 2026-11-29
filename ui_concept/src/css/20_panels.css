@@ -20,7 +20,7 @@
 .phead .ttl { margin-top: -4px; }
 .xbtn { position: absolute !important; right: 14px; top: 11px; width: 78px; height: 68px; z-index: 9; }
 .phead-icon { position: absolute; left: -26px; top: -38px; width: 146px; height: 146px; z-index: 9; transform: scale(0) rotate(-25deg); transition: transform var(--d-close) var(--e-in); pointer-events: none; }
-.phead-icon .icon { width: 100%; height: 100%; }
+.phead-icon .icon, .phead-icon .fi { width: 100%; height: 100%; }
 .pw.open .phead-icon { transform: none; transition: transform calc(300ms / var(--spd)) var(--e-back) calc(70ms / var(--spd)); }
 .pw.open .phead-icon .icon { animation: hdrwig calc(900ms / var(--spd)) var(--e-out) calc(120ms / var(--spd)); }
 @keyframes hdrwig { 0% { transform: rotate(-10deg) scale(.9); } 45% { transform: rotate(7deg) scale(1.08); } 100% { transform: none; } }

@@ -44,10 +44,9 @@ function dioMid(p, rar) {
   return s + '</svg>';
 }
 function dioFg(p, rar) {   // foreground grass + ferns, wider and taller than the window so it overlaps the frame
-  const r = rngSeed(rar.length * 53 + 9); let s = '<svg viewBox="0 0 520 190" preserveAspectRatio="none" style="display:block;width:100%;height:100%;overflow:visible">';
+  const r = rngSeed(rar.length * 53 + 9); let s = '<svg viewBox="0 0 520 190" preserveAspectRatio="none" style="display:block;width:100%;height:100%;overflow:hidden">';
   s += `<g fill="${p.grass[1]}">`; for (let x = 0; x < 520; x += 10) { const h = 22 + r() * 40 + (Math.abs(x - 260) / 260) * 30; s += `<path d="M${x} 190 L${x + 3} ${190 - h} L${x + 9} 190Z"/>`; } s += '</g>';
   s += `<g fill="${p.grass[0]}">`; for (let x = 4; x < 520; x += 14) { const h = 16 + r() * 34 + (Math.abs(x - 260) / 260) * 40; s += `<path d="M${x} 190 L${x + 4} ${190 - h} L${x + 11} 190Z"/>`; } s += '</g>';
-  for (const x of [26, 480]) { s += `<g transform="translate(${x} 190)" fill="${p.grass[0]}" stroke="#0b0f1d" stroke-width="3" stroke-linejoin="round">`; for (let k = -2; k <= 2; k++) s += `<path d="M0 0 Q${k * 22} -50 ${k * 34} -${96 - Math.abs(k) * 12} Q${k * 14 + 6} -50 8 0Z"/>`; s += '</g>'; }
   for (let i = 0; i < 5; i++) { const x = 60 + r() * 400, y = 190 - 20 - r() * 20; s += `<rect x="${x}" y="${y}" width="7" height="7" fill="${p.accent}"/><rect x="${x + 7}" y="${y - 7}" width="7" height="7" fill="#fff"/>`; }
   return s + '</svg>';
 }
@@ -74,16 +73,16 @@ const HatchCard = {
           ${L('wborder', 34, 6, `<div class="wb"></div>`)}
           ${L('cshad', 36, 14, `<div class="cshad2"></div>`)}
           ${L('creature', 56, 30, `<div class="cr-bob">${IMG(sp.icon, '', 'icon lg cr-img')}</div>`)}
-          ${L('fg', 74, 46, `<div class="fgwrap">${dioFg(p, rar)}</div>`)}
+          ${L('fg', 70, 30, `<div class="fgwrap">${dioFg(p, rar)}</div>`)}
           ${L('motes', 62, 38, `<canvas class="motes" width="520" height="740"></canvas>`)}
           ${L('hdr', 40, 4, `<div class="skin r-${rar} hdr"><div class="content"></div></div>`)}
-          ${L('txt', 64, 10, `<div class="nm">${T(sp.name, { fs: sp.name.length > 14 ? 38 : 44 })}</div>
+          ${L('txt', 60, 8, `<div class="nm">${T(sp.name, { fs: sp.name.length > 14 ? 38 : 44 })}</div>
             <div class="stars">${Array.from({ length: 5 }, (_, i) => `<span class="${i < stars ? 'on' : ''}" style="--i:${i}">&#9733;</span>`).join('')}</div>
             <div class="pills"><span class="pill r-${rar}">${T(RNAME[rar].toUpperCase(), { fs: 22, st: 'margin-top:-1px' })}</span><span class="pill jb">${IMG(job.icon, 'width:24px;height:24px;margin-right:4px', 'icon')}${T(job.label, { fs: 22 })}</span><span class="pill jb">${T(job.fx, { fs: 19, tf: 'cream' })}</span></div>
             <div class="fnote"><div class="fn-h">${T('FIELD NOTE', { fs: 17, tf: 'gold' })}</div>${T(noteFor(sp), { fs: 21, cls: 'wrap l', st: 'width:420px;white-space:normal;line-height:1.12' })}
               <div class="fn-f">${T('Field Guide #' + sp.no, { fs: 16, tf: 'cream' })}${T(first ? 'First hatched today' : 'Already discovered', { fs: 16, tf: 'cream' })}${T((G.guideFound()) + ' / 30 discovered', { fs: 16, tf: 'cream' })}</div></div>`)}
           ${first ? L('sticker', 92, 60, `<div class="stk">${T('NEW SPECIES!', { fs: 27, tf: 'white', st: '' })}</div>`) : ''}
-          <div class="lyr foilwrap" style="--z:80;--k:10"><div class="foil"><i class="fl"></i></div><div class="foil2"><i class="fl"></i></div><div class="sheen"><i class="fl"></i></div></div>
+          <div class="lyr foilwrap" style="--z:30;--k:14"><div class="foil"><i class="fl"></i></div></div>
           <div class="lyr glarewrap" style="--z:90;--k:0"><div class="glare"><i class="gl"></i></div></div>
         </div>
       </div>
@@ -100,118 +99,118 @@ const HatchCard = {
 G.guideFound = () => SPECIES.filter(s => s.found).length;
 
 const Hatch = {
-  busy: false, loop: null, sys: null, st: null,
-  async start({ rar = 'rare', first = true, egg } = {}) {
-    if (this.busy) return; this.busy = true;
-    Incubators.hide(); Overlay.hide(true); Prompt.hide();
-    const sp = (FEATURED[rar] && SPECIES.find(s => s.name === FEATURED[rar] && Math.random() < .6)) || pick(rolePool(rar));
-    const eg = egg || EGGS.find(e => e.rar === rar) || EGGS[0], ri = RAR.indexOf(rar);
-    // --- 1. the egg shakes and cracks in the world (no overlay) ---
-    const stage = html(`<div class="egg-stage"><div class="egg-glow"></div><div class="egg-shadow"></div><div class="egg-body">${IMG(eg.icon, '', 'icon lg egg-img')}<svg class="cracks" viewBox="0 0 300 360">
-      <g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" filter="url(#cg)"><path class="c1" d="M150 78 L138 112 L160 134 L140 160"/><path class="c2" d="M160 134 L186 150 L180 184 L204 206"/><path class="c3" d="M140 160 L112 176 L120 214 L96 238 M150 78 L172 100"/></g>
-      <defs><filter id="cg"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs></svg></div></div>`);
-    $('#overlays').appendChild(stage);
-    const body = stage.querySelector('.egg-body'), glow = stage.querySelector('.egg-glow');
-    stage.style.setProperty('--rc', RCOL[rar]);
-    anim(stage, [{ transform: 'translateY(60px) scale(.5)', opacity: 0 }, { transform: 'none', opacity: 1 }], { dur: 220, ease: 'back', fill: 'forwards' });
-    await wait(240);
-    const T1 = 380 + ri * 90;   // each shake stage gets slightly longer for higher rarity
-    const shake = (deg, ms, n, crack) => { Snd.shake(Math.min(1, deg / 14)); if (crack) { stage.classList.add('c' + crack); Snd.crack(); FX.sparkle(960, 560, 5, ['#ffffff', RLIGHT[rar]]); }
-      const fr = []; for (let i = 0; i < n; i++) fr.push({ transform: `rotate(${(i % 2 ? -1 : 1) * deg * (1 - i / (n * 1.4))}deg) scale(${1 + deg / 220})` }); fr.push({ transform: 'none' });
-      glow.style.opacity = Math.min(1, deg / 12); glow.style.transform = `translate(-50%,-50%) scale(${1 + deg / 9})`;
-      return anim(body, fr, { dur: ms, ease: 'linear', fill: 'none' }).finished; };
-    await shake(5, T1, 6, 0); await wait(90);
-    await shake(9, T1, 8, 1); await wait(70);
-    await shake(13, T1 + 60, 10, 2);
-    await shake(17, T1 + 120, 12, 3);
-    // --- 2. flash, shell bursts, card ---
-    Snd.flash();
-    const fl = $('#flash'); anim(fl, [{ opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: 0 }], { dur: 460, ease: 'linear', fill: 'none' });
-    FX.shards(960, 560, ['#8e877b', '#a29a89', RCOL[rar], '#ffffff'], 26); FX.ring(960, 560, '#ffffff', 220);
-    if (ri >= 4 && G.settings.shake) Notify.shakeScreen(12, 520);
-    await wait(130);
-    stage.remove();
-    this.showCard(sp, rar, first);
+  busy: false, st: null,
+  // pick a species that matches "brand new or not" so the Field Guide stays consistent
+  pickSpecies(rar, first, avoid = []) {
+    let pool = rolePool(rar).filter(x => !avoid.includes(x.id)); const f = pool.filter(x => x.found === !first); if (f.length) pool = f;
+    return (FEATURED[rar] && pool.find(x => x.name === FEATURED[rar] && Math.random() < .5)) || pick(pool);
   },
-  showCard(sp, rar, first) {
-    const ri = RAR.indexOf(rar), col = RCOL[rar];
-    const dlg = HatchCard.mount(sp, rar, first);
-    const ov = Overlay.show(dlg, { cls: 'hatch-ovl', closable: false });
-    dlg.style.position = 'absolute'; dlg.style.inset = '0';
-    const card = dlg.querySelector('.card'), face = dlg.querySelector('.cface'), back = dlg.querySelector('.cback'), c3 = dlg.querySelector('.card3d');
-    const title = dlg.querySelector('.hatch-title'), acts = dlg.querySelector('.hatch-actions'), host = dlg.querySelector('.hatch-card-host');
-    const tankFull = !!G.tankFull;
-    title.innerHTML = `<div class="ht-main">${T(ri >= 4 ? RNAME[rar].toUpperCase() + ' HATCH!' : RNAME[rar] + ' Hatch!', { fs: ri >= 4 ? 88 : 72, st: `--tf:linear-gradient(180deg,#fff,${RLIGHT[rar]} 35%,${col} 80%)` })}</div>`;
-    acts.innerHTML = `${tankFull ? skin('gray', T('Send to Holding', { fs: 40 }), { btn: 1, cls: 'hbtn-a', attrs: 'data-act="hold"' }) : skin('green', T('Add to Terrarium', { fs: 44 }), { btn: 1, cls: 'hbtn-a', attrs: 'data-act="add"' })}`;
+  start({ rar = 'legendary', first = true, count = 1, rars } = {}) {
+    if (this.busy && count < 2) { /* a reveal is already open: send this one to the side */ }
+    Incubators.hide(true); Prompt.hide();
+    const items = []; for (let i = 0; i < count; i++) { const r = rars ? rars[i % rars.length] : rar; items.push({ rar: r, first, sp: this.pickSpecies(r, first, items.map(x => x.sp.id)) }); }
+    // rule: only a BRAND-NEW Legendary or Mythic gets the full-screen 3D card (max 5, stacked). Everything else slides in at the side.
+    const big = items.filter(i => i.first && RAR.indexOf(i.rar) >= 4).slice(0, 5), small = items.filter(i => !big.includes(i));
+    if (big.length && !this.busy) this.full(big); else small.push(...big.filter(x => this.busy));
+    small.forEach((it, k) => setTimeout(() => SideCard.show(it, k), 120 + k * 260));
+  },
+  // ---------------------------------------------------------------- full-screen reveal (and the stack)
+  full(items) {
+    this.busy = true;
+    const R0 = items[0].rar, ri0 = RAR.indexOf(R0), col0 = RCOL[R0];
+    const dlg = html(`<div class="hatch-wrap" data-rar="${R0}" style="--rc:${col0}"><canvas id="hatch-fx" width="1920" height="1080"></canvas><div class="hatch-glow"></div><div class="hatch-rays"><i></i></div>
+      <div class="hatch-title"></div><div class="stack"></div><div class="hatch-actions"></div></div>`);
+    Overlay.show(dlg, { cls: 'hatch-ovl', closable: false }); dlg.style.cssText += ';position:absolute;inset:0';
+    const stack = dlg.querySelector('.stack'), title = dlg.querySelector('.hatch-title'), acts = dlg.querySelector('.hatch-actions');
+    const pose = i => `translate(${i * 40}px, ${-i * 16}px) scale(${1 - i * .075}) rotate(${i === 0 ? -1.5 : (i % 2 ? 4 : -3.5)}deg)`;
+    const cards = items.map((it, i) => {
+      const host = html(`<div class="hatch-card-host" style="z-index:${20 - i}">${HatchCard.build(it.sp, it.rar, it.first)}</div>`); stack.appendChild(host);
+      const c = { ...it, host, c3: host.querySelector('.card3d'), card: host.querySelector('.card'), face: host.querySelector('.cface'), back: host.querySelector('.cback'), i,
+        mot: host.querySelector('canvas.motes'), st: { rx: 0, ry: 0, tx: 0, ty: 0, mx: .5, my: .5, tmx: .5, tmy: .5 } };
+      c.mctx = c.mot.getContext('2d'); c.motes = Array.from({ length: 14 + RAR.indexOf(it.rar) * 4 }, () => ({ x: rnd(30, 490), y: rnd(100, 470), s: rnd(2, 5), v: rnd(10, 30), p: rnd(0, 6.28) }));
+      if (i > 0) { c.back.style.display = 'none'; c.face.style.display = 'block'; host.style.opacity = 0; host.style.transform = pose(i) + ' translateX(80px)'; c.host.classList.add('behind'); }
+      return c;
+    });
+    const setTitle = c => { const rar = c.rar, col = RCOL[rar]; title.innerHTML = `<div class="ht"><div class="ht-sub">${T(cards.length > 1 ? 'NEW DISCOVERIES' : 'NEW DISCOVERY', { fs: 22, tf: 'gold' })}</div><div class="ht-main"><i></i>${T(RNAME[rar].toUpperCase() + ' HATCH', { fs: 64, st: `--tf:linear-gradient(180deg,#fff,${RLIGHT[rar]} 40%,${col} 85%)` })}<i></i></div></div>`; };
+    const setAct = () => { const left = cards.length, full = !!G.tankFull; acts.innerHTML = full ? skin('gray', T('Send to Holding', { fs: 38 }) + (left > 1 ? `<span class="cnt">${T(left + ' cards', { fs: 24 })}</span>` : ''), { btn: 1, cls: 'hbtn-a', attrs: 'data-act="hold"' }) : skin('green', T('Add to Terrarium', { fs: 42 }) + (left > 1 ? `<span class="cnt">${T(left + ' cards', { fs: 24 })}</span>` : ''), { btn: 1, cls: 'hbtn-a', attrs: 'data-act="add"' }); };
+    setTitle(cards[0]); setAct();
     const sys = new Sys($('#hatch-fx'), 1920, 1080); sys.resize(1); this.sys = sys;
-    sys.setAmbient({ rate: 10 + ri * 5, spawn: s => s.burst(rnd(560, 1360), rnd(700, 1000), { n: 1, col: [RLIGHT[rar], '#ffffff', col], shape: ['star', 'px', 'sq'], speed: [30, 90], ang: [-100, -80], size: [5, 12], life: [1.4, 2.6], g: -20, sway: 30, swayF: 1.5, fade: 'inout', blend: 'lighter' }) });
-    // state machine driven by the shared loop
-    const st = this.st = { t0: performance.now(), phase: 'enter', rx: 0, ry: 0, tx: 0, ty: 0, mx: .5, my: .5, tmx: .5, tmy: .5, last: performance.now(), swapped: false, burst: false, idle: true };
-    const MAXT = 17, D = (rar === 'common' ? 640 : 760 + ri * 60) / S.speed;
-    const ease = { cubic: t => 1 - Math.pow(1 - t, 3), back: t => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); } };
-    const onMove = e => { const r = host.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-      st.tx = clamp((e.clientX - cx) / (r.width * .75), -1, 1) * MAXT; st.ty = clamp((e.clientY - cy) / (r.height * .75), -1, 1) * MAXT;
-      st.tmx = clamp((e.clientX - r.left) / r.width, -.2, 1.2); st.tmy = clamp((e.clientY - r.top) / r.height, -.2, 1.2); st.idle = false; st.lastMove = performance.now(); };
+    sys.setAmbient({ rate: 6 + ri0 * 3, spawn: s => s.burst(rnd(560, 1360), rnd(700, 1000), { n: 1, col: [RLIGHT[R0], '#ffffff', col0], shape: ['star', 'px'], speed: [30, 90], ang: [-100, -80], size: [5, 11], life: [1.4, 2.6], g: -20, sway: 30, swayF: 1.5, fade: 'inout', blend: 'lighter' }) });
+    const MAXT = 15, D = (760 + ri0 * 60) / S.speed, ease = { cubic: t => 1 - Math.pow(1 - t, 3), back: t => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); } };
+    const g = this.st = { cur: cards[0], phase: 'enter', t0: performance.now(), swapped: false, lastMove: 0, cards, flying: false };
+    const onMove = e => { const c = g.cur; if (!c) return; const r = c.host.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, s = c.st;
+      s.tx = clamp((e.clientX - cx) / (r.width * .75), -1, 1) * MAXT; s.ty = clamp((e.clientY - cy) / (r.height * .75), -1, 1) * MAXT;
+      s.tmx = clamp((e.clientX - r.left) / r.width, 0, 1); s.tmy = clamp((e.clientY - r.top) / r.height, 0, 1); g.idleOff = true; g.lastMove = performance.now(); };
     window.addEventListener('pointermove', onMove);
-    const mot = dlg.querySelector('canvas.motes'), mctx = mot.getContext('2d'); const motes = Array.from({ length: 14 + ri * 4 }, () => ({ x: rnd(30, 490), y: rnd(100, 470), s: rnd(2, 5), v: rnd(10, 30), p: rnd(0, 6.28) }));
     this.loop = Loop.add((dt, now) => {
-      const t = clamp((performance.now() - st.t0) / D, 0, 1);
-      if (st.phase === 'enter') {
-        const e = ease.cubic(t), spin = -(1 - e) * 600 * (ri >= 4 ? 1.25 : 1), sc = .12 + .88 * ease.back(t), y = (1 - e) * 360;
-        if (!st.swapped && Math.abs(spin) < 270 + 90) { st.swapped = true; back.style.display = 'none'; face.style.display = 'block'; Snd.flash(); Snd.fanfare(ri); this.burst(rar, col, ri); }
-        host.style.transform = `translateY(${y}px) scale(${sc}) rotateY(${spin}deg)`;
-        host.style.opacity = Math.min(1, t * 5);
-        if (t >= 1) { st.phase = 'ready'; host.style.transform = 'none'; acts.classList.add('in'); title.classList.add('in'); dlg.querySelector('.stk')?.classList.add('slap'); Snd.stamp(); card.classList.add('live'); st.lastMove = performance.now(); }
-      } else {
-        // idle auto-tilt when the pointer has been still: a slow figure-eight so the foil still catches the light
-        if (performance.now() - (st.lastMove || 0) > 2600) { st.idle = true; }
-        if (st.idle) { const a = now * .9; st.tx = Math.sin(a) * 8; st.ty = Math.cos(a * 1.3) * 6; st.tmx = .5 + Math.sin(a) * .28; st.tmy = .5 + Math.cos(a * 1.3) * .28; }
-      }
+      const c = g.cur; if (!c) return; const st = c.st;
+      if (g.phase === 'enter') {
+        const t = clamp((performance.now() - g.t0) / D, 0, 1), e = ease.cubic(t), spin = -(1 - e) * 600 * (ri0 >= 5 ? 1.25 : 1), sc = .12 + .88 * ease.back(t), y = (1 - e) * 360;
+        if (!g.swapped && Math.abs(spin) < 360) { g.swapped = true; c.back.style.display = 'none'; c.face.style.display = 'block'; Snd.flash(); Snd.fanfare(ri0); this.burst(R0, col0, ri0); }
+        c.host.style.transform = `translateY(${y}px) scale(${sc}) rotateY(${spin}deg)`; c.host.style.opacity = Math.min(1, t * 5);
+        if (t >= 1) { g.phase = 'ready'; c.host.style.transform = pose(0); acts.classList.add('in'); title.classList.add('in'); c.host.querySelector('.stk')?.classList.add('slap'); Snd.stamp(); g.lastMove = performance.now();
+          cards.slice(1).forEach((o, k) => setTimeout(() => { o.host.style.transform = pose(o.i); o.host.style.opacity = 1; Snd.pop(); }, 120 + k * 110)); }
+      } else if (performance.now() - g.lastMove > 2600) { const a = now * .9; st.tx = Math.sin(a) * 7; st.ty = Math.cos(a * 1.3) * 5; st.tmx = .5 + Math.sin(a) * .25; st.tmy = .5 + Math.cos(a * 1.3) * .25; }
       const k = 1 - Math.pow(.0009, dt);
       st.ry = lerp(st.ry, st.tx, k); st.rx = lerp(st.rx, -st.ty, k); st.mx = lerp(st.mx, st.tmx, k); st.my = lerp(st.my, st.tmy, k);
-      const nx = st.ry / MAXT, ny = st.rx / MAXT, mag = Math.min(1, Math.hypot(nx, ny));
-      c3.style.setProperty('--rx', st.rx.toFixed(2) + 'deg'); c3.style.setProperty('--ry', st.ry.toFixed(2) + 'deg');
-      c3.style.setProperty('--px', nx.toFixed(3)); c3.style.setProperty('--py', ny.toFixed(3));
-      c3.style.setProperty('--mx', (st.mx - .5).toFixed(3)); c3.style.setProperty('--my', (st.my - .5).toFixed(3));
-      c3.style.setProperty('--nx', nx.toFixed(3)); c3.style.setProperty('--ny', ny.toFixed(3));
-      // foil shows only when tilted (smoothstep), head-on it is invisible
-      c3.style.setProperty('--fo', (smoothstep(.12, .55, mag) * FOIL[rar] * .85).toFixed(3));
-      c3.style.setProperty('--go', (.18 + mag * .6).toFixed(3));
-      c3.style.setProperty('--sh', `${(-nx * 36).toFixed(1)}px ${(60 + ny * -18).toFixed(1)}px`);
-      // motes layer (fireflies / pollen in front of the window)
-      mctx.clearRect(0, 0, 520, 740); mctx.globalCompositeOperation = 'lighter';
-      for (const m of motes) { m.y -= m.v * dt; m.x += Math.sin(now * 1.2 + m.p) * 10 * dt; if (m.y < 90) { m.y = 470; m.x = rnd(30, 490); } const a = .5 + .5 * Math.sin(now * 3 + m.p); mctx.globalAlpha = a * .9; mctx.fillStyle = RLIGHT[rar]; mctx.fillRect(m.x, m.y, m.s, m.s); mctx.globalAlpha = a * .25; mctx.fillRect(m.x - m.s, m.y - m.s, m.s * 3, m.s * 3); }
+      const nx = st.ry / MAXT, ny = st.rx / MAXT, mag = Math.min(1, Math.hypot(nx, ny)), s = c.c3.style;
+      s.setProperty('--rx', st.rx.toFixed(2) + 'deg'); s.setProperty('--ry', st.ry.toFixed(2) + 'deg'); s.setProperty('--px', nx.toFixed(3)); s.setProperty('--py', ny.toFixed(3));
+      s.setProperty('--mx', (st.mx - .5).toFixed(3)); s.setProperty('--my', (st.my - .5).toFixed(3)); s.setProperty('--nx', nx.toFixed(3)); s.setProperty('--ny', ny.toFixed(3));
+      s.setProperty('--fo', (smoothstep(.12, .55, mag) * FOIL[c.rar] * .42).toFixed(3)); s.setProperty('--go', (.08 + mag * .3).toFixed(3));
+      const m = c.mctx; m.clearRect(0, 0, 520, 740); m.globalCompositeOperation = 'lighter';
+      for (const o of c.motes) { o.y -= o.v * dt; o.x += Math.sin(now * 1.2 + o.p) * 10 * dt; if (o.y < 100) { o.y = 466; o.x = rnd(40, 480); } const a = .5 + .5 * Math.sin(now * 3 + o.p); m.globalAlpha = a * .85; m.fillStyle = RLIGHT[c.rar]; m.fillRect(o.x, o.y, o.s, o.s); m.globalAlpha = a * .2; m.fillRect(o.x - o.s, o.y - o.s, o.s * 3, o.s * 3); }
     });
-    // actions
-    acts.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; this.finish(b.dataset.act, sp, rar, dlg, host); });
-    this.escHandler = e => { if (e.key === 'Escape' && st.phase === 'ready') this.finish('add', sp, rar, dlg, host); };
-    window.addEventListener('keydown', this.escHandler);
+    // clicking the FRONT card (or the button / Esc) sends it to the terrarium; the next card slides forward
+    const send = act => this.finishFront(act, dlg, pose, setTitle, setAct, acts, title);
+    stack.addEventListener('click', e => { const h = e.target.closest('.hatch-card-host'); if (h && g.cur && h === g.cur.host && g.phase === 'ready') send(G.tankFull ? 'hold' : 'add'); });
+    acts.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && g.phase === 'ready') send(b.dataset.act); });
+    this.escHandler = e => { if (e.key === 'Escape' && g.phase === 'ready') send('add'); }; window.addEventListener('keydown', this.escHandler);
     this.cleanup = () => { window.removeEventListener('pointermove', onMove); window.removeEventListener('keydown', this.escHandler); Loop.del(this.loop); sys.setAmbient(null); sys.clear(); };
-    host.style.opacity = 0;
   },
   burst(rar, col, ri) {
     const cols = [col, RLIGHT[rar], '#ffffff', '#fff3a0'];
-    FX.confetti(960, 520, cols, 28 + ri * 14, 200 + ri * 20, .85 + ri * .08);
-    FX.ring(960, 520, RLIGHT[rar], 260 + ri * 40); FX.ring(960, 520, '#ffffff', 160);
-    FX.sparkle(960, 520, 12 + ri * 4, cols);
-    if (ri >= 3) setTimeout(() => FX.confetti(560, 700, cols, 20, 90, .7), 160 / S.speed), setTimeout(() => FX.confetti(1360, 700, cols, 20, 90, .7), 160 / S.speed);
-    if (ri >= 4 && G.settings.shake) Notify.shakeScreen(ri >= 5 ? 14 : 9, 480);
+    FX.confetti(960, 520, cols, 20 + ri * 8, 200, .8); FX.ring(960, 520, RLIGHT[rar], 260); FX.sparkle(960, 520, 8 + ri * 2, cols);
+    if (ri >= 4 && G.settings.shake) Notify.shakeScreen(ri >= 5 ? 5 : 3, 320);
   },
-  finish(act, sp, rar, dlg, host) {
-    if (this.st.phase !== 'ready') return; this.st.phase = 'out';
-    Snd.click();
-    const to = act === 'add' ? $('#tab-base') : $('#tile-eggs'); const [tx, ty] = centerOf(to), [cx, cy] = centerOf(host);
-    Snd.whoosh(); FX.sparkle(cx, cy, 14, [RCOL[rar], '#ffffff']);
-    dlg.querySelector('.hatch-actions').classList.remove('in'); dlg.querySelector('.hatch-title').classList.remove('in');
-    anim(host, [{ transform: 'none', opacity: 1 }, { transform: `translate(${(tx - cx) * .5}px,${(ty - cy) * .5 - 60}px) scale(.55) rotateY(25deg)`, opacity: 1, offset: .5 }, { transform: `translate(${tx - cx}px,${ty - cy}px) scale(.08) rotateY(90deg)`, opacity: 0 }], { dur: 520, ease: 'in', fill: 'forwards' }).finished.then(() => {
-      this.cleanup(); Overlay.hide(true); this.busy = false;
-      const first = G.firstHatch; sp.found = true;
-      FX.sparkle(tx, ty, 14); Snd.pop();
-      Notify.toast({ kind: act === 'add' ? 'ok' : 'tank', title: act === 'add' ? sp.name + ' added!' : sp.name + ' sent to Holding', sub: act === 'add' ? 'Now living in your Terrarium' : 'Your Terrarium is full', icon: sp.icon });
-      if (first) setTimeout(() => Notify.toast({ kind: 'species', title: 'New species: ' + sp.name, sub: 'Added to your Field Guide' }), 350 / S.speed);
-      if (RAR.indexOf(rar) >= 3) setTimeout(() => Notify.announce('You', sp), 700 / S.speed);
-      (G.creatures.length >= Hub.cap || act === 'hold' ? G.holding : G.creatures).push(sp.id); HUD.setBio(G.bio + 4);
+  finishFront(act, dlg, pose, setTitle, setAct, acts, title) {
+    const g = this.st, c = g.cur; if (!c || g.flying) return; g.flying = true; Snd.click();
+    const to = $('#tab-base'), [tx, ty] = centerOf(to), [cx, cy] = centerOf(c.host); Snd.whoosh(); FX.sparkle(cx, cy, 8, [RCOL[c.rar], '#ffffff']);
+    anim(c.host, [{ transform: pose(0), opacity: 1 }, { transform: `translate(${(tx - cx) * .5}px,${(ty - cy) * .5 - 60}px) scale(.55) rotateY(25deg)`, opacity: 1, offset: .5 }, { transform: `translate(${tx - cx}px,${ty - cy}px) scale(.08) rotateY(90deg)`, opacity: 0 }], { dur: 480, ease: 'in', fill: 'forwards' }).finished.then(() => {
+      c.sp.found = true; (G.creatures.length >= Hub.cap || act === 'hold' ? G.holding : G.creatures).push(c.sp.id); HUD.setBio(G.bio + 4); FX.sparkle(tx, ty, 8); Snd.pop();
+      Notify.toast({ kind: act === 'add' ? 'ok' : 'tank', title: act === 'add' ? c.sp.name + ' added!' : c.sp.name + ' sent to Holding', sub: act === 'add' ? 'Now living in your Terrarium' : 'Your Terrarium is full', icon: c.sp.icon });
+      if (c.first) setTimeout(() => Notify.toast({ kind: 'species', title: 'New species: ' + c.sp.name, sub: 'Added to your Field Guide' }), 300 / S.speed);
+      c.host.remove(); g.cards.shift();
+      if (!g.cards.length) { acts.classList.remove('in'); title.classList.remove('in'); this.cleanup(); Overlay.hide(); this.busy = false; setTimeout(() => { if (Panels.cur == null && G.area === 'plot') { } }, 0); return; }
+      // bring the next card forward with a springy move
+      const n = g.cards[0]; g.cards.forEach((o, i) => { o.i = i; o.host.style.transition = 'transform ' + (420 / S.speed) + 'ms cubic-bezier(.3,1.55,.5,1), opacity .2s'; o.host.style.transform = pose(i); o.host.style.opacity = 1; });
+      g.cur = n; g.flying = false; setTitle(n); setAct(); Snd.pop(); FX.ring(960, 520, RLIGHT[n.rar], 200); n.host.classList.remove('behind');
+      const stk = n.host.querySelector('.stk'); if (stk) { stk.classList.remove('slap'); void stk.offsetWidth; stk.classList.add('slap'); }
     });
+  },
+};
+
+// ---------------------------------------------------------------------------------------------
+// SIDE CARD: the lighter reveal for everything that is not a brand-new Legendary / Mythic. Slides in at the side of the screen.
+// ---------------------------------------------------------------------------------------------
+const SideCard = {
+  n: 0,
+  show(it, k = 0) {
+    const { sp, rar, first } = it, col = RCOL[rar], idx = this.n++;
+    const wrap = html(`<div class="side-card" style="--rc:${col};top:${130 + k * 26}px;left:${1560 - k * 90}px;z-index:${30 + k}"><div class="sc-host">${HatchCard.build(sp, rar, first).replace('class="card3d', 'class="card3d simple')}</div>
+      <div class="sc-label">${T(RNAME[rar] + ' hatch!', { fs: 26, st: `--tf:linear-gradient(180deg,#fff,${RLIGHT[rar]} 50%,${col})` })}</div>${skin('green', T('Add', { fs: 28 }), { btn: 1, cls: 'sc-add' })}</div>`);
+    $('#overlays').appendChild(wrap);
+    const host = wrap.querySelector('.sc-host'), c3 = wrap.querySelector('.card3d');
+    wrap.querySelector('.cback').style.display = 'none'; wrap.querySelector('.cface').style.display = 'block';
+    void wrap.offsetWidth; wrap.classList.add('in'); Snd.whoosh(); setTimeout(() => Snd.pop(), 220 / S.speed);
+    host.addEventListener('pointermove', e => { const r = host.getBoundingClientRect(), nx = clamp((e.clientX - r.left) / r.width * 2 - 1, -1, 1), ny = clamp((e.clientY - r.top) / r.height * 2 - 1, -1, 1);
+      c3.style.setProperty('--ry', (nx * 9).toFixed(1) + 'deg'); c3.style.setProperty('--rx', (-ny * 9).toFixed(1) + 'deg'); c3.style.setProperty('--px', nx.toFixed(2)); c3.style.setProperty('--py', ny.toFixed(2)); });
+    host.addEventListener('pointerleave', () => { ['--ry', '--rx', '--px', '--py'].forEach(p => c3.style.setProperty(p, p.length === 4 && p[2] !== 'x' ? '0' : p === '--ry' || p === '--rx' ? '0deg' : '0')); });
+    let done = false;
+    const add = () => { if (done) return; done = true; clearTimeout(tm); const [cx, cy] = centerOf(host), [tx, ty] = centerOf($('#tab-base')); Snd.click(); Snd.whoosh();
+      anim(wrap, [{ transform: 'none', opacity: 1 }, { transform: `translate(${(tx - cx) * .9}px,${(ty - cy) * .9}px) scale(.1)`, opacity: 0 }], { dur: 420, ease: 'in', fill: 'forwards' }).finished.then(() => { wrap.remove();
+        sp.found = true; (G.creatures.length >= Hub.cap || G.tankFull ? G.holding : G.creatures).push(sp.id); HUD.setBio(G.bio + 2); FX.sparkle(tx, ty, 6);
+        Notify.toast({ kind: 'ok', title: sp.name + ' added!', sub: first ? 'New species added to your Field Guide' : 'Now living in your Terrarium', icon: sp.icon, key: 'sc' + idx }); }); };
+    wrap.addEventListener('click', add); const tm = setTimeout(add, 9000 / S.speed);
   },
 };
 
@@ -229,7 +228,7 @@ const Incubators = {
     wrap.querySelectorAll('.inc').forEach((n, i) => setTimeout(() => n.classList.add('in'), i * 70 / S.speed));
     wrap.addEventListener('click', e => {
       const b = e.target.closest('[data-i]'); if (!b) return; const i = +b.dataset.i, c = this.list[i]; Snd.click();
-      if (c.state === 'ready') { const rar = this.pickRar(c.egg); this.list[i] = { egg: null, state: 'empty' }; this.show(); Hatch.start({ rar, first: G.firstHatch, egg: c.egg }); }
+      if (c.state === 'ready') { const rar = this.pickRar(c.egg); this.list[i] = { egg: null, state: 'empty' }; this.show(); Hatch.start({ rar, first: Math.random() < .6 }); }
       else if (c.state === 'incubating') { Notify.toast({ kind: 'ok', title: 'Skipped for Robux', sub: 'Your ' + c.egg.name + ' is ready', icon: c.egg.icon }); c.state = 'ready'; c.left = 0; this.show(); }
       else if (c.state === 'locked') { Notify.toast({ kind: 'info', title: 'Incubator unlocked!', sub: 'Slot 3 is ready for eggs', icon: 'misc/chest' }); this.list[i] = { egg: EGGS[0], left: 120, total: 120, state: 'incubating' }; this.show(); }
       else if (c.state === 'empty') { const eg = EGGS.find(x => G.eggs[x.id] > 0) || EGGS[0]; G.eggs[eg.id] = Math.max(0, G.eggs[eg.id] - 1); this.list[i] = { egg: eg, left: 150, total: 150, state: 'incubating' }; HUD.setEggs(eggCount()); this.show(); }

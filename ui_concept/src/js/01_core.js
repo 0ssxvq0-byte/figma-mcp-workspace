@@ -16,7 +16,7 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const rngSeed = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
 // global settings the sidebar can change
-const S = { speed: 1, sound: true, volume: .5, quality: 1 };
+const S = { speed: 1, sound: true, volume: .5, quality: .6 };
 const wait = ms => new Promise(r => setTimeout(r, ms / S.speed));
 
 // 12.4K / 3.4M style numbers (the game's rule for large numbers)

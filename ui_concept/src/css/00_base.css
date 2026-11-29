@@ -34,7 +34,7 @@ img { -webkit-user-drag: none; user-drag: none; }
 #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; background: #0b1410; }
 #stage > * { position: absolute; left: 0; top: 0; }
 #world, #hud, #panels, #toasts, #overlays { width: 1920px; height: 1080px; pointer-events: none; }
-#hud > *, #panels > *, #overlays > * { pointer-events: auto; }
+#hud > * { pointer-events: auto; }
 #fx { width: 1920px; height: 1080px; pointer-events: none; z-index: 900; }
 #flash { width: 1920px; height: 1080px; pointer-events: none; background: #fff; opacity: 0; z-index: 950; }
 .hidden { display: none !important; }

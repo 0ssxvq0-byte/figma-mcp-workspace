@@ -3,11 +3,10 @@
 // NOTIFY: toasts (stack, merge duplicates, timer bar), banners (Wilds / safe), rare-hatch strip,
 // area title card, event card, and a generic "fly to the HUD" effect.
 // ====================================================================================================
-const TOAST = {
-  egg: { c: 'green', icon: 'voxel/Egg_Moss', tag: 'EGG' }, species: { c: 'blue', icon: 'voxel/FieldGuide', tag: 'NEW' }, money: { c: 'red', icon: 'voxel/Shilling', tag: '' },
-  tank: { c: 'red', icon: 'voxel/Terrarium', tag: '' }, inv: { c: 'red', icon: 'voxel/Egg_Pebble', tag: '' }, ok: { c: 'green', icon: 'fluent/sparkles', tag: '' },
-  info: { c: 'blue', icon: 'fluent/sparkles', tag: '' }, shop: { c: 'orange', icon: 'voxel/Keeper', tag: '' }, gift: { c: 'gold', icon: 'misc/gift', tag: '' },
-  code: { c: 'purple', icon: 'misc/ticket', tag: '' },
+const TOAST = {   // flat glyph (fi) unless an icon asset is given
+  egg: { c: 'green', icon: 'voxel/Egg_Moss' }, species: { c: 'blue', icon: 'voxel/FieldGuide' }, money: { c: 'red', fi: 'warn' },
+  tank: { c: 'red', fi: 'warn' }, inv: { c: 'red', fi: 'warn' }, ok: { c: 'green', fi: 'check' }, info: { c: 'blue', fi: 'info' },
+  shop: { c: 'orange', icon: 'voxel/Decor_Fern' }, gift: { c: 'gold', icon: 'misc/gift' }, code: { c: 'purple', icon: 'misc/ticket' },
 };
 const Notify = {
   live: [],
@@ -15,15 +14,14 @@ const Notify = {
     const k = TOAST[o.kind || 'info'], key = o.key || o.title;
     const dup = this.live.find(t => t.key === key);
     if (dup) { dup.n++; dup.count.textContent = 'x' + dup.n; dup.count.classList.add('on'); dup.el.classList.remove('shake'); void dup.el.offsetWidth; dup.el.classList.add('shake'); dup.restart(); Snd.tick(.4); return; }
-    const slot = html(`<div class="toast-slot"><div class="tw"><div class="toast tk-${k.c}">
-      <div class="tico skin ${k.c}"><div class="content">${IMG(o.icon || k.icon, 'width:46px;height:46px')}</div></div>
-      <div class="ttxt">${T(o.title, { fs: 29 })}${o.sub ? T(o.sub, { fs: 19, tf: 'cream', cls: 'sub' }) : ''}</div>
-      <div class="tcount"></div><i class="shine"></i><div class="tbar"><i></i></div></div></div></div>`);
-    const el = slot.querySelector('.toast'), bar = slot.querySelector('.tbar i'), count = slot.querySelector('.tcount');
+    const art = o.icon ? IMG(o.icon, 'width:40px;height:40px') : (FI[k.fi] || FI.info)(38);
+    const slot = html(`<div class="toast-slot"><div class="tw"><div class="toast tk-${k.c}"><i class="acc"></i><div class="tico">${art}</div>
+      <div class="ttxt">${T(o.title, { fs: 24, cls: 'l' })}${o.sub ? T(o.sub, { fs: 17, tf: 'cream', cls: 'sub l' }) : ''}</div><div class="tcount"></div></div></div></div>`);
+    const el = slot.querySelector('.toast'), count = slot.querySelector('.tcount');
     const rec = { key, n: 1, el, count, slot };
-    const dur = o.dur || 3800;
+    const dur = o.dur || 3400;
     let tm;
-    rec.restart = () => { clearTimeout(tm); bar.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: dur / S.speed, easing: 'linear', fill: 'forwards' }); tm = setTimeout(rec.close, dur / S.speed); };
+    rec.restart = () => { clearTimeout(tm); tm = setTimeout(rec.close, dur / S.speed); };
     rec.close = () => { clearTimeout(tm); if (rec.gone) return; rec.gone = true; slot.classList.add('out'); slot.classList.remove('in'); setTimeout(() => { slot.remove(); this.live = this.live.filter(t => t !== rec); }, 330 / S.speed); };
     el.addEventListener('click', rec.close);
     $('#toasts').prepend(slot); this.live.unshift(rec);
@@ -37,9 +35,9 @@ const Notify = {
     const host = $('#banners');
     // one banner at a time: a new one replaces the old one instead of drawing on top of it
     host.querySelectorAll('.banner:not(.out)').forEach(old => { old.classList.remove('in'); old.classList.add('out'); setTimeout(() => old.remove(), 320 / S.speed); });
-    host.appendChild(node);
+    host.appendChild(node); $('#toasts').classList.add('bn');
     void node.offsetWidth; node.classList.add('in');
-    const hide = () => { node.classList.remove('in'); node.classList.add('out'); setTimeout(() => node.remove(), 420 / S.speed); };
+    const hide = () => { node.classList.remove('in'); node.classList.add('out'); setTimeout(() => { node.remove(); if (!host.querySelector('.banner:not(.out)') ) $('#toasts').classList.remove('bn'); }, 420 / S.speed); };
     setTimeout(hide, ms / S.speed);
     node.addEventListener('click', hide);
     return node;
@@ -47,10 +45,10 @@ const Notify = {
   wilds(entering) {
     const e = entering;
     const n = html(`<div class="banner ${e ? 'bn-red' : 'bn-green'}"><div class="stripes"></div><div class="bn-in">
-      ${IMG(e ? 'voxel/PvP_Swords' : 'voxel/Safe_Shield', 'width:62px;height:62px;margin:-6px 0', 'icon bn-ico')}
-      ${T(e ? "You've entered the Wilds. PvP is on until you're home." : "You're safe again. PvP is off.", { fs: 34 })}</div><i class="shine"></i></div>`);
+      ${IMG(e ? 'voxel/PvP_Swords' : 'voxel/Safe_Shield', 'width:54px;height:54px', 'icon bn-ico')}
+      ${T(e ? "You've entered the Wilds. PvP is on." : "You're safe again. PvP is off.", { fs: 32 })}</div><i class="shine"></i></div>`);
     this.banner(n, 3800);
-    if (e) { Snd.boom(); this.vignette('#ff2a3a'); if (G.settings.shake) this.shakeScreen(7, 380); } else { Snd.shimmer(2); FX.sparkle(960, 232, 14, ['#b8f82e', '#ffffff', '#fff3a0']); this.vignette('#5dff7a', .35); }
+    if (e) { Snd.boom(); this.vignette('#ff2a3a', .28); if (G.settings.shake) this.shakeScreen(3, 260); } else { Snd.shimmer(2); FX.sparkle(960, 190, 8, ['#b8f82e', '#ffffff', '#fff3a0']); }
   },
   announce(who, species) {
     const col = RCOL[species.rar];
@@ -67,14 +65,13 @@ const Notify = {
     this.banner(n, 2300);
   },
   event(o) {
-    const n = html(`<div class="evcard"><div class="skin ${o.c || 'blue'}" style="position:absolute;inset:0"><div class="content" style="justify-content:flex-start;padding:0 14px;gap:12px">${IMG(o.icon, 'width:74px;height:74px;flex:none')}
-      <div style="display:flex;flex-direction:column;align-items:flex-start">${T(o.title, { fs: 32, cls: 'l' })}${T(o.sub, { fs: 20, tf: 'cream', cls: 'l' })}</div></div><i class="shine"></i></div></div>`);
-    $('#banners').appendChild(n); void n.offsetWidth; n.classList.add('in'); Snd.whoosh(); Snd.toast();
-    setTimeout(() => { n.classList.remove('in'); n.classList.add('out'); setTimeout(() => n.remove(), 400 / S.speed); }, 4200 / S.speed);
+    const n = html(`<div class="evcard tk-${o.c || 'blue'}"><i class="acc"></i>${IMG(o.icon, 'width:56px;height:56px;flex:none')}
+      <div class="evt">${T(o.title, { fs: 30, cls: 'l' })}${T(o.sub, { fs: 19, tf: 'cream', cls: 'l' })}</div></div>`);
+    this.banner(n, 4200); Snd.toast();
   },
   vignette(col, a = .5) {
     const v = html(`<div class="vign" style="--vc:${col};--va:${a}"></div>`); $('#stage').appendChild(v);
-    anim(v, [{ opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: 0 }], { dur: 1100, ease: 'linear' }).finished.then(() => v.remove());
+    anim(v, [{ opacity: 0 }, { opacity: a, offset: .2 }, { opacity: 0 }], { dur: 900, ease: 'linear' }).finished.then(() => v.remove());
   },
   shakeScreen(px = 8, ms = 360) {
     const st = $('#panels'), hud = $('#hud'), w = $('#world');
