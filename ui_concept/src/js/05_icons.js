@@ -580,7 +580,6 @@ Object.assign(ICON_DEFS, {
 const SMOOTH = { 'voxel/UI_Gift': 'gift', 'voxel/UI_Calendar': 'calendar', 'voxel/UI_PotionGreen': 'potion', 'voxel/UI_PotionBlue': 'potion_blue', 'voxel/UI_PotionPurple': 'potion_purple',
   'voxel/FieldGuide': 'book', 'voxel/FieldGuide_Tilted': 'book', 'voxel/Shilling': 'coin', 'voxel/Clover_Tier1': 'clover', 'voxel/Clover_Tier2': 'clover2', 'voxel/Clover_Tier3': 'clover3',
   'voxel/Shillings_Tier1': 'coins1', 'voxel/Shillings_Tier2': 'coins2', 'voxel/Shillings_Tier3': 'coins3', 'voxel/Shillings_Tier4': 'coins4',
-  'voxel/Event_ClearDay': 'ev_day', 'voxel/Event_NightTime': 'ev_night', 'voxel/Event_Snowfall': 'ev_snow', 'voxel/Event_Blossom': 'ev_blossom', 'voxel/Event_ToxicRain': 'ev_toxic',
   'voxel/PvP_Swords': 'sword', 'voxel/Safe_Shield': 'shield', 'voxel/VIP_Crown': 'crown', 'voxel/Gear': 'settings' };
 
 const ICON_SVG = {};
@@ -590,7 +589,8 @@ function iconSVG(name) {
   return (ICON_SVG[name] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(typeof def === 'function' ? def() : iconSVG2(def)));
 }
 // every icon is also an asset key "pk/<name>", so IMG('pk/lock') and PK('lock') both work
-for (const k in ICON_DEFS) ASSETS['pk/' + k] = iconSVG(k);
+// the true flat PNGs imported from the icon pack (tools/import_flat_pack.py) win; anything without one falls back to our drawn version
+for (const k in ICON_DEFS) if (!ASSETS['pk/' + k]) ASSETS['pk/' + k] = iconSVG(k);
 for (const k in SMOOTH) ASSETS[k] = ASSETS['pk/' + SMOOTH[k]];
 const PK = (name, px = 48, st = '') => `<img class="pk" src="${A('pk/' + name)}" style="width:${px}px;height:${px}px;object-fit:contain;${st}" draggable="false">`;
 const FI = {

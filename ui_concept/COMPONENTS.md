@@ -33,7 +33,7 @@ Open **Component Library** in the test sidebar to see all of them live.
 ## Rules that keep things aligned
 - Everything is laid out on a **1920×1080** reference; use `Scale` sizes + `UIAspectRatioConstraint` per panel.
 - Centre text with `TextXAlignment Center` **and** let the label fill its parent: never offset text by hand.
-- Icons are drawn by the one renderer in `src/js/05_icons.js` (2.5D, no tilt, no outlines). Upload each exported PNG once and reference its asset id from one Icons module.
+- Icons are the pack's TRUE FLAT "2nd" variants (assets/pk, imported by `tools/import_flat_pack.py`); only icons with no flat equivalent fall back to the drawn versions in `src/js/05_icons.js`.
   Collectibles (creatures, eggs, decor, currency) keep the voxel art.
 - Outlines: panels/buttons 3px ink, text stroke about 7.5% of the size (max 3px).
 - Motion: entrances 220–600 ms `Quint`/`Back` Out; exits 160–260 ms `Quad` In. All durations divide by the speed setting.
