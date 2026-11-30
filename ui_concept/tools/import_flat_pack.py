@@ -1,56 +1,108 @@
-# Copies the TRUE FLAT variants ("2nd") of the Free Icon Pack 3.0.1 (Basic) into assets/pk/<ui name>.png (256px).
-# "1st" = angled 2.5D, "White"/"Black" = silhouettes, "Outline" = outlined: none of those are used.
+# Builds assets/pk/ from the Free Icon Pack 3.0.1 (Basic) using the agreed hybrid rules:
+#   * "2nd" (standard upright flat) wherever the pack has both versions
+#   * "1st" (tilted) only for currencies and the event clover, MIRRORED so every tilted icon leans LEFT
+#   * potions: the pack's "1st" potions traced 1-to-1 into editable SVG (tools/trace_svg.py)
+#   * our own drawn icons are used for anything not listed here (settings, calendar, book, check, gift, pin,
+#     rotate, admin, globe, trash ...): those names are simply not written to assets/pk.
 # Usage: /usr/bin/python3 tools/import_flat_pack.py "<path to 'Free Icon Pack 3.0.1 (Basic)'>" [contact_sheet.png]
-import sys, glob, os, colorsys
-from PIL import Image, ImageDraw
+import sys, glob, os, colorsys, math
+from PIL import Image, ImageDraw, ImageOps
+sys.path.insert(0, os.path.dirname(__file__))
+from trace_svg import trace
+
 root = sys.argv[1]; sheet = sys.argv[2] if len(sys.argv) > 2 else None
 os.makedirs('assets/pk', exist_ok=True)
-MAP = {  # ui name: pack file stem (without " 256px.png")
- 'check': 'Checkmark 2nd', 'close': 'X 2nd', 'plus': 'Plus 2nd', 'info': 'Info 2nd', 'excl': 'Exclamation Mark 2nd', 'warn': 'Warning 2nd', 'person': 'Player 2nd',
- 'globe': 'Green Planet 2nd', 'search': 'Magnifying Glass 2nd', 'trash': 'Trash Can 2nd', 'lightning': 'Lighting 2nd', 'sound': 'Sound ON', 'shield': 'Shield 2nd', 'lock': 'Lock 2nd',
- 'sword': 'Sword 2nd', 'book': 'Green Book 2nd', 'clover': 'Clover 2nd', 'clover3': 'Purple Clover 2nd', 'robux': 'Golden Robux 2nd', 'admin': 'Golden Medal 2nd', 'pin': 'Location Pin 2nd',
- 'coin': 'Golden Coin 2nd', 'clock': 'Clock 2nd', 'home': 'Green House 2nd', 'skull': 'Skull 2nd', 'crown': 'Crown 2nd', 'cart': 'Red Shopping Bag 2nd', 'gift': 'Purple Gift 2nd',
- 'calendar': 'Calendar 2nd', 'heart': 'Heart 2nd', 'star': 'Golden Star 2nd', 'music': 'Music ON 2nd', 'settings': 'Settings 1 2nd', 'codes': 'Codes 2nd',
+for f in glob.glob('assets/pk/*'): os.remove(f)   # this script owns the folder
+
+FLAT = {  # ui name: pack "2nd" file stem
+ 'close': 'X', 'plus': 'Plus', 'minus': 'Minus', 'info': 'Info', 'excl': 'Exclamation Mark', 'question': 'Question Mark', 'skip': 'Skip',
+ 'warn': 'Warning', 'person': 'Player', 'search': 'Magnifying Glass', 'lightning': 'Lighting', 'shield': 'Shield', 'lock': 'Lock',
+ 'sword': 'Sword', 'clock': 'Clock', 'skull': 'Skull', 'crown': 'Crown', 'cart': 'Red Shopping Bag', 'heart': 'Heart',
+ 'star': 'Golden Star', 'music': 'Music ON', 'codes': 'Codes',
 }
 def find(stem):
     m = [f for f in glob.glob(os.path.join(root, '**', stem + ' 256px.png'), recursive=True) if 'Outline' not in f]
     return m[0] if m else None
-out = {}
-for k, stem in MAP.items():
-    f = find(stem)
-    if not f: print('MISSING', k, stem); continue
-    out[k] = (Image.open(f).convert('RGBA'), stem)
-def recolor(im, shift=None, sat=None, val=None):
-    px = im.load()
+def load(stem): f = find(stem); return Image.open(f).convert('RGBA') if f else None
+def recolor(im, shift=0, sat=1, val=1):
+    im = im.copy(); px = im.load()
     for y in range(im.height):
         for x in range(im.width):
             r, g, b, a = px[x, y]
-            if a == 0: continue
+            if not a: continue
             h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
-            if shift is not None: h = (h + shift) % 1
-            if sat is not None: s = min(1, s * sat)
-            if val is not None: v = min(1, v * val)
-            r, g, b = colorsys.hsv_to_rgb(h, s, v); px[x, y] = (int(r * 255), int(g * 255), int(b * 255), a)
+            r, g, b = colorsys.hsv_to_rgb((h + shift) % 1, min(1, s * sat), min(1, v * val)); px[x, y] = (int(r * 255), int(g * 255), int(b * 255), a)
     return im
-out['settings'] = (recolor(out['settings'][0].copy(), sat=.12), 'Settings 1 2nd, desaturated to grey')
-out['clover2'] = (recolor(out['clover'][0].copy(), shift=-0.20, sat=1.15, val=1.35), 'Clover 2nd, hue-shifted to gold')
-out['shilling'] = out['coin']
-def pile(n, pos):
-    im = Image.new('RGBA', (256, 256), (0, 0, 0, 0)); c = out['coin'][0]
-    for (x, y, s) in pos: t = c.resize((int(256 * s), int(256 * s)), Image.LANCZOS); im.alpha_composite(t, (x, y))
-    return (im, f'{n} x Golden Coin 2nd')
-out['coins1'] = pile(1, [(48, 48, .62)])
-out['coins2'] = pile(2, [(10, 70, .56), (92, 92, .56)])
-out['coins3'] = pile(3, [(8, 100, .5), (98, 100, .5), (52, 30, .56)])
-out['coins4'] = pile(5, [(4, 110, .46), (104, 110, .46), (54, 118, .46), (26, 44, .5), (78, 40, .5)])
-for k, (im, _) in out.items():
-    im.crop(im.getbbox() or (0, 0, 256, 256)) if False else None
-    im.resize((192, 192), Image.LANCZOS).save(f'assets/pk/{k}.png', optimize=True)
-print('imported', len(out))
+def ramp(im, stops):
+    # recolour by brightness onto a colour ramp (keeps every shading step, swaps the hue cleanly)
+    im = im.copy(); px = im.load()
+    def at(t):
+        for (t0, c0), (t1, c1) in zip(stops, stops[1:]):
+            if t <= t1: k = (t - t0) / ((t1 - t0) or 1); return tuple(int(c0[i] + (c1[i] - c0[i]) * k) for i in range(3))
+        return stops[-1][1]
+    for y in range(im.height):
+        for x in range(im.width):
+            r, g, b, a = px[x, y]
+            if a: px[x, y] = at((.299 * r + .587 * g + .114 * b) / 255) + (a,)   # luminance, so gold shades stay distinct
+    return im
+def white(im):
+    im = im.copy(); px = im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            a = px[x, y][3]
+            if a: px[x, y] = (255, 255, 255, a)   # pure white, original alpha kept
+    return im
+def leaf_coin(im):
+    # paint the "$" out of the pack coin and emboss a leaf in its place, in the same raised style
+    im = im.copy(); px = im.load(); base = (255, 163, 29)
+    near = lambda c, t, d: sum((c[i] - t[i]) ** 2 for i in range(3)) < d * d
+    for y in range(76, 190):
+        for x in range(104, 184):
+            c = px[x, y][:3]
+            if near(c, (255, 212, 31), 24) or near(c, (255, 143, 30), 26) or near(c, (255, 103, 36), 30) or near(c, (255, 126, 34), 22): px[x, y] = base + (255,)
+    K = 4; L = Image.new('RGBA', (256 * K, 256 * K), (0, 0, 0, 0)); d = ImageDraw.Draw(L); a = math.radians(38); c = (143, 132)
+    def leaf(cx, cy, w, h):
+        pts = [(0, -1), (.5, -.62), (.86, -.1), (.78, .42), (.4, .84), (0, 1), (-.4, .84), (-.78, .42), (-.86, -.1), (-.5, -.62)]
+        return [((cx + x * w / 2 * math.cos(a) - y * h / 2 * math.sin(a)) * K, (cy + x * w / 2 * math.sin(a) + y * h / 2 * math.cos(a)) * K) for x, y in pts]
+    for k in range(7, 0, -1): d.polygon(leaf(c[0] - k * .8, c[1] + k * .9, 54, 96), fill=(255, 126, 34, 255))
+    d.polygon(leaf(c[0], c[1], 54, 96), fill=(255, 212, 31, 255))
+    p0 = (c[0] + 34 * math.sin(a), c[1] - 34 * math.cos(a)); p1 = (c[0] - 38 * math.sin(a), c[1] + 38 * math.cos(a))
+    d.line([(p0[0] * K, p0[1] * K), (p1[0] * K, p1[1] * K)], fill=(255, 163, 29, 255), width=int(4.2 * K))
+    im.alpha_composite(L.resize((256, 256), Image.LANCZOS)); return im
+left = ImageOps.mirror   # every tilted pack icon is mirrored so it leans left
+
+out = {}
+for k, stem in FLAT.items():
+    im = load(stem + ' 2nd') or load(stem)
+    if im is None: print('MISSING', k, stem); continue
+    out[k] = (im, stem + ' 2nd')
+# currencies: tilted "1st", leaning left
+# white, with the pack's shading kept as very light greys so the hexagon still reads (a flat white silhouette loses its shape)
+out['robux'] = (left(ramp(load('Golden Robux 1st'), [(.35, (150, 162, 180)), (.6, (205, 213, 224)), (.75, (236, 240, 245)), (.85, (255, 255, 255))])), 'Golden Robux 1st, white, leans left')
+coin = left(leaf_coin(load('Golden Coin 1st'))); out['coin'] = (coin, 'Golden Coin 1st + leaf, leans left'); out['shilling'] = out['coin']
+def pile(pos, label):
+    im = Image.new('RGBA', (256, 256), (0, 0, 0, 0))
+    for (x, y, s) in pos: im.alpha_composite(coin.resize((int(256 * s), int(256 * s)), Image.LANCZOS), (x, y))
+    return (im, label)
+out['coins1'] = pile([(48, 48, .62)], '1 coin')
+out['coins2'] = pile([(10, 70, .56), (92, 92, .56)], '2 coins')
+out['coins3'] = pile([(8, 100, .5), (98, 100, .5), (52, 30, .56)], '3 coins')
+out['coins4'] = pile([(4, 110, .46), (104, 110, .46), (54, 118, .46), (26, 44, .5), (78, 40, .5)], '5 coins')
+# event clover: pack "1st", leaning left, in our palette (tier 1 green, tier 2 gold, tier 3 purple)
+cl = load('Clover 1st')
+out['clover'] = (left(recolor(cl, shift=.03, sat=1.1, val=1.05)), 'Clover 1st, our green, leans left')
+out['clover2'] = (left(ramp(cl, [(.15, (150, 60, 0)), (.35, (232, 120, 12)), (.55, (255, 190, 30)), (.8, (255, 236, 120))])), 'Clover 1st, gold, leans left')
+out['clover3'] = (left(load('Purple Clover 1st')), 'Purple Clover 1st, leans left')
+for k, (im, _) in out.items(): im.resize((192, 192), Image.LANCZOS).save(f'assets/pk/{k}.png', optimize=True)
+# potions: the pack "1st" potions traced into editable SVG
+pots = {'potion': 'Green Potion 1st', 'potion_blue': 'Blue Potion 1st', 'potion_purple': 'Purple Potion 1st'}
+for k, stem in pots.items(): trace(find(stem), f'assets/pk/{k}.svg', 16)
+print('imported', len(out), 'png +', len(pots), 'svg')
 if sheet:
+    for k, stem in pots.items(): out[k] = (load(stem), stem + ' -> traced SVG')
     cols = 8; S = 150; names = sorted(out); rows = (len(names) + cols - 1) // cols
-    im = Image.new('RGBA', (cols * S + 20, rows * (S + 34) + 20), (235, 238, 245, 255)); d = ImageDraw.Draw(im)
+    im = Image.new('RGBA', (cols * S + 20, rows * (S + 34) + 20), (39, 57, 47, 255)); d = ImageDraw.Draw(im)
     for i, k in enumerate(names):
         x = 10 + (i % cols) * S; y = 10 + (i // cols) * (S + 34); ic = out[k][0].copy(); ic.thumbnail((S - 20, S - 20), Image.LANCZOS)
-        im.alpha_composite(ic, (x + (S - ic.width) // 2, y)); d.text((x + 4, y + S - 14), k, fill=(20, 20, 40)); d.text((x + 4, y + S - 2), out[k][1][:26], fill=(90, 90, 110))
+        im.alpha_composite(ic, (x + (S - ic.width) // 2, y)); d.text((x + 4, y + S - 14), k, fill=(255, 235, 150)); d.text((x + 4, y + S - 2), out[k][1][:28], fill=(200, 215, 205))
     im.save(sheet)

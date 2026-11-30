@@ -1,0 +1,65 @@
+/* ======================================================================
+   TACTILE POLISH (final pass). Loaded last so it refines everything above.
+   One motion language everywhere:
+     hover  = a small springy lift (overshoots a touch, then settles)
+     press  = a fast snap down, slightly darker, shadow shortened
+     release = springs back up from the pressed state
+   No neon glows, no linear easing on movement.
+   ====================================================================== */
+:root {
+  --e-spring: cubic-bezier(.34, 1.56, .64, 1);   /* lift / release */
+  --e-snap: cubic-bezier(.2, .8, .2, 1);         /* press, fades */
+  --t-lift: calc(280ms / var(--spd));
+  --t-press: calc(70ms / var(--spd));
+}
+
+/* ---- buttons ---- */
+.btn { transition: transform var(--t-lift) var(--e-spring), filter calc(160ms / var(--spd)) var(--e-snap), box-shadow calc(200ms / var(--spd)) var(--e-snap); }
+.btn:hover { transform: translateY(-3px) scale(1.04); filter: brightness(1.06) saturate(1.04); }
+.btn:active, .btn.down { transform: translateY(2px) scale(.95); filter: brightness(.97); transition: transform var(--t-press) var(--e-snap), filter var(--t-press) var(--e-snap); }
+.btn:focus-visible, .tgl:focus-visible, button:focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; border-radius: 12px; }
+.btn.disabled, .btn.off-state { cursor: default; }
+.btn.disabled:active, .btn.off-state:active { transform: none; filter: saturate(.25) brightness(.85); }
+/* icons inside buttons get their own little spring so the press reads twice: button, then icon */
+.btn > .content > .pk, .btn > .content > .icon { transition: transform var(--t-lift) var(--e-spring); }
+.btn:hover > .content > .pk, .btn:hover > .content > .icon { transform: scale(1.08); }
+.btn:active > .content > .pk, .btn:active > .content > .icon { transform: scale(.9); transition-duration: var(--t-press); }
+
+/* ---- HUD tiles and the starter pack ---- */
+.hbw > .skin { transition: transform var(--t-lift) var(--e-spring), filter calc(160ms / var(--spd)); }
+.hbw:hover > .skin { transform: translateY(-3px); }
+.hbw:active > .skin { transform: translateY(2px) scale(.96); filter: brightness(.97); transition: transform var(--t-press) var(--e-snap), filter var(--t-press); }
+#starter { transition: transform var(--t-lift) var(--e-spring), opacity .2s; }
+#starter:active { transform: scale(.94); transition-duration: var(--t-press); }
+
+/* ---- tabs ---- */
+.tabs .tab { transition: transform var(--t-lift) var(--e-spring), filter calc(160ms / var(--spd)); }
+.tabs .tab:not(.on):hover { transform: translateY(-2px); }
+.tabs .tab:active { transform: translateY(1px) scale(.96); transition-duration: var(--t-press); }
+
+/* ---- toggles: the knob squashes on press and springs across ---- */
+.tgl { transition: background calc(200ms / var(--spd)) var(--e-snap), transform var(--t-lift) var(--e-spring), filter calc(160ms / var(--spd)); }
+.tgl:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.tgl:active { transform: translateY(1px) scale(.97); transition-duration: var(--t-press); }
+.tgl i { transition: left calc(300ms / var(--spd)) var(--e-spring), width calc(120ms / var(--spd)) var(--e-snap); }
+.tgl.on:active i { left: 59px; }
+
+/* ---- sliders: thumbs grow under the cursor, track brightens ---- */
+.sk { transition: left calc(160ms / var(--spd)) var(--e-snap), transform calc(220ms / var(--spd)) var(--e-spring); }
+.stt:hover .sk { transform: scale(1.1); }
+.stt:active .sk { transform: scale(.94) translateY(1px); transition-duration: var(--t-press); }
+.mt, .stt { transition: filter calc(160ms / var(--spd)); }
+.mini:hover .mt, .stt:hover { filter: brightness(1.15); }
+
+/* ---- text input: crisp focus ---- */
+#code-in { transition: box-shadow calc(180ms / var(--spd)) var(--e-snap); }
+
+/* ---- panel close X: a tiny turn on hover so it reads as "close", snaps on press ---- */
+.xbtn:hover { transform: translateY(-3px) scale(1.06) rotate(-4deg); }
+.xbtn:active { transform: translateY(2px) scale(.92); }
+
+/* people who ask for less motion get instant, still-clear feedback */
+@media (prefers-reduced-motion: reduce) {
+  .btn, .hbw > .skin, .tabs .tab, .tgl, .tgl i, .sk { transition-duration: 1ms !important; }
+  .btn:hover, .hbw:hover > .skin, .tabs .tab:not(.on):hover, .tgl:hover { transform: none; }
+}

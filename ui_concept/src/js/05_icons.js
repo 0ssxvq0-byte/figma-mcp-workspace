@@ -157,6 +157,7 @@ function iconSVG2(def) {
       const q = PAL[sy.p]; o += G(SS, q[2]); o += rim(SS, '', 2.4, 2.4, q[4]);
     }
     for (const g of pt.gl || []) o += `<path d="${g}" fill="#ffffff"/>`;
+    if (pt.cut) o = `<g mask="url(#${M('<rect x="-30" y="-30" width="180" height="190" fill="#fff"/>' + (pt.holes || []).map(H => `<path d="${PG.d(PG.inset(H, pt.hd ?? 4))}" fill="#000"/>`).join(''))})">${o}</g>`;   // see-through hole
     return pt.cl ? inside(pt.cl, '', o) : o;
   };
   let body = '';
@@ -196,7 +197,7 @@ const SHIELD = 'M60,5L106,19V55C106,83 86,97 60,107C34,97 14,83 14,55V19Z', SHIE
 const ROT_TIP = (() => {   // arrow head for the circular arrow, placed on the arc at -24 degrees, pointing clockwise
   const a = -24 * Math.PI / 180, P = [58 + 36 * Math.cos(a), 58 + 36 * Math.sin(a)], t = [-Math.sin(a), Math.cos(a)], nn = [t[1], -t[0]];
   const B = [P[0] - t[0] * 5, P[1] - t[1] * 5];
-  return IP.rp([[B[0] + nn[0] * 19, B[1] + nn[1] * 19], [P[0] + t[0] * 20, P[1] + t[1] * 20], [B[0] - nn[0] * 19, B[1] - nn[1] * 19]], 4);
+  return IP.rp([[B[0] + nn[0] * 22, B[1] + nn[1] * 22], [P[0] + t[0] * 22, P[1] + t[1] * 22], [B[0] - nn[0] * 22, B[1] - nn[1] * 22]], 4);
 })();
 // ---- low-poly helpers for the hand-built icons ----
 const LN = P => 'M' + P.map(p => PG.n(p[0]) + ',' + PG.n(p[1])).join('L');
@@ -278,7 +279,7 @@ const ICON_DEFS = {
     { s: SHIELD, p: 'gold', z: 8, bev: 3, gl: [IP.edge(20, 24, 40, 14, 58, 9, 4, [60, 55])] },
     { s: SHIELD_IN, p: 'purple', z: 0, inner: 4, innerC: '#ff6724', sym: [{ s: IP.star(60, 56, 22, 10, 2.5), p: 'white' }] },
   ],
-  pin: [{ s: 'M60,106C40,82 17,64 17,43a43,43 0 0 1 86,0C103,64 80,82 60,106Z', p: 'red', z: 8, bev: 3, sym: [{ s: IP.c(60, 43, 15), p: 'white' }], gl: [IP.arc(60, 43, 38, 196, 248, 5)] }],
+  pin: [{ s: 'M60,106C40,82 17,64 17,43a43,43 0 0 1 86,0C103,64 80,82 60,106Z', p: 'red', z: 8, bev: 3, tf: 'rotate(-12 60 60)', sym: [{ s: IP.c(60, 43, 15), p: 'white' }], gl: [IP.arc(60, 43, 38, 196, 248, 5)] }],
   lightning: [{ s: IP.rp([[72, 4], [20, 64], [53, 64], [41, 106], [102, 42], [68, 42], [86, 4]], 5), p: 'gold', z: 8,
     split: 'M60,53L130,53V130H40Z', gl: [IP.edge(68, 12, 52, 30, 30, 58, 4, [60, 55])] }],
   codes: [{ s: 'M18,22h84a8,8 0 0 1 8,8v14a10,10 0 0 0 0,20v14a8,8 0 0 1 -8,8h-84a8,8 0 0 1 -8,-8v-14a10,10 0 0 0 0,-20v-14a8,8 0 0 1 8,-8Z', p: 'purple', z: 9, bev: 3,
@@ -289,7 +290,7 @@ const ICON_DEFS = {
     { s: IP.rr(11, 22, 98, 17, 8), p: 'grey', z: 6, bev: 2.5, gl: [IP.edge(16, 30, 16, 24, 30, 24, 3, [60, 30])] },
   ],
   rotate: [
-    { s: { l: 'M90.9,43.4A36,36 0 1 0 89.2,79.2', w: 15, cap: 'butt' }, p: 'green', z: 8, gl: [IP.arc(58, 58, 41, 190, 240, 4)] },
+    { s: { l: 'M90.9,43.4A36,36 0 1 0 89.2,79.2', w: 19, cap: 'butt' }, p: 'green', z: 8, gl: [IP.arc(58, 58, 41, 190, 240, 4)] },
     { s: ROT_TIP, p: 'green', z: 8 },
   ],
   megaphone: [
@@ -324,7 +325,7 @@ const ICON_DEFS = {
     { s: IP.rr(14, 46, 92, 2, 0), p: 'paper', z: 0, band: 0, sym: [{ s: [{ l: 'M35,59H57L47,71H49A11,11 0 0 1 49,93H34', w: 9, cap: 'butt', join: 'miter' }, { l: 'M67,64L78,58V95', w: 9, cap: 'butt', join: 'miter' }], p: 'ink' }] },
   ],
   // ---- low-poly bevelled icons (every edge its own lit or shaded facet) ----
-  settings: [{ poly: PG.gear(60, 54, 8, 52, 40), p: 'grey', z: 10, inset: 6, holes: [PG.circ(60, 54, 17, 8, 22.5)], hd: 5, holeC: PAL.grey[2] }],
+  settings: [{ poly: PG.gear(60, 54, 8, 52, 40), p: 'grey', z: 6, inset: 5, holes: [PG.circ(60, 54, 18, 8, 22.5)], hd: 5, cut: 1 }],
   star: [{ poly: PG.star(60, 57, 57, 25), p: 'gold', z: 9, inset: 7, faces: starFaces(60, 57, 57, 25, PAL.gold), sym: [{ s: SPK(84, 30, 7), c: '#ffffff' }] }],
   heart: [{ poly: HEART_P, p: 'red', z: 10, inset: 8, faces: [[HALF([60, 60], [.5, .86]), PAL.red[2]]], sym: [{ s: SPK(36, 36, 6), c: '#ffffff' }] }],
   shield: [
@@ -447,15 +448,15 @@ const GIFT3 = () => {
   return fit3(g);
 };
 const BOOK3 = (opt = {}) => {
-  const g = scene3(), C = PAL.green, F = PAL.forest, Pa = PAL.paper;
+  const g = scene3(), MK = [[1, 6, 0], [9, 6, 0], [9, -21, 0], [5, -16, 0], [1, -21, 0]].map(q => V3.P(q)), C = PAL.green, F = PAL.forest, Pa = PAL.paper;
+  if (opt.mark) g.raw(`<path d="${PG.d(MK)}" fill="${PAL.red[1]}"/><path d="${PG.d([MK[0], MK[1], [MK[1][0], MK[1][1] + 3], [MK[0][0], MK[0][1] + 3]])}" fill="${PAL.red[3]}"/>`, [MK[2], MK[4]]);   // bookmark: hangs from under the middle of the pages, drawn before the book so the cover hides its top
   g.add(box(-24, 0, -9, 24, 58, 9, C, { r: 5,
     front: (w, h) => `<rect width="6" height="${h}" fill="${F[2]}"/><rect x="6" width="1.4" height="${h}" fill="${F[0]}"/><rect x="9" y="9" width="${w - 18}" height="23" rx="3" fill="${Pa[1]}"/><rect x="9" y="9" width="${w - 18}" height="2.4" rx="1.2" fill="${Pa[0]}"/>` +
       `<path d="M${w / 2 + 2},12C${w / 2 + 12},15 ${w / 2 + 13},25 ${w / 2 + 3},29C${w / 2 - 6},25 ${w / 2 - 6},16 ${w / 2 + 2},12Z" fill="${C[1]}"/><rect x="${w / 2 + 1.5}" y="16" width="1.4" height="11" fill="${C[0]}"/>` +
       `<rect x="14" y="40" width="${w - 24}" height="3.2" rx="1.6" fill="${PAL.gold[1]}"/><rect x="19" y="46" width="${w - 34}" height="3.2" rx="1.6" fill="${PAL.gold[2]}"/>` +
       `<path d="M${w - 12},0H${w}V12Z" fill="${PAL.gold[1]}"/><path d="M${w},${h - 12}V${h}H${w - 12}Z" fill="${PAL.gold[2]}"/>`,
-    right: (d, h) => `<rect x="2.4" y="1.8" width="${d - 4.8}" height="${h - 3.6}" fill="${Pa[1]}"/>` + Array.from({ length: Math.floor((d - 4.8) / 1.7) }, (_, i) => `<rect x="${n2(4.4 + i * 1.7)}" y="1.8" width=".6" height="${h - 3.6}" fill="${Pa[3]}"/>`).join('') + (opt.mark ? `<rect x="${d / 2 - 3.6}" y="${h * .3}" width="7.2" height="${h * .7}" fill="${PAL.red[1]}"/><rect x="${d / 2 - 3.6}" y="${h * .3}" width="1.6" height="${h * .6}" fill="${PAL.red[0]}"/>` : ''),
+    right: (d, h) => `<rect x="2.4" y="1.8" width="${d - 4.8}" height="${h - 3.6}" fill="${Pa[1]}"/>` + Array.from({ length: Math.floor((d - 4.8) / 1.7) }, (_, i) => `<rect x="${n2(4.4 + i * 1.7)}" y="1.8" width=".6" height="${h - 3.6}" fill="${Pa[3]}"/>`).join('') ,
     top: (w, d) => `<rect x="6" y="2.4" width="${w - 7.5}" height="${d - 4.8}" fill="${Pa[0]}"/>` + Array.from({ length: Math.floor((d - 4.8) / 1.7) }, (_, i) => `<rect x="6" y="${n2(3.6 + i * 1.7)}" width="${w - 7.5}" height=".6" fill="${Pa[3]}"/>`).join('') }));
-  if (opt.mark) g.raw(`<path d="${PG.d([[24, 0, -3.6], [24, 0, 3.6], [24, -15, 3.6], [24, -10.5, 0], [24, -15, -3.6]].map(q => V3.P(q)))}" fill="${PAL.red[1]}"/>`, [[24, -15, 3.6]].map(q => V3.P(q)));
   return fit3(g);
 };
 const POT3 = liq => {
@@ -472,7 +473,7 @@ const POT3 = liq => {
   return fit3(g, false);
 };
 const CAL3 = (opt = {}) => {
-  const g = scene3(), R = PAL.red, Pa = PAL.paper, ring = x => box(x - 3.4, 52, opt.fix ? 2.5 : -3.4, x + 3.4, 68, opt.fix ? 9.3 : 3.4, PAL.steel, { r: 2, front: (w, h) => `<rect x="1.6" y="4" width="${w - 3.2}" height="${h - 9}" rx="1.6" fill="${PAL.steel[4]}"/>` });
+  const g = scene3(), R = PAL.red, Pa = PAL.paper, ring = x => box(x - 3.4, 52, opt.fix ? 0 : -3.4, x + 3.4, 68, opt.fix ? 6.8 : 3.4, PAL.steel, { r: 2, front: (w, h) => `<rect x="1.6" y="4" width="${w - 3.2}" height="${h - 9}" rx="1.6" fill="${PAL.steel[4]}"/>` });
   if (!opt.fix) g.add(ring(-17)).add(ring(17));
   g.add(box(-30, 0, -6, 30, 58, 6, Pa, { r: 6.5, tone: { front: Pa[0], right: Pa[2] },
     front: (w, h) => `<rect width="${w}" height="18" fill="${R[1]}"/><rect width="${w}" height="2.4" fill="${R[0]}"/><rect y="18" width="${w}" height="1.6" fill="${R[3]}"/><text x="${w / 2}" y="${h - 8}" text-anchor="middle" font-family="Arial Black, Arial, Helvetica, sans-serif" font-weight="900" font-size="32" fill="${INK}">31</text><rect y="${h - 3}" width="${w}" height="3" fill="${Pa[2]}"/><path d="M0,0H${w * .5}L0,${h * .5}Z" fill="#ffffff" opacity=".18"/>`,
@@ -515,7 +516,7 @@ const SUN = () => { const r = []; for (let i = 0; i < 8; i++) { const a = i * 45
   return [{ poly: r, p: 'orange', z: 7, inset: 2.5, ag: 0 }, { poly: PG.circ(60, 58, 32, 16), p: 'gold', z: 11, inset: 7, ag: 0, gl: [IP.arc(60, 58, 28, 196, 246, 5)] }]; };
 const CLOUD = (cs, p, extra = []) => ({ poly: UNION(cs), p, z: 9, inset: 5, ag: 0, band: 0, gl: [IP.arc(cs[0][0], cs[0][1], cs[0][2] - 4, 200, 250, 4.5)], ...extra });
 const ICON3 = {
-  gift: GIFT3, book: BOOK3, calendar: CAL3, potion: () => POT3('green'), potion_blue: () => POT3('blue'), potion_purple: () => POT3('purple'),
+  gift: GIFT3, book: () => withView(-36, 40, () => BOOK3({ mark: 1 })), calendar: () => CAL3({ fix: 1 }), potion: () => POT3('green'), potion_blue: () => POT3('blue'), potion_purple: () => POT3('purple'),
 };
 const COIN_FACE = [{ poly: PG.circ(60, 56, 50, 12, 15), p: 'gold', z: 12, inset: 6, ag: 0, holes: [PG.circ(60, 56, 35, 12, 15)], hd: 4, holeC: PAL.gold[1],
   sym: [{ s: PG.d(PG.rot(LEAFP(60, 56, 24, 42), 38, 60, 56)), c: PAL.orange[3] }, { s: { l: LN(PG.rot([[60, 42], [60, 72]], 38, 60, 56)), w: 2.4 }, c: PAL.gold[0] }], gl: [IP.arc(60, 56, 46, 196, 246, 6)] }];
@@ -585,13 +586,6 @@ const SMOOTH = { 'voxel/UI_Gift': 'gift', 'voxel/UI_Calendar': 'calendar', 'voxe
   'voxel/PvP_Swords': 'sword', 'voxel/Safe_Shield': 'shield', 'voxel/VIP_Crown': 'crown', 'voxel/Gear': 'settings' };
 
 const withView = (a, p, fn) => { const o = [V3.a, V3.p]; V3.a = a * Math.PI / 180; V3.p = p * Math.PI / 180; try { return fn(); } finally { [V3.a, V3.p] = o; } };
-// round 13 proposals (shown beside the originals before anything in the UI changes)
-Object.assign(ICON_DEFS, {
-  settings_v2: [{ poly: PG.gear(60, 54, 8, 52, 40), p: 'grey', z: 6, inset: 5, holes: [PG.circ(60, 54, 13, 8, 22.5), ...[0, 1, 2, 3, 4, 5].map(i => PG.circ(60 + 27 * Math.cos(i * Math.PI / 3 - Math.PI / 2), 54 + 27 * Math.sin(i * Math.PI / 3 - Math.PI / 2), 5.2, 8, 22.5))], hd: 3.5, holeC: PAL.grey[2] }],
-  calendar_v2: () => CAL3({ fix: 1 }),
-  book_v2: () => withView(-36, 40, () => BOOK3({ mark: 1 })),
-  check_v2: BTN('green', { l: 'M32,61L43,72L91,24', w: 16, cap: 'butt', join: 'miter' }),
-});
 const ICON_SVG = {};
 function iconSVG(name) {
   if (ICON_SVG[name]) return ICON_SVG[name];
