@@ -65,7 +65,7 @@ function anim(node, frames, o = {}) {
   const { dur = 200, ease = 'out', delay = 0, fill = 'both', iter = 1 } = o;
   return node.animate(frames, { duration: dur / S.speed, delay: delay / S.speed, easing: EASE[ease] || ease, fill, iterations: iter });
 }
-function countTo(node, from, to, dur, fmtFn = commas, done) {
+function countTo(node, from, to, dur, fmtFn = fmt, done) {
   const t0 = performance.now(); dur /= S.speed;
   const step = now => {
     const p = clamp((now - t0) / dur, 0, 1), e = 1 - Math.pow(1 - p, 3);

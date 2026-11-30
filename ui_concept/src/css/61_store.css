@@ -114,3 +114,32 @@
 .gp-row:hover { background: rgba(255,255,255,.12); }
 .gp-n { flex: 1; min-width: 0; overflow: hidden; }
 .gp-go { width: 104px; height: 46px; flex: none; } .gp-go .content { gap: 5px; }
+
+/* ---- reveal as you scroll, animated card backgrounds, richer wide cards (round 16) ---- */
+.sc.rv { transition: transform calc(520ms / var(--spd)) var(--e-spring), opacity calc(320ms / var(--spd)), filter var(--d-hover); }
+.sc.rv:not(.rv-in) { opacity: 0; transform: translateY(46px) scale(.9) rotate(-1.2deg); pointer-events: none; }
+.sc-pat { background: repeating-linear-gradient(135deg, rgba(255,255,255,.13) 0 26px, transparent 26px 52px); background-size: 73.5px 73.5px; animation: scpat calc(7s / var(--spd)) linear infinite; }
+@keyframes scpat { to { background-position: 73.5px 0; } }
+.sc-rays { position: absolute; left: -90px; top: 50%; width: 520px; height: 520px; margin-top: -260px; z-index: -1; pointer-events: none; opacity: .5;
+  background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.28) 0 8deg, transparent 8deg 24deg); -webkit-mask: radial-gradient(circle, #000 18%, transparent 66%); mask: radial-gradient(circle, #000 18%, transparent 66%); animation: scrays calc(24s / var(--spd)) linear infinite; }
+@keyframes scrays { to { transform: rotate(360deg); } }
+.sc.flashy::before { animation: scflash calc(560ms / var(--spd)) var(--e-out); }
+@keyframes scflash { 0% { background: rgba(255,255,255,.75); } 100% { background: rgba(255,255,255,0); } }
+.sc.swapin { animation: scswap calc(620ms / var(--spd)) var(--e-spring); }
+@keyframes scswap { 0% { transform: scale(.92) rotateX(40deg); opacity: .2; } 100% { transform: none; opacity: 1; } }
+.sc-mid { position: absolute; left: 330px; top: 70px; bottom: 16px; width: 360px; display: flex; flex-direction: column; justify-content: center; gap: 8px; z-index: 2; }
+/* Server Luck: the tier ladder */
+.lk-ladder { display: flex; align-items: center; gap: 0; } .lk-n { width: 62px; height: 62px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.28); border: 3px solid rgba(0,0,0,.45); opacity: .55; transition: transform calc(300ms / var(--spd)) var(--e-spring); }
+.lk-n.got { opacity: 1; background: linear-gradient(180deg, #fff3a0, #ffc21f); box-shadow: 0 3px 0 var(--ink); } .lk-n.next { opacity: 1; border-color: #fff; animation: lkn calc(1.2s / var(--spd)) ease-in-out infinite; }
+@keyframes lkn { 50% { transform: scale(1.14); } }
+.lk-l { flex: 1; height: 8px; border-radius: 4px; background: rgba(0,0,0,.3); } .lk-l.got { background: #ffe066; }
+/* Potion Pack: what's inside and the honest maths */
+.pk-list { display: flex; flex-direction: column; gap: 5px; } .pk-row { display: flex; align-items: center; gap: 10px; padding: 3px 10px; border-radius: 9px; background: rgba(0,0,0,.2); }
+.pk-row i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(0,0,0,.5); flex: none; } .pk-row .t { flex: 1; text-align: left; } .pk-row span { display: flex; align-items: center; gap: 4px; }
+.pk-sum { display: flex; align-items: center; gap: 8px; margin-top: 3px; padding-top: 6px; border-top: 2px dashed rgba(255,255,255,.35); } .pk-sum s { display: flex; align-items: center; gap: 3px; opacity: .8; } .pk-sum b { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.gp-go.sent { filter: saturate(.6) brightness(1.1); }
+.sc.sct .sc-art::after { content: ""; position: absolute; width: 14px; height: 14px; right: 20%; top: 14%; background: #fff; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: sctw calc(2.6s / var(--spd)) ease-in-out infinite; opacity: 0; }
+@keyframes sctw { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: .9; transform: scale(1.2) rotate(20deg); } }
+.sc.sct:nth-child(2n) .sc-art::after { animation-delay: -1.3s; right: auto; left: 18%; top: 22%; }
+.sc.luck .sc-mid { left: 440px; width: 270px; top: 56px; } .sc.luck .lk-n { width: 50px; height: 50px; } .sc.luck .lk-n .t { --fs: 22px; }
+.sc.luck .sc-mid .t.wrap { font-size: 17px; }

@@ -117,7 +117,7 @@ const THEMES = {
 const G = {
   shillings: 572831, bio: 57, bioMax: 100, income: 1.07, rebirths: 4,
   eggs: { moss: 5, pebble: 3, fern: 2, amber: 1, dusk: 1, canopy: 0, primordial: 0 }, eggCap: 30,
-  area: 'plot', theme: 'day', pvp: false, firstHatch: true,
+  luck: 1, area: 'plot', theme: 'day', pvp: false, firstHatch: true,
   keeperEnds: 0,
   daily: { day: 2, claimed: [1], streak: 3 },
   shop: { items: [], tab: 'rotating' },

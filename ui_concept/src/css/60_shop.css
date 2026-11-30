@@ -2,9 +2,7 @@
    KEEPER'S SHOP (living, themed)
    ====================================================================== */
 #p-keeper .pbody { overflow: hidden; }
-.shop-timer { position: static; z-index: 6; display: flex; align-items: center; justify-content: center; gap: 10px; height: auto; margin-top: -6px; }
-.shopp .phead .content { flex-direction: column !important; justify-content: center !important; align-items: center; }
-.shopp .phead .ttl { margin-left: 0 !important; margin-top: -2px; text-align: center; }
+.shop-timer { position: absolute; left: 600px; top: 18px; z-index: 6; display: flex; align-items: center; gap: 10px; height: 52px; }
 .shop-in { position: absolute; inset: 0; z-index: 3; padding: 14px 20px 0; display: flex; flex-direction: column; gap: 12px; }
 .shop-tabs { display: flex; align-items: center; gap: 10px; height: 54px; flex: none; }
 .shop-tabs .tab { height: 50px; width: 180px; position: relative; }
@@ -61,7 +59,11 @@
 .shaft.s1 { left: 180px; transform: rotate(-24deg); } .shaft.s2 { left: 520px; width: 160px; transform: rotate(-24deg); animation-delay: -2.4s; } .shaft.s3 { left: 860px; transform: rotate(-24deg); animation-delay: -4.8s; width: 260px; }
 @keyframes shaft { 50% { opacity: .35; } }
 .tl-night { background: linear-gradient(180deg, rgba(14,30,96,.62), rgba(8,18,56,.45)); }
-.tl-night .stars { position: absolute; inset: 0; background-image: radial-gradient(2px 2px at 60px 40px, #fff, transparent), radial-gradient(2px 2px at 220px 90px, #fff, transparent), radial-gradient(1.5px 1.5px at 400px 30px, #fff, transparent), radial-gradient(2px 2px at 640px 70px, #cfe0ff, transparent), radial-gradient(1.5px 1.5px at 800px 120px, #fff, transparent), radial-gradient(2px 2px at 980px 50px, #fff, transparent), radial-gradient(1.5px 1.5px at 1100px 100px, #fff, transparent); animation: twk calc(3s / var(--spd)) ease-in-out infinite; }
+.tl-night .stars { position: absolute; left: 0; top: 0; width: 420px; height: 220px; }
+.tl-night .stars i { position: absolute; width: 14px; height: 14px; background: #fff7d0; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); animation: twk calc(2.6s / var(--spd)) ease-in-out infinite; animation-delay: var(--d); filter: drop-shadow(0 0 4px #fff7d0); }
+.tl-night .stars i:nth-child(3n) { width: 9px; height: 9px; } .tl-night .stars i:nth-child(4n) { width: 18px; height: 18px; }
+.tl-night .moon { position: absolute; left: 32px; top: 22px; width: 74px; height: 74px; border-radius: 50%; background: transparent; box-shadow: inset -20px 8px 0 0 #fff4c4; transform: rotate(-12deg); filter: drop-shadow(0 0 16px rgba(255,244,190,.55)); animation: moonf calc(6s / var(--spd)) ease-in-out infinite; }
+@keyframes moonf { 50% { transform: rotate(-12deg) translateY(-4px); } }
 @keyframes twk { 50% { opacity: .5; } }
 .tl-snow { background: linear-gradient(180deg, rgba(220,240,255,.34), rgba(200,230,255,.06) 50%, rgba(220,240,255,.14)); box-shadow: inset 0 0 60px rgba(215,238,255,.22); }
 .fog { position: absolute; width: 900px; height: 220px; border-radius: 50%; background: radial-gradient(ellipse, rgba(230,244,255,.5), transparent 70%); filter: blur(10px); animation: fogd calc(26s / var(--spd)) linear infinite alternate; }
@@ -109,3 +111,7 @@ path.tw { animation: twk calc(2.4s / var(--spd)) ease-in-out infinite; animation
 .stile.out .tart { filter: grayscale(.9) brightness(.62); opacity: .8; } .stile.out .tname { opacity: .65; transition: opacity calc(500ms / var(--spd)); }
 .stile.out::before { background: #6b7280; }
 .srow.out .swell::after { content: none; }
+
+.d-night .moon { position: absolute; left: 150px; top: -66px; width: 76px; height: 76px; border-radius: 50%; box-shadow: inset -21px 8px 0 0 #fff4c4; transform: rotate(-12deg); filter: drop-shadow(0 0 16px rgba(255,244,190,.6)); animation: moonf calc(6s / var(--spd)) ease-in-out infinite; }
+.d-night .nstar { position: absolute; width: 16px; height: 16px; background: #fff7d0; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); filter: drop-shadow(0 0 4px #fff7d0); animation: twk calc(2.6s / var(--spd)) ease-in-out infinite; animation-delay: var(--d); }
+.d-night .nstar:nth-child(odd) { width: 11px; height: 11px; }

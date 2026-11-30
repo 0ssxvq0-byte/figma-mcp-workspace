@@ -52,7 +52,7 @@ const HUD = {
 
       ${hbtn('green', `<span class="dwm">${PK('calendar', 150)}</span>` + T('Daily Rewards', { fs: 37 }), `<div class="stickd">${FI.calendar(82)}</div>`, { cls: 'wide', id: 'btn-daily', attrs: 'data-open="daily"' })}
       <div class="badge" id="badge-daily">${T('!', { fs: 34 })}</div>
-      ${skin('red', `<span class="wm rbxwm"></span>${rbxIcon(84)}${T('Store', { fs: 40 })}`, { btn: 1, cls: 'hb tile', id: 'tile-store', attrs: 'data-open="store"' }).replace('<span class="wm rbxwm"></span>', '')}
+      ${skin('red', `<span class="wm rbxwm"></span>${PK('basket', 92, 'margin-top:4px')}${T('Store', { fs: 40 })}`, { btn: 1, cls: 'hb tile', id: 'tile-store', attrs: 'data-open="store"' }).replace('<span class="wm rbxwm"></span>', '')}
       ${skin('blue', `${PK('book_guide', 150)}${T('Field\nGuide', { fs: 30, st: 'line-height:.98' })}`, { btn: 1, cls: 'hb tile', id: 'tile-guide', attrs: 'data-open="guide"' })}
       ${skin('purple', `${FI.rebirth(64)}${T('Rebirth', { fs: 42 })}`, { btn: 1, cls: 'hb wide', id: 'tile-reb', attrs: 'data-open="rebirth"' })}
 
@@ -61,7 +61,7 @@ const HUD = {
       ${skin('emerald', `${IMG('voxel/Egg_Moss', '', 'icon lg')}${T('Eggs', { fs: 36 })}`, { btn: 1, cls: 'hb tile', id: 'tile-eggs', attrs: 'data-open="eggs"' })}
 
       <div id="rebirths">${FI.rebirth(50)}${T(String(G.rebirths), { fs: 46, tf: 'purple' })}</div>
-      <div id="money-row">${IMG('voxel/Shilling', '', 'icon coin')}<span id="money">${T(commas(G.shillings), { fs: 60, tf: 'gold' })}</span>
+      <div id="money-row">${IMG('voxel/Shilling', '', 'icon coin')}<span id="money">${T(fmt(G.shillings), { fs: 60, tf: 'gold' })}</span>
         ${skin('green', T('+', { fs: 54, st: 'margin-top:-14px' }), { btn: 1, id: 'btn-add', attrs: 'data-open="store"' })}</div>
       <div id="bio-icon">${IMG('voxel/Seedling', 'width:100%;height:100%', 'icon lg')}</div>
       <div id="xpbar"><div class="bar green-fill"><div class="fill" style="--p:57%"></div><div class="content">${T('Bioactivity', { fs: 34 })}<span id="bio-val">${T('57 / 100', { fs: 32 })}</span></div></div></div>
@@ -85,7 +85,7 @@ const HUD = {
     ];
     for (const [sp, rect] of specs) { const v = vineSVG(sp, rect); back.insertAdjacentHTML('beforeend', `<svg class="wv back" style="z-index:0">${v.back}</svg>`); front.insertAdjacentHTML('beforeend', `<svg class="wv front">${v.front}</svg>`); }
   },
-  setMoney(n) { this.shown.money = n; setT($('#money .t'), commas(n)); },
+  setMoney(n) { this.shown.money = n; setT($('#money .t'), fmt(n)); },
   setEggs(n) { setT($('#eggs-cnt .t'), `${n}/${G.eggCap}`); },
   setBio(n, flash = true) {
     const old = this.shown.bio; n = clamp(n, 0, G.bioMax); G.bio = n; this.shown.bio = n;
@@ -102,7 +102,7 @@ const HUD = {
   events() {
     const list = $('#ev-list'), th = THEMES[G.theme];
     // each row: a voxel icon on a soft glow, the event name and a live countdown
-    const rows = [{ id: 'luck', icon: 'voxel/Clover_Tier1', name: 'Server Luck', pre: 'x2 \u00b7 ', secs: 14 * 60 + 12, ac: '#7dff3a' }];
+    const rows = []; if (G.luck > 1) rows.push({ id: 'luck' + G.luck, icon: G.luck >= 8 ? 'voxel/Clover_Tier3' : G.luck >= 4 ? 'voxel/Clover_Tier2' : 'voxel/Clover_Tier1', name: 'Server Luck', pre: 'x' + G.luck + ' \u00b7 ', secs: 15 * 60, ac: G.luck >= 8 ? '#ff9ad0' : G.luck >= 4 ? '#ffd23a' : '#7dff3a' });
     if (G.theme !== 'day') rows.push({ id: G.theme, icon: th.icon, name: th.name, pre: '', secs: G.theme === 'night' ? 180 : 300, ac: th.accent });
     const have = new Set([...list.children].map(n => n.dataset.id));
     [...list.children].forEach(n => { if (!rows.find(r => r.id === n.dataset.id)) { n.classList.add('out'); setTimeout(() => n.remove(), 240 / S.speed); } });
@@ -120,7 +120,7 @@ const HUD = {
 const Cash = {
   add(delta, from) {
     const old = G.shillings; G.shillings = Math.max(0, old + delta);
-    countTo($('#money .t'), old, G.shillings, 520, commas, () => HUD.shown.money = G.shillings);
+    countTo($('#money .t'), old, G.shillings, 520, fmt, () => HUD.shown.money = G.shillings);
     const m = $('#money'); m.classList.add('bump'); setTimeout(() => m.classList.remove('bump'), 180 / S.speed);
     const c = $('#money-row .coin'); c.classList.remove('spin'); void c.offsetWidth; c.classList.add('spin');
     const [x, y] = centerOf(m);

@@ -12,6 +12,12 @@ const STORE = {
     { id: 'cashpot', title: 'Shilling Potion', desc: 'x2 Shillings for 30 min', c1: '#7fd8ff', c2: '#2a7ee8', pk: 'potion_blue', liq: '#5fd0f2', price: 39 },
     { id: 'hatchpot', title: 'Hatch Potion', desc: 'Faster hatching for 30 min', c1: '#d08cff', c2: '#7a34e0', pk: 'potion_purple', liq: '#c78af0', price: 29 },
   ],
+  // Server Luck is one card that levels up: each purchase starts the event for everyone, then the card offers the next tier
+  luck: [
+    { from: 1, to: 2, price: 49, icon: 'voxel/Clover_Tier1', c1: '#b8f04a', c2: '#2e9a12' },
+    { from: 2, to: 4, price: 149, icon: 'voxel/Clover_Tier2', c1: '#ffd84a', c2: '#e08a10' },
+    { from: 4, to: 8, price: 440, icon: 'voxel/Clover_Tier3', c1: '#ff9ad0', c2: '#6a5af0' },
+  ],
   cash: [
     { amt: '100K', v: 1e5, art: 'voxel/Shillings_Tier1', price: 49 },
     { amt: '250K', v: 2.5e5, art: 'voxel/Shillings_Tier1', price: 99, bonus: '+5%' },
@@ -34,18 +40,26 @@ const stTimer = (fs = 22) => `<span class="st-time">${T(Starter.fmt(), { fs, tf:
 
 const Store = {
   item: null,
-  buyRow: (id, price, big) => `<div class="sc-buy ${big ? 'big' : ''}">${skin('green', `${rbxIcon(big ? 36 : 30)}${T(commas(price), { fs: big ? 34 : 30 })}`, { btn: 1, cls: 'sc-price', attrs: `data-rb="${id}|${price}"` })}${skin('blue', PK('gift', big ? 46 : 40), { btn: 1, cls: 'sc-gift', attrs: `data-gift="${id}"` })}</div>`,
+  buyRow: (id, price, big, noGift, maxed) => `<div class="sc-buy ${big ? 'big' : ''}">${maxed ? skin('gray', T('Maxed out', { fs: 32 }), { cls: 'sc-price disabled' }) : skin('green', `${rbxIcon(big ? 36 : 30)}${T(fmt(price), { fs: big ? 34 : 30 })}`, { btn: 1, cls: 'sc-price', attrs: `data-rb="${id}|${price}"` })}${noGift ? '' : skin('blue', PK('gift', big ? 46 : 40), { btn: 1, cls: 'sc-gift', attrs: `data-gift="${id}"` })}</div>`,
+  tierNow() { return STORE.luck.find(t => t.from === G.luck) || null; },
+  luckItem(sparks) {
+    const t = this.tierNow(), top = STORE.luck[STORE.luck.length - 1], cur = t || { from: top.to, to: top.to, price: 0, icon: top.icon, c1: top.c1, c2: top.c2 };
+    const ladder = [1, ...STORE.luck.map(x => x.to)];
+    return { id: 'luck', title: t ? 'Server Luck!' : `Server Luck x${G.luck}!`, desc: t ? 'Everyone on the server gets it.' : 'The whole server is at full luck.', c1: cur.c1, c2: cur.c2, price: cur.price, fx: sparks || '<div class="sc-sparks"></div>', noGift: 1, maxed: !t, rays: 1,
+      art: () => `<div class="sc-luck">${IMG(cur.icon, 'width:140px;height:140px', 'icon lg sc-spin')}<div class="sc-luck-t">${T(t ? `${t.from}x > ${t.to}x` : `x${G.luck}`, { fs: 46, tf: 'gold' })}${T('Lasts 15 minutes', { fs: 24, tf: 'cream' })}</div></div>`,
+      mid: () => `<div class="lk-ladder">${ladder.map((m, i) => `<span class="lk-n ${m <= G.luck ? 'got' : ''} ${t && m === t.to ? 'next' : ''}">${T('x' + m, { fs: 26 })}</span>${i < ladder.length - 1 ? '<i class="lk-l ' + (ladder[i + 1] <= G.luck ? 'got' : '') + '"></i>' : ''}`).join('')}</div>${T(t ? 'Buy it and every player on this server gets the boost.' : 'Come back when the boost ends to run it again.', { fs: 19, tf: 'cream', cls: 'l wrap', st: 'width:330px;white-space:normal;text-align:left' })}` };
+  },
   div: (label, id) => `<div class="sdiv stg" id="ssec-${id}"><i></i>${T(label, { fs: 30, tf: "cream" })}<i></i></div>`,
   wide(o, kind) {
-    const old = o.old ? `<div class="sc-old">${rbxIcon(24)}${T(commas(o.old), { fs: 26, tf: 'cream' })}</div>` : '';
-    return `<div class="sc wide stg ${kind || ''}" data-item="${o.id}" style="--c1:${o.c1};--c2:${o.c2}"><div class="sc-pat"></div><div class="sc-glow"></div>${o.fx || ''}
-      <div class="sc-l">${T(o.title, { fs: 44, cls: 'l' })}${o.timer ? stTimer(24) : ''}${T(o.desc, { fs: 20, tf: 'cream', cls: 'l' })}<div class="sc-art">${o.art()}</div></div>
-      <div class="sc-r">${o.tag ? `<div class="sc-tag">${T(o.tag, { fs: 26, tf: 'gold' })}</div>` : ''}${old}${this.buyRow(o.id, o.price, true)}</div><i class="shine"></i></div>`;
+    const old = o.old ? `<div class="sc-old">${rbxIcon(24)}${T(fmt(o.old), { fs: 26, tf: 'cream' })}</div>` : '';
+    return `<div class="sc wide rv ${kind || ''}" data-item="${o.id}" style="--c1:${o.c1};--c2:${o.c2}"><div class="sc-pat"></div><div class="sc-glow"></div>${o.rays ? '<i class="sc-rays"></i>' : ''}${o.fx || ''}
+      <div class="sc-l">${T(o.title, { fs: 44, cls: 'l' })}${o.timer ? stTimer(24) : ''}${T(o.desc, { fs: 20, tf: 'cream', cls: 'l' })}<div class="sc-art">${o.art()}</div>${o.mid ? `<div class="sc-mid">${o.mid()}</div>` : ''}</div>
+      <div class="sc-r">${o.tag ? `<div class="sc-tag">${T(o.tag, { fs: 26, tf: 'gold' })}</div>` : ''}${old}${this.buyRow(o.id, o.price, true, o.noGift, o.maxed)}</div><i class="shine"></i></div>`;
   },
   tile(o) {
     // potions: the liquid bubbles; Shillings: the stack floats
     const art = o.pk ? `<div class="sc-pot" style="--liq:${o.liq}">${IMG(POTV[o.pk], 'width:132px;height:132px', 'icon lg')}<b></b><b></b><b></b></div>` : IMG(o.art, 'width:132px;height:132px', 'icon lg sc-img');
-    return `<div class="sc sct stg" data-item="${o.id}" style="--c1:${o.c1};--c2:${o.c2}"><div class="sc-pat"></div>
+    return `<div class="sc sct rv" data-item="${o.id}" style="--c1:${o.c1};--c2:${o.c2}"><div class="sc-pat"></div>
       <div class="sc-top">${T(o.title, { fs: 32 })}${T(o.desc, { fs: 17, tf: 'cream' })}</div>
       <div class="sc-art"><div class="sc-glow"></div>${art}${o.badge ? `<div class="sc-badge">${T(o.badge, { fs: 30, tf: 'gold' })}</div>` : ''}</div>
       ${this.buyRow(o.id, o.price)}<i class="shine"></i></div>`;
@@ -55,10 +69,11 @@ const Store = {
     id: 'store', color: 'red', title: 'Store', iconHTML: PK('robux_flat', 146), hud: 'tile-store',
     build() {
       const S2 = Store, D = STORE, sparks = `<div class="sc-sparks">${Array.from({ length: 10 }, (_, i) => `<i style="--x:${8 + i * 9}%;--d:${(i * .37) % 2.4}s"></i>`).join('')}</div>`;
-      const luck = { id: 'luck', title: 'Server Luck!', desc: 'Everyone on the server gets it.', c1: '#b8f04a', c2: '#2e9a12', price: 49, fx: sparks,
-        art: () => `<div class="sc-luck">${IMG('voxel/Clover_Tier1', 'width:140px;height:140px', 'icon lg sc-spin')}<div class="sc-luck-t">${T('1x > 2x', { fs: 46, tf: 'gold' })}${T('Lasts 15 minutes', { fs: 24, tf: 'cream' })}</div></div>` };
-      const bundle = { id: 'potpack', title: 'Potion Pack', desc: '2 of every potion.', tag: 'SAVE 30%', old: 214, price: 149, c1: '#7fd8ff', c2: '#3a5ae8',
-        art: () => `<div class="sc-trio">${STORE.potions.map(p => `<div class="sc-pot sm" style="--liq:${p.liq}">${IMG(POTV[p.pk], 'width:110px;height:110px', 'icon lg')}<b></b><b></b></div>`).join('')}</div>` };
+      const luck = S2.luckItem(sparks);
+      const sum = STORE.potions.reduce((a, p) => a + p.price, 0), bprice = 79;   // 39 + 39 + 29 = 107 bought one by one
+      const bundle = { id: 'potpack', title: 'Potion Pack', desc: 'One of every potion.', tag: `SAVE ${Math.round((1 - bprice / sum) * 100)}%`, old: sum, price: bprice, c1: '#7fd8ff', c2: '#3a5ae8',
+        art: () => `<div class="sc-trio">${STORE.potions.map(p => `<div class="sc-pot sm" style="--liq:${p.liq}">${IMG(POTV[p.pk], 'width:110px;height:110px', 'icon lg')}<b></b><b></b></div>`).join('')}</div>`,
+        mid: () => `<div class="pk-list">${STORE.potions.map(p => `<div class="pk-row"><i style="background:${p.liq}"></i>${T('1x ' + p.title, { fs: 22, cls: 'l' })}<span>${rbxIcon(18)}${T(String(p.price), { fs: 20, tf: 'muted' })}</span></div>`).join('')}<div class="pk-sum">${T('Bought separately', { fs: 18, tf: 'cream' })}<s>${rbxIcon(18)}${T(String(sum), { fs: 22, tf: 'cream' })}</s>${T('Together', { fs: 18, tf: 'cream' })}<b>${rbxIcon(20)}${T(String(bprice), { fs: 26, tf: 'green' })}</b></div></div>` };
       const starter = { id: 'starter', title: 'Starter Pack!', desc: '5 Fern Eggs, 50K Shillings and x2 Server Luck.', tag: 'BEST DEAL!', old: 99, price: 19, c1: '#c070ff', c2: '#5a22c8', timer: 1, fx: sparks,
         art: () => `<div class="sc-plus">${IMG('voxel/Egg_Fern', 'width:104px;height:104px', 'icon lg sc-bob')}${T('+', { fs: 54 })}${IMG('voxel/Shillings_Tier2', 'width:104px;height:104px', 'icon lg sc-bob')}${T('+', { fs: 54 })}${IMG('voxel/Clover_Tier1', 'width:96px;height:96px', 'icon lg sc-bob')}</div>` };
       const cash = D.cash.map(o => ({ id: 'cash' + o.amt, title: o.amt + ' Shillings', desc: o.bonus ? 'Bonus Shillings included' : 'A little head start', c1: '#ffe07a', c2: '#e8a01a', art: o.art, price: o.price, badge: o.bonus }));
@@ -86,7 +101,7 @@ const Store = {
     },
     onOpen(n, opts = {}) {
       const sc = n.querySelector('#st-main'); sc.style.scrollBehavior = 'auto'; sc.scrollTop = 0; sc.style.scrollBehavior = '';
-      Starter.tick();
+      Starter.tick(); Store.reveal(n);
       // from the HUD Starter Pack button: open, then glide straight down to the offer and pulse it
       if (opts.sec) setTimeout(() => {
         const t = n.querySelector('#ssec-' + opts.sec); if (!t) return;
@@ -102,7 +117,7 @@ const Store = {
     Snd.click(); this.item = o;
     const V = k => IMG(k, 'width:84px;height:84px', 'icon');
     const art = o.pk ? V(POTV[o.pk]) : id === 'starter' ? V('pk/gift_starter') : id === 'luck' ? V('voxel/Clover_Tier1') : id === 'potpack' ? V('voxel/UI_PotionBlue') : V(o.art);
-    $('#gp-item').innerHTML = `<div class="gp-art" style="--c1:${o.c1};--c2:${o.c2}">${art}</div><div class="gp-it">${T(o.title, { fs: 28, cls: 'l' })}<span class="gp-pr">${rbxIcon(24)}${T(commas(o.price), { fs: 24, tf: 'green' })}</span></div>`;
+    $('#gp-item').innerHTML = `<div class="gp-art" style="--c1:${o.c1};--c2:${o.c2}">${art}</div><div class="gp-it">${T(o.title, { fs: 28, cls: 'l' })}<span class="gp-pr">${rbxIcon(24)}${T(fmt(o.price), { fs: 24, tf: 'green' })}</span></div>`;
     $('#gp-list').innerHTML = PLAYERS.filter(p => !p.you).map((p, i) => `<div class="gp-row" style="--i:${i}">${avatar(p, 44)}${T(p.name, { fs: 22, cls: 'l gp-n' })}${skin('green', `${PK('gift', 26)}${T('Gift', { fs: 22 })}`, { btn: 1, cls: 'gp-go', attrs: `data-gp="${p.id}"` })}</div>`).join('');
     const pw = $('#p-store'), gp = $('#gift-pane');
     if (gp.classList.contains('in')) { const it = $('#gp-item'); it.classList.remove('swap'); void it.offsetWidth; it.classList.add('swap'); return; }
@@ -114,18 +129,55 @@ const Store = {
   },
   sendGift(pid, btn) {
     if (btn.classList.contains('disabled')) return;
-    const p = PLAYERS.find(x => x.id === pid), [x, y] = centerOf(btn); btn.classList.add('disabled');
+    const p = PLAYERS.find(x => x.id === pid), [x, y] = centerOf(btn), lbl = btn.querySelector('.t'); btn.classList.add('disabled', 'sent'); setT(lbl, 'Sent!');
     Snd.buy(); FX.confetti(x, y, ['#c070ff', '#ffffff', '#ffd54a', '#8aff2a'], 22, 150, .7);
-    Notify.toast({ kind: 'gift', title: 'Gift sent to ' + p.name + '!', sub: this.item.title, key: 'gift' });
-    setTimeout(() => this.ungift(), 500 / S.speed);
+    Notify.toast({ kind: 'gift', title: 'Gift sent to ' + p.name + '!', sub: this.item.title, key: 'gift' + pid });
+    // the pane stays open so several players can be gifted in a row; the button comes back after a moment
+    setTimeout(() => { btn.classList.remove('disabled', 'sent'); setT(lbl, 'Gift'); }, 1400 / S.speed);
+  },
+  // pop the cards in as they scroll into view (staggered per batch), like the reference shop
+  reveal(n) {
+    const sc = n.querySelector('#st-main'); if (!sc) return; if (this._io) this._io.disconnect();
+    const cards = [...sc.querySelectorAll('.rv')]; cards.forEach(c => c.classList.remove('rv-in'));
+    let batch = 0, t0 = 0;
+    this._io = new IntersectionObserver(es => {
+      const now = performance.now(); if (now - t0 > 120) batch = 0; t0 = now;
+      es.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left).forEach(e => {
+        const c = e.target; this._io.unobserve(c); setTimeout(() => { c.classList.add('rv-in'); Snd.tick(.5); }, (batch++ * 90 + 40) / S.speed);
+      });
+    }, { root: sc, threshold: .12 });
+    requestAnimationFrame(() => cards.forEach(c => this._io.observe(c)));
+  },
+  // rewarding, item-specific bursts instead of one generic confetti
+  fx(id, x, y, card) {
+    const o = this.items[id] || {};
+    if (card) { card.classList.remove('flashy'); void card.offsetWidth; card.classList.add('flashy'); }
+    FX.ring(x, y, '#ffffff', 220); FX.ring(x, y, '#ffd54a', 320);
+    if (id === 'luck') { FX.leaves(x, y, 22); FX.confetti(x, y, ['#8aff2a', '#ffd54a', '#ffffff', '#3b9c22'], 36, 200, .9); FX.float(x, y - 80, 'LUCK UP!', 'gold'); }
+    else if (o.liq) { FX.burst(x, y, { n: 20, col: [o.liq, '#ffffff', o.c1], shape: 'bubble', speed: [120, 420], ang: [-170, -10], size: [12, 26], life: [.8, 1.4], g: 80, drag: 1.2 }); FX.confetti(x, y, [o.liq, '#ffffff', o.c2], 26, 160, .7); }
+    else if (id === 'potpack') { FX.confetti(x, y, ['#8ae712', '#5fd0f2', '#c78af0', '#ffffff', '#ffd54a'], 46, 220, .9); FX.sparkle(x, y, 14); }
+    else if (id === 'starter') { FX.sparkle(x, y, 22, ['#ffffff', '#e7c5ff', '#ffd54a']); FX.confetti(x, y, ['#c070ff', '#ffd54a', '#ffffff', '#8aff2a'], 50, 240, 1); FX.shards(x, y, ['#ffd54a', '#ffffff'], 16); }
+    else FX.coins(x, y, 16), FX.confetti(x, y, ['#ffd54a', '#ffffff', '#ffb020'], 26, 170, .8);
+    FX.sparkle(x, y, 10);
   },
   buy(b) {
-    const [id, p] = b.dataset.rb.split('|'), [x, y] = centerOf(b); Snd.buy();
+    const [id, p] = b.dataset.rb.split('|'), [x, y] = centerOf(b); if (b.classList.contains('disabled')) return; Snd.buy();
     b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); setTimeout(() => b.classList.remove('pop'), 320);
-    FX.confetti(x, y, ['#ffd54a', '#8aff2a', '#ffffff', '#5fd0f2'], 22, 160, .7); FX.sparkle(x, y, 10);
+    const card = b.closest('.sc'); this.fx(id, x, y, card);
     const cash = STORE.cash.find(c => 'cash' + c.amt === id);
     if (cash) Fly.to('coin', x, y, $('#money'), { n: 6, onArrive: i => { if (i === 5) Cash.add(cash.v); } });
+    else if (id === 'luck') this.levelLuck(card);
     else Notify.toast({ kind: 'gift', title: 'Purchase complete!', sub: (this.items[id] || {}).title || 'Thanks for supporting the game', key: 'rbuy' });
+  },
+  // Server Luck: start the event for everyone, then swap the card for the next tier
+  levelLuck(card) {
+    const t = this.tierNow(); if (!t) return; Snd.fanfare && Snd.fanfare(Math.min(4, t.to === 8 ? 4 : 2));
+    G.luck = t.to; HUD.events();
+    Notify.event({ label: 'Server event', icon: t.icon, title: `Server Luck x${t.to}!`, sub: 'Everyone on the server · 15 minutes', c: t.to >= 8 ? 'purple' : t.to >= 4 ? 'gold' : 'green' });
+    setTimeout(() => {
+      const item = this.luckItem(); this.items.luck = item; const nn = html(this.wide(item, 'luck')); nn.classList.add('rv-in', 'swapin');
+      card.replaceWith(nn); FX.sparkle(...centerOf(nn), 12, ['#ffffff', '#fff3a0']);
+    }, 650 / S.speed);
   },
 };
 Panels.register(Store.def);

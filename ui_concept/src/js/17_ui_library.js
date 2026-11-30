@@ -21,7 +21,7 @@ const UI = {
   // current top notice (static, in flow): band, icon, label over title, inline sub / timer, accent hairline
   Notice(label, title, sub, color = 'gold', icon = '') { const acc = Notify.ACC[color] || Notify.ACC.gold; return `<div class="ui-notice" style="--tc:${acc}"><div class="tn-band">${icon ? `<div class="tn-ico">${icon}</div>` : ''}<div class="tn-txt">${label ? T(label.toUpperCase(), { fs: 15, cls: 'tn-l l' }) : ''}<div class="tn-row">${T(title, { fs: 30, cls: 'tn-t l' })}${sub ? `<span class="tn-sub">${T(sub, { fs: 18, tf: 'cream' })}</span>` : ''}</div></div><i class="tn-line"></i></div></div>`; },
   // chat banner (admin global / server message)
-  Chat(name, msg, scope = 'global') { return `<div class="ui-notice cb ${scope}"><div class="cb-band"><span class="cb-tag">${T(scope.toUpperCase(), { fs: 15 })}</span>${T(name, { fs: 26, cls: 'cb-n', tf: 'orange' })}${Notify.VERIFIED(30)}${T(msg, { fs: 26, cls: 'cb-m' })}</div></div>`; },
+  Chat(name, msg, scope = 'global') { return `<div class="ui-notice cb ${scope}"><div class="cb-band">${T(name, { fs: 30, cls: 'cb-n', tf: 'yellow' })}${Notify.VERIFIED(34)}${T(msg, { fs: 26, cls: 'cb-m', tf: 'pure' })}</div></div>`; },
   // small toast band
   Toast(title, sub, icon) { return `<div class="ui-notice"><div class="toast tns tk-green" style="position:relative;opacity:1;transform:none"><div class="srow1">${icon}<div class="ttxt">${T(title, { fs: 24 })}${sub ? T(sub, { fs: 16, tf: 'cream', cls: 'sub' }) : ''}</div></div><i class="tn-line"></i></div></div>`; },
 };

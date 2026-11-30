@@ -18,6 +18,8 @@
   --tf-blue:   linear-gradient(180deg, #c9f3ff 0%, #5fd0f2 45%, #2a8fd0 100%);
   --tf-purple: linear-gradient(180deg, #f1d0ff 0%, #c78af0 45%, #8f4fd0 100%);
   --tf-cream:  linear-gradient(180deg, #fff8e6 0%, #f6e7c2 55%, #e2c98f 100%);
+  --tf-yellow: linear-gradient(180deg, #ffec7a 0%, #f6cf2a 100%);
+  --tf-pure:   linear-gradient(#ffffff, #ffffff);
   --tf-muted:  linear-gradient(180deg, #d9d5c8 0%, #b8b2a2 100%);
   --tf-ink:    linear-gradient(180deg, #2a3350, #0b0f1d);
 

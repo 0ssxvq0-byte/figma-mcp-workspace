@@ -17,7 +17,7 @@ for f in glob.glob('assets/pk/*'): os.remove(f)   # this script owns the folder
 FLAT = {  # ui name: pack "2nd" file stem
  'close': 'X', 'plus': 'Plus', 'minus': 'Minus', 'info': 'Info', 'excl': 'Exclamation Mark', 'question': 'Question Mark', 'skip': 'Skip',
  'warn': 'Warning', 'person': 'Player', 'search': 'Magnifying Glass', 'lightning': 'Lighting', 'shield': 'Shield', 'lock': 'Lock',
- 'sword': 'Sword', 'clock': 'Clock', 'skull': 'Skull', 'crown': 'Crown', 'cart': 'Red Shopping Bag', 'heart': 'Heart',
+ 'sword': 'Sword', 'clock': 'Clock', 'skull': 'Skull', 'crown': 'Crown', 'cart': 'Red Shopping Bag', 'basket': 'Red Shopping Cart', 'heart': 'Heart',
  'star': 'Golden Star', 'music': 'Music ON', 'codes': 'Codes',
 }
 def find(stem):
@@ -44,6 +44,17 @@ def ramp(im, stops):
         for x in range(im.width):
             r, g, b, a = px[x, y]
             if a: px[x, y] = at((.299 * r + .587 * g + .114 * b) / 255) + (a,)   # luminance, so gold shades stay distinct
+    return im
+def rainbow(im):
+    # a hue sweep across the icon (top-left red to bottom-right violet), keeping the pack's own shading
+    im = im.copy(); px = im.load(); W, H = im.size
+    for y in range(H):
+        for x in range(W):
+            r, g, b, a = px[x, y]
+            if not a: continue
+            _, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+            h = ((x + y) / (W + H)) * .82
+            r, g, b = colorsys.hsv_to_rgb(h, min(1, .35 + s * .75), min(1, v * 1.12 + .06)); px[x, y] = (int(r * 255), int(g * 255), int(b * 255), a)
     return im
 def white(im):
     im = im.copy(); px = im.load()
@@ -92,7 +103,7 @@ out['coins4'] = pile([(4, 110, .46), (104, 110, .46), (54, 118, .46), (26, 44, .
 cl = load('Clover 1st')
 out['clover'] = (left(recolor(cl, shift=.03, sat=1.1, val=1.05)), 'Clover 1st, our green, leans left')
 out['clover2'] = (left(ramp(cl, [(.15, (150, 60, 0)), (.35, (232, 120, 12)), (.55, (255, 190, 30)), (.8, (255, 236, 120))])), 'Clover 1st, gold, leans left')
-out['clover3'] = (left(load('Purple Clover 1st')), 'Purple Clover 1st, leans left')
+out['clover3'] = (left(rainbow(cl)), 'Clover 1st, rainbow sweep, leans left')
 out['gift_starter'] = (load('Purple Gift 1st'), 'Purple Gift 1st, as is')   # Starter Pack icon: the pack's original tilted gift
 for k, (im, _) in out.items(): im.resize((192, 192), Image.LANCZOS).save(f'assets/pk/{k}.png', optimize=True)
 # potions: the pack "1st" potions traced into editable SVG

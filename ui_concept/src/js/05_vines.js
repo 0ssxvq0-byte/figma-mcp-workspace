@@ -22,7 +22,7 @@ function vineSVG(spec, rect) {
   let s0 = o.pos(...spec.from), s1 = o.pos(...spec.to);
   if (s1 <= s0) s1 += o.P;
   const len = s1 - s0, N = Math.ceil(len / 3), lam = spec.wave ?? 170, ph = r() * 6.28, ph2 = r() * 6.28;
-  const aOut = spec.out ?? 20, aIn = spec.in ?? 8, anchor = spec.anchor ?? 16, ramp = Math.min(80, len * .18);
+  const aOut = spec.out ?? 20, aIn = spec.in ?? 8, anchor = spec.anchor ?? 38, ramp = Math.min(80, len * .18);
   const pts = [];
   for (let i = 0; i <= N; i++) {
     const s = s0 + len * i / N, [x, y, nx, ny] = o.at(s);
@@ -76,7 +76,9 @@ function vinesFor(w, h, set = rndi(1, 5)) {
   let back = '', front = '';
   for (const spec of VSETS[set]) {
     const edgeLen = e => (e === 'top' || e === 'bottom') ? w : h;
-    const sp = { ...spec, from: [spec.from[0], spec.from[1] * edgeLen(spec.from[0])], to: [spec.to[0], spec.to[1] * edgeLen(spec.to[0])] };
+    // keep both ends away from the corners (rounded corners and header icons) so they always tuck in behind flat panel
+    const clampE = (e, f) => Math.min(.88, Math.max(.12, f)) * edgeLen(e);
+    const sp = { ...spec, from: [spec.from[0], clampE(spec.from[0], spec.from[1])], to: [spec.to[0], clampE(spec.to[0], spec.to[1])] };
     const v = vineSVG(sp, [0, 0, w, h]); back += v.back; front += v.front;
   }
   return { back: `<svg class="wv back" style="left:0;top:0">${back}</svg>`, front: `<svg class="wv front" style="left:0;top:0">${front}</svg>` };

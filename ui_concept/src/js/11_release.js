@@ -49,17 +49,20 @@ const Release = {
   },
   bulkTotal(dlg) {
     let n = 0, v = 0; dlg.querySelectorAll('.brow.on').forEach(r => { n += +r.dataset.q; v += +r.dataset.v; });
-    setT($('#btot .t', dlg), 'Release ' + n); setT($('#bamt .t', dlg), String(v));
+    setT($('#btot .t', dlg), 'Release ' + n); setT($('#bamt .t', dlg), fmt(v));
     dlg.querySelector('[data-bulk]').classList.toggle('off-state', n === 0);
   },
   bulkGo(dlg) {
+    if (dlg._released) return;   // one payout per batch: locked on the very first click, before the animation starts
     let n = 0, v = 0; const rows = [...dlg.querySelectorAll('.brow.on')]; rows.forEach(r => { n += +r.dataset.q; v += +r.dataset.v; });
     if (!n) { Notify.toast({ kind: 'info', title: 'Nothing selected', sub: 'Tick the creatures you want to release' }); return; }
-    const b = dlg.querySelector('[data-bulk]'); const [x, y] = centerOf(b); Snd.release(); FX.leaves(x, y, 16); FX.sparkle(x, y, 12, ['#b8f82e', '#fff']);
+    dlg._released = true; const b = dlg.querySelector('[data-bulk]'); b.classList.add('disabled', 'off-state'); b.removeAttribute('data-bulk'); dlg.querySelectorAll('.brow').forEach(r => r.style.pointerEvents = 'none');
+    const [x, y] = centerOf(b); Snd.release(); FX.leaves(x, y, 16); FX.sparkle(x, y, 12, ['#b8f82e', '#fff']);
     rows.forEach((r, i) => setTimeout(() => { const [rx, ry] = centerOf(r); FX.leaves(rx, ry, 5); r.classList.add('gone'); }, i * 90 / S.speed));
-    setTimeout(() => { Overlay.hide(); Cash.add(v); Notify.toast({ kind: 'ok', title: `Released ${n} creatures`, sub: `+${v} Shillings · Field Guide entries kept`, icon: 'voxel/Seedling' }); HUD.setBio(G.bio + 2); }, (rows.length * 90 + 380) / S.speed);
+    setTimeout(() => { Overlay.hide(); Cash.add(v); Notify.toast({ kind: 'ok', title: `Released ${n} creatures`, sub: `+${fmt(v)} Shillings · Field Guide entries kept`, icon: 'voxel/Seedling' }); HUD.setBio(G.bio + 2); }, (rows.length * 90 + 380) / S.speed);
   },
-  confirm(dlg, sp, worth) {
+  confirm(dlg, sp, worth, kind, btn) {
+    if (dlg._released) return; dlg._released = true; if (btn) { btn.classList.add('disabled', 'off-state'); btn.removeAttribute('data-confirm'); }
     const tile = dlg.querySelector('.rel-tile'), [x, y] = centerOf(tile); Snd.release();
     this.flyAway(dlg, sp, worth);
   },

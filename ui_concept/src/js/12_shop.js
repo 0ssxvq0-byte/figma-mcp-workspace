@@ -7,13 +7,12 @@
 const SHOP_W = 1158, SHOP_H = 642;
 const BD_PRICE = { bog: 49, canyon: 79, dunes: 29, pines: 39, lagoon: 59, moonlit: 69, sunset: 79, aurora: 79, cavern: 49 };
 const FXC = {   // per-theme ambient particle recipes. (sys, prefill, front) -> spawns one particle
-  day: { rate: 6, make(s, pre, f) { if (Math.random() < .12) return s.burst(rnd(0, SHOP_W), pre ? rnd(0, SHOP_H) : -10, { n: 1, col: ['#6ada12', '#b8f82e', '#3b9c22'], shape: 'leaf', speed: [20, 50], ang: [60, 110], size: [7, 12], life: [6, 9], g: 14, sway: 36, vr: 2.4 });
-      s.burst(rnd(0, SHOP_W), pre ? rnd(0, SHOP_H) : SHOP_H + 10, { n: 1, col: ['rgba(255,238,160,.9)', 'rgba(255,255,220,.8)'], shape: 'glow', speed: [10, 28], ang: [-80, -20], size: [5, 12 * (f ? 1.4 : 1)], life: [6, 10], g: -3, sway: 12, fade: 'inout', blend: 'lighter' }); } },
-  night: { rate: 3.2, make(s, pre, f) { s.burst(rnd(0, SHOP_W), rnd(60, SHOP_H), { n: 1, col: ['rgba(214,255,120,.95)', 'rgba(170,255,160,.9)'], shape: 'firefly', speed: [6, 26], ang: [0, 360], size: [4, f ? 9 : 7], life: [5, 10], g: 0, sway: 46, swayF: 1.1, fade: 'inout', tw: 3, blend: 'lighter' }); } },
-  snow: { rate: 16, make(s, pre, f) { s.burst(rnd(-20, SHOP_W + 20), pre ? rnd(0, SHOP_H) : -16, { n: 1, col: ['rgba(255,255,255,.9)', 'rgba(230,245,255,.8)'], shape: Math.random() < .12 ? 'flake' : 'dot', speed: [26, 54], ang: [78, 102], size: f ? [6, 10] : [3, 7], life: [7, 11], g: 10, sway: 30, swayF: 1.2, vr: 1, fade: 'inout' }); } },
-  toxic: { rate: 60, make(s, pre, f) { if (Math.random() < .045) return s.burst(rnd(0, SHOP_W), SHOP_H + 10, { n: 1, col: ['rgba(190,255,90,.9)'], shape: 'bubble', speed: [30, 80], ang: [-100, -80], size: [10, 26], life: [2, 4.5], g: -14, sway: 20, fade: 'inout' });
-      s.burst(rnd(0, SHOP_W + 360), pre ? rnd(0, SHOP_H) : -30, { n: 1, col: ['rgba(200,255,110,.8)', 'rgba(160,240,80,.7)'], shape: 'rain', speed: [800, 1000], ang: [72, 76], size: [3, f ? 5 : 4], life: [.7, 1], g: 0 }); } },
-  blossom: { rate: 9, make(s, pre, f) { s.burst(rnd(-30, SHOP_W), pre ? rnd(0, SHOP_H) : -14, { n: 1, col: ['#ffb3d1', '#ff8fbd', '#ffd6e6', '#fff0f6'], shape: 'petal', speed: [34, 80], ang: [28, 70], size: [8, f ? 17 : 13], life: [6, 10], g: 22, sway: 54, swayF: 1.6, vr: 2.2, fade: 'inout' }); } },
+  // ambient recipes: only what reads well behind the cards. No glow motes, fireflies, bubbles or petals.
+  day: { rate: 3.5, make(s, pre, f) { s.burst(rnd(0, SHOP_W), pre ? rnd(0, SHOP_H) : -10, { n: 1, col: ['#6ada12', '#b8f82e', '#3b9c22'], shape: 'leaf', speed: [20, 50], ang: [60, 110], size: [7, 12], life: [6, 9], g: 14, sway: 36, vr: 2.4 }); } },
+  night: { rate: 0, make() { } },
+  snow: { rate: 9, make(s, pre, f) { s.burst(rnd(-20, SHOP_W + 20), pre ? rnd(0, SHOP_H) : -20, { n: 1, col: ['rgba(255,255,255,.95)', 'rgba(220,240,255,.9)'], shape: 'crystal', speed: [24, 50], ang: [78, 102], size: [11, 20], life: [8, 12], g: 8, sway: 34, swayF: 1.1, vr: 1.6, fade: 'inout' }); } },
+  toxic: { rate: 60, make(s, pre, f) { s.burst(rnd(0, SHOP_W + 360), pre ? rnd(0, SHOP_H) : -30, { n: 1, col: ['rgba(200,255,110,.8)', 'rgba(160,240,80,.7)'], shape: 'rain', speed: [800, 1000], ang: [72, 76], size: [3, 4], life: [.7, 1], g: 0 }); } },
+  blossom: { rate: 0, make() { } },
 };
 
 const Shop = {
@@ -25,7 +24,7 @@ const Shop = {
     return pool.map(it => ({ ...it, stock: it.bd ? 1 : rndi(1, 6) }));
   },
   def: {
-    id: 'keeper', color: 'red', title: "Keeper's Shop", titleSize: 50, icon: 'voxel/Decor_Fern', hud: 'tab-shop', cls: 'shopp', h: 740, top: 176,
+    id: 'keeper', color: 'red', title: "Keeper's Shop", icon: 'voxel/Decor_Fern', hud: 'tab-shop', cls: 'shopp', h: 740, top: 176,
     head: `<div class="shop-timer"><span id="sh-label">${T('New stock in', { fs: 26 })}</span><span id="sh-time">${T('3m 51s', { fs: 30, tf: 'gold' })}</span></div>`,
     build() { return Shop.html(); },
     init(n) { Shop.bind(n); },
@@ -34,7 +33,7 @@ const Shop = {
   },
   html() {
     return `<div class="tl tl-day"><div class="shaft s1"></div><div class="shaft s2"></div><div class="shaft s3"></div></div>
-      <div class="tl tl-night"><div class="stars"></div></div><div class="tl tl-snow"><div class="fog f1"></div><div class="fog f2"></div></div><div class="tl tl-toxic"></div><div class="tl tl-blossom"></div>
+      <div class="tl tl-night"><i class="moon"></i><div class="stars">${[[46, 30, 0], [128, 62, .8], [210, 26, 1.6], [92, 112, 2.2], [262, 92, .4], [330, 44, 1.2], [168, 142, 2.8], [18, 98, 1.9]].map(([x, y, d]) => `<i style="left:${x}px;top:${y}px;--d:${d}s"></i>`).join('')}</div></div><div class="tl tl-snow"><div class="fog f1"></div><div class="fog f2"></div></div><div class="tl tl-toxic"></div><div class="tl tl-blossom"></div>
       <canvas class="shopcv back" width="${SHOP_W}" height="${SHOP_H}"></canvas>
       <div class="shop-in">
         <div class="shop-tabs stg">${[['rotating', 'Rotating'], ['bd', 'Backdrops']].map(([id, l]) => skin(id === 'rotating' ? 'green' : 'green', T(l, { fs: 28 }), { btn: 1, cls: 'tab' + (id === 'rotating' ? ' on' : ''), attrs: `data-stab="${id}"` })).join('')}
@@ -42,20 +41,9 @@ const Shop = {
         <div class="shop-grid" id="shop-grid"></div></div>
       <canvas class="shopcv front" width="${SHOP_W}" height="${SHOP_H}"></canvas>`;
   },
+  // only the night sky has an ornament: a crescent moon and a few stars resting above the top-left of the frame
   decoHTML() {
-    const r = rngSeed(11); let cap = '', piles = '', drips = '', stars = '';
-    // lumpy snow cap: a union of circles along the top edge (the svg gets the shared ink outline filter)
-    // smooth snow drift along the top edge + icicles + soft mounds in the bottom corners
-    cap = `<path d="M150 8 C190 -10 230 -8 270 4 C320 -14 380 -6 430 4 C490 -12 560 -8 620 4 C690 -14 760 -6 830 4 C900 -12 970 -8 1040 4 C1090 -8 1130 -6 1162 6 V16 H150Z" fill="#f4faff" stroke="${'#0b0f1d'}" stroke-width="3.5" stroke-linejoin="round"/><path d="M158 12 H1158" stroke="#cfe3f5" stroke-width="5" stroke-linecap="round"/>`;
-    for (const x of [640, 700, 790, 880, 960, 1060, 1120]) cap += `<path d="M${x} 14 L${x + 9} 14 L${x + 4.5} ${26 + (x % 5) * 5}Z" fill="#d6ecff" stroke="#0b0f1d" stroke-width="2.5" stroke-linejoin="round"/>`;
-    piles = `<path d="M-14 690 C-10 660 24 650 56 662 C90 656 118 670 130 690Z" fill="#f4faff" stroke="#0b0f1d" stroke-width="3.5"/><path d="M1182 690 C1178 660 1144 650 1112 662 C1078 656 1050 670 1038 690Z" fill="#f4faff" stroke="#0b0f1d" stroke-width="3.5"/>`;
-    for (let i = 0; i < 11; i++) { const x = 70 + i * 100 + (r() * 36 | 0), len = 22 + (r() * 38 | 0); drips += `<g class="drip" style="--d:${(r() * 2).toFixed(2)}s"><path d="M${x} 678 h20 v${len} a10 10 0 0 1 -20 0z" fill="#8aff2a" stroke="#0b0f1d" stroke-width="3.5" stroke-linejoin="round"/><rect x="${x + 4}" y="684" width="4" height="${len - 8}" fill="#d8ffa0" opacity=".7"/></g>`; }
-    for (let i = 0; i < 18; i++) stars += `<path class="tw" style="--d:${(r() * 3).toFixed(2)}s" d="M${(r() * 1100 + 30) | 0} ${(r() * 60 - 46) | 0} l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2z" fill="#fff"/>`;
-    return `<div class="deco d-snow"><svg width="1168" height="684" style="position:absolute;left:0;top:0;overflow:visible">${cap}${piles}</svg></div>
-      <div class="deco d-toxic"><svg width="1168" height="760" style="position:absolute;left:0;top:0;overflow:visible">${drips}</svg></div>
-      <div class="deco d-night"><svg width="1168" height="140" style="position:absolute;left:0;top:0;overflow:visible">${stars}<circle cx="1060" cy="-16" r="30" fill="#eef4ff" stroke="#0b0f1d" stroke-width="4"/><circle cx="1074" cy="-24" r="26" fill="#2a3f78"/></svg></div>
-      <div class="deco d-blossom"><svg width="520" height="120" style="position:absolute;left:150px;top:-44px;overflow:visible"><path d="M0 30 C120 6 220 40 380 8" fill="none" stroke="#0b0f1d" stroke-width="12" stroke-linecap="round"/><path d="M0 30 C120 6 220 40 380 8" fill="none" stroke="#7a4a2a" stroke-width="7" stroke-linecap="round"/>
-        ${[[60, 20], [130, 22], [200, 34], [270, 28], [340, 10], [100, 8], [240, 18]].map(([x, y]) => `<g transform="translate(${x} ${y})" stroke="#0b0f1d" stroke-width="3"><circle r="13" fill="#ffb3d1"/><circle r="5" fill="#fff3a0" stroke="none"/></g>`).join('')}</svg></div>`;
+    return `<div class="deco d-night"><i class="moon"></i>${[[96, -40, 0], [236, -52, 1], [270, -18, 2.1], [66, -8, 1.4], [330, -44, .6]].map(([x, y, d]) => `<i class="nstar" style="left:${x}px;top:${y}px;--d:${d}s"></i>`).join('')}</div>`;
   },
   bind(n) {
     const pw = n, panel = n.querySelector('.panel');
@@ -82,7 +70,6 @@ const Shop = {
   startFx() {
     const c = FXC[G.theme]; if (!c || !G.settings.particles) return;
     this.sysB.setAmbient({ rate: c.rate, prefill: c.rate * 2.2, spawn: (s, pre) => c.make(s, pre, false) });
-    this.sysF.setAmbient({ rate: c.rate * .3, prefill: c.rate * .5, spawn: (s, pre) => c.make(s, pre, true) });
   },
   stopFx() { [this.sysB, this.sysF].forEach(s => { if (s) { s.setAmbient(null); s.clear(); } }); },
   setTheme(name) {
@@ -91,7 +78,6 @@ const Shop = {
     if (Panels.cur === 'keeper') {
       const c = FXC[name];   // existing particles keep drifting out, the new recipe takes over
       this.sysB.setAmbient({ rate: c.rate, prefill: c.rate * 1.2, spawn: (s, pre) => c.make(s, pre, false) });
-      this.sysF.setAmbient({ rate: c.rate * .3, prefill: c.rate * .3, spawn: (s, pre) => c.make(s, pre, true) });
       this.render(false);
     }
   },

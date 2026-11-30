@@ -61,8 +61,6 @@
 /* ---- watermarks (My Terrarium house, Daily Rewards calendar) ---- */
 .tabhouse { position: absolute; left: 50%; top: 50%; width: 124px; height: 124px; transform: translate(-50%, -50%); z-index: 2; pointer-events: none; opacity: .2;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 6L98 50H86V94H14V50H2Z' fill='%23fff'/%3E%3C/svg%3E") center / contain no-repeat; }
-#btn-daily .dwm { position: absolute; left: 44%; top: 50%; width: 190px; height: 190px; margin: -95px 0 0 -95px; z-index: 1; pointer-events: none; opacity: .24; transform: scaleX(-1) rotate(-6deg); filter: grayscale(.6) brightness(1.4); }
-#btn-daily .dwm .pk { width: 100%; height: 100%; filter: none; }
 #btn-daily .content > .t { position: relative; z-index: 3; }
 
 /* people who ask for less motion get instant, still-clear feedback */
@@ -93,3 +91,80 @@
 .lib-icons { display: grid; grid-template-columns: repeat(14, 1fr); gap: 6px 4px; } .lib-ic { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .lib-store { gap: 16px; align-items: flex-start; } .lib-store .sc { width: 250px; height: 250px; }
 .lib-store .sc-top { padding-top: 8px; }
+
+.ui-notice.cb .cb-band { width: 100%; padding: 0 120px; }
+
+/* ======================= round 16: watermark, guide tilt, ambient life ======================= */
+/* Daily Rewards: a big faint calendar leaning back in 3D, text NOT mirrored */
+#btn-daily { overflow: visible; }
+#btn-daily .dwm { position: absolute; left: 40%; top: 56%; width: 330px; height: 330px; margin: -165px 0 0 -165px; z-index: 1; pointer-events: none; opacity: .36;
+  transform: perspective(520px) rotateX(46deg) rotateZ(-10deg); transform-origin: 50% 60%; -webkit-mask: linear-gradient(90deg, #000 70%, transparent); mask: linear-gradient(90deg, #000 78%, transparent); filter: saturate(.5); }
+#btn-daily .dwm .pk { width: 100% !important; height: 100% !important; filter: none; animation: dwmf calc(6s / var(--spd)) ease-in-out infinite; }
+@keyframes dwmf { 50% { transform: translateY(-6px); } }
+#btn-daily .skin { overflow: hidden; }
+/* Field Guide icon tilts too */
+#tile-guide .pk { transform: translateX(-50%) rotate(-9deg); transform-origin: 50% 80%; }
+#tile-guide:hover .pk { transform: translateX(-50%) rotate(-5deg) scale(1.07) translateY(-3px); }
+.phead-icon { z-index: 14; }
+
+/* ---- every panel breathes: header icon floats, bars shimmer, a few motes drift up behind the content ---- */
+.pw.open .phead-icon .pk, .pw.open .phead-icon .icon { animation: hdrfloat calc(4.6s / var(--spd)) ease-in-out 1.2s infinite; }
+@keyframes hdrfloat { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-5px) rotate(-3deg); } }
+.bar > .fill { position: relative; overflow: hidden; }
+.bar > .fill::after { content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 40%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent); animation: barsheen calc(3.6s / var(--spd)) ease-in-out infinite; }
+@keyframes barsheen { 0% { left: -40%; } 60%, 100% { left: 140%; } }
+.pw .body-studs::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5; background-repeat: no-repeat;
+  background-image: radial-gradient(circle, rgba(220,255,160,.8) 0 2.5px, transparent 3px), radial-gradient(circle, rgba(255,255,255,.7) 0 2px, transparent 2.5px), radial-gradient(circle, rgba(220,255,160,.7) 0 3px, transparent 3.5px), radial-gradient(circle, rgba(255,255,255,.6) 0 2px, transparent 2.5px);
+  background-size: 16px 16px, 12px 12px, 18px 18px, 12px 12px; background-position: 12% 110%, 38% 110%, 66% 110%, 88% 110%; animation: motes calc(9s / var(--spd)) linear infinite; }
+@keyframes motes { 0% { background-position: 12% 110%, 38% 130%, 66% 120%, 88% 140%; opacity: 0; } 15% { opacity: .55; } 100% { background-position: 18% -10%, 34% -14%, 70% -8%, 84% -12%; opacity: 0; } }
+/* Daily Rewards: cards float in a wave, the claimable one glints, icons bob */
+.pw.open .dcard { animation: dcfloat calc(4.4s / var(--spd)) ease-in-out infinite; animation-delay: calc(var(--i, 0) * -.55s / var(--spd)); }
+@keyframes dcfloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -3px; } }
+.pw.open .dcard .dico .icon, .pw.open .dcard .dico .pk { animation: dcbob calc(3.2s / var(--spd)) ease-in-out infinite; animation-delay: calc(var(--i, 0) * -.4s / var(--spd)); }
+@keyframes dcbob { 50% { transform: translateY(-5px) scale(1.04); } }
+.dcard.ready::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.4) 50%, transparent 70%); background-size: 250% 100%; animation: dgl calc(2.8s / var(--spd)) ease-in-out infinite; }
+@keyframes dgl { 0% { background-position: 150% 0; } 60%, 100% { background-position: -50% 0; } }
+.streak .pk, .streak .icon { animation: dcbob calc(2.6s / var(--spd)) ease-in-out infinite; }
+/* Field Guide: cells glint in a wave, the detail art floats and turns */
+.pw.open .gc:not(.unk) .icon { animation: dcbob calc(3.6s / var(--spd)) ease-in-out infinite; animation-delay: calc(var(--g, 0) * -.3s); }
+.gc:not(.unk):nth-child(3n) .icon { animation-delay: -1.2s; } .gc:not(.unk):nth-child(3n+1) .icon { animation-delay: -2.4s; }
+.pw.open .gdet .icon, .pw.open #g-det .icon { animation: gfloat calc(4s / var(--spd)) ease-in-out infinite; }
+@keyframes gfloat { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-8px) rotate(2deg); } }
+/* Rebirth: the big number pulses, rewards drift, the button breathes */
+.pw.open .rb-num { animation: rbpulse calc(2.4s / var(--spd)) ease-in-out infinite; }
+@keyframes rbpulse { 50% { transform: scale(1.05); } }
+.pw.open .rb-rw { animation: dcfloat calc(4.6s / var(--spd)) ease-in-out infinite; }
+.pw.open .rb-act .skin { animation: rbbreath calc(2.2s / var(--spd)) ease-in-out infinite; }
+@keyframes rbbreath { 50% { filter: brightness(1.12); transform: scale(1.015); } }
+/* Settings: icons idle, ON toggles breathe, slider thumbs nudge */
+.pw.open .srw .fi, .pw.open .srw .pk, .pw.open .srw .icon { animation: dcbob calc(3.8s / var(--spd)) ease-in-out infinite; }
+.pw.open .srw:nth-child(2n) .pk, .pw.open .srw:nth-child(2n) .icon { animation-delay: -1.6s; }
+.pw.open .tgl.on { animation: tglbreath calc(2.8s / var(--spd)) ease-in-out infinite; }
+@keyframes tglbreath { 50% { box-shadow: inset 0 3px 5px rgba(0,0,0,.4), 0 0 10px rgba(150,255,60,.35); } }
+/* Upgrades / Eggs / hub / Admin: rows and tiles settle with a slow staggered bob */
+.pw.open .srow .swell .icon, .pw.open .egi .icon, .pw.open .crow .icon { animation: dcbob calc(4s / var(--spd)) ease-in-out infinite; }
+.pw.open .srow:nth-child(2n) .swell .icon, .pw.open .egi:nth-child(2n) .icon { animation-delay: -2s; }
+
+/* ---- idle life on the screens that were still (matched to the real markup) ---- */
+.pw.open .egs .icon { animation: dcbob calc(3.6s / var(--spd)) ease-in-out infinite; }
+.pw.open .egs:nth-child(2n) .icon { animation-delay: -1.2s; } .pw.open .egs:nth-child(3n) .icon { animation-delay: -2.4s; }
+.pw.open .egs.sel .icon, .pw.open .egs.on .icon { animation-duration: calc(2.2s / var(--spd)); }
+.pw.open .egd .icon { animation: gfloat calc(3.6s / var(--spd)) ease-in-out infinite; }
+.pw.open .gcs .icon:not(.sil) { animation: dcbob calc(3.8s / var(--spd)) ease-in-out infinite; }
+.pw.open .gc:nth-child(3n) .gcs .icon { animation-delay: -1.3s; } .pw.open .gc:nth-child(3n+1) .gcs .icon { animation-delay: -2.5s; }
+.pw.open .gd-tile .icon { animation: gfloat calc(3.4s / var(--spd)) ease-in-out infinite; }
+.pw.open .gd-tile .glow2 { animation: dcpulse calc(3s / var(--spd)) ease-in-out infinite; }
+@keyframes dcpulse { 50% { opacity: .55; transform: scale(1.12); } }
+.pw.open .swell .icon { animation: dcbob calc(3.4s / var(--spd)) ease-in-out infinite; }
+.pw.open .srow:nth-child(2n) .swell .icon { animation-delay: -1.7s; } .pw.open .srow .swell .glow { animation: dcpulse calc(3.2s / var(--spd)) ease-in-out infinite; }
+.pw.open .sprice .icon { animation: coinwob calc(2.6s / var(--spd)) ease-in-out infinite; } @keyframes coinwob { 50% { transform: rotate(-8deg) scale(1.08); } }
+/* admin: chips float, section icons nod, the player list breathes, the shield bobs */
+.pw.open .achip .icon { animation: dcbob calc(3.4s / var(--spd)) ease-in-out infinite; } .pw.open .achip:nth-child(2n) .icon { animation-delay: -1.7s; }
+.pw.open .asec-h .pk { animation: dcbob calc(4.2s / var(--spd)) ease-in-out infinite; } .pw.open .asec:nth-child(2n) .asec-h .pk { animation-delay: -2.1s; }
+.pw.open .abc-top > .pk { animation: megaph calc(3.6s / var(--spd)) ease-in-out infinite; } @keyframes megaph { 0%, 80%, 100% { transform: rotate(0); } 86% { transform: rotate(-12deg) scale(1.08); } 93% { transform: rotate(6deg); } }
+.pw.open .apr.on .apr-ck, .pw.open .apr.on { animation: aprglow calc(2.6s / var(--spd)) ease-in-out infinite; } @keyframes aprglow { 50% { filter: brightness(1.12); } }
+.pw.open .aswitch i { animation: dcpulse calc(3s / var(--spd)) ease-in-out infinite; }
+.pw.open .avt { animation: dcbob calc(4s / var(--spd)) ease-in-out infinite; } .pw.open .apr:nth-child(2n) .avt { animation-delay: -2s; }
+/* settings / hub: sliders breathe, rows keep their icons alive (done above), the header ring drifts */
+.pw.open .sk, .pw.open .mk { animation: knobhint calc(5s / var(--spd)) ease-in-out infinite; } @keyframes knobhint { 0%, 90%, 100% { translate: 0 0; } 94% { translate: 0 -2px; } }
+@media (prefers-reduced-motion: reduce) { .pw.open * { animation-duration: 1ms !important; animation-iteration-count: 1 !important; } }

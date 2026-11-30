@@ -44,3 +44,7 @@ Open **Component Library** in the test sidebar to see all of them live.
 | Settings reaction | A toggled row flashes green for ~0.5s (neutral dip when turned off); Cute Creatures pops low-poly hearts, Environment Animation pops leaves, PvP pops red sparks | Tween the row `UIStroke` transparency + a short `ParticleEmitter:Emit` |
 | Starter timer | Plain tilted text, no pill: top-right of the HUD pack and of the Store card | `TextLabel` Rotation 8 to 10 |
 
+| Chat banner (round 16) | Wide dark band fading out at both ends, no tag: sender name (yellow, bold, thick black stroke), sharp-cornered tilted blue verified badge, message in pure white (thin stroke) | `Frame` with horizontal `UIGradient` on transparency; badge `ImageLabel` Rotation 9 |
+| Server Luck tiers | One card that levels up: buying starts the event for everyone, then the card swaps to the next tier (x1>x2 green, x2>x4 gold, x4>x8 rainbow). Prices 49 / 149 / 440 Robux. No gift button | `STORE.luck` table; server increments the shared luck value and replicates it |
+| Tutorial steps | `TUTORIAL.steps` in `src/js/20_tutorial.js`: kinds card / world / ui, each with title, text, target selector, side. Add a step by adding one object | ModuleScript table of steps read by one TutorialController |
+| Bulk release lock | Release locks on the first click (flag + button disabled + rows frozen) so one batch pays once | Set a per-batch debounce flag before awarding |

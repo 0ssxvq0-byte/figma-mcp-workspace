@@ -201,7 +201,7 @@ const Welcome = {
         <div class="wb-amt">${IMG('voxel/Shillings_Tier2', 'width:84px;height:84px')}<span id="wb-n">${T('0', { fs: 78, tf: 'gold' })}</span></div>
         <div class="wb-btns">${skin('green', T('Collect', { fs: 46 }), { btn: 1, cls: 'wbb', attrs: 'data-col="1"' })}${skin('gold', `${T('Collect x2', { fs: 38 })}${rbxIcon(30)}${T('49', { fs: 36 })}`, { btn: 1, cls: 'wbb', attrs: 'data-col="2"' })}</div></div></div>`);
     Overlay.show(dlg, { closable: false }); dlg.querySelectorAll('.stg').forEach((e, i) => e.style.setProperty('--i', i)); Snd.open();
-    setTimeout(() => countTo($('#wb-n .t', dlg), 0, amt, 1500, commas), 400 / S.speed);
+    setTimeout(() => countTo($('#wb-n .t', dlg), 0, amt, 1500, fmt), 400 / S.speed);
     let tk = 0; const lp = Loop.add(dt => { tk += dt; if (tk > .07) { tk = 0; Snd.tick(Math.random()); } }); setTimeout(() => Loop.del(lp), 1500 / S.speed);
     dlg.addEventListener('click', e => { const b = e.target.closest('[data-col]'); if (!b) return; const mult = +b.dataset.col, [x, y] = centerOf(b); Snd.claim(); FX.coins(x, y, 14); Overlay.hide(); Fly.to('coin', x, y, $('#money'), { n: 8, onArrive: i => { if (i === 7) Cash.add(amt * mult); } }); });
   },
