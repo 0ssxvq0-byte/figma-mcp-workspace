@@ -135,3 +135,8 @@
 
 /* notices read centred: label over title, both centred on the band */
 .tn-txt { align-items: center; text-align: center; } .tn-row { justify-content: center; } .tn-band { gap: 18px; }
+/* chat banner: compact, fades in sliding down from the top, leaves faster sliding back up */
+.banner.cb .cb-band { width: auto; max-width: 980px; padding: 0 120px; }
+.banner.tn.cb { opacity: 0; transform: translateY(-46px); transition: opacity calc(320ms / var(--spd)) var(--e-out), transform calc(420ms / var(--spd)) var(--e-spring); }
+.banner.tn.cb.in { opacity: 1; transform: none; }
+.banner.tn.cb.out { opacity: 0; transform: translateY(-40px); transition: opacity calc(170ms / var(--spd)) ease-in, transform calc(200ms / var(--spd)) var(--e-in); }

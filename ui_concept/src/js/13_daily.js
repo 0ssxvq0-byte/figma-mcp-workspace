@@ -15,7 +15,7 @@ const DAYS = [
 const Daily = {
   state(d) { return G.daily.claimed.includes(d.n) ? 'claimed' : d.n <= G.daily.day ? 'ready' : 'locked'; },
   def: {
-    id: 'daily', color: 'blue', title: 'Daily Rewards', iconHTML: FI.calendar(146), hud: 'btn-daily',
+    id: 'daily', color: 'blue', title: 'Daily Rewards', iconHTML: FI.calendar(146), hud: 'btn-daily', headBg: `<span class="dwm2">${PK('calendar', 260)}</span>`,
     head: `<div class="streak">${IMG('voxel/Decor_Fern', 'width:46px;height:46px')}<span id="d-streak">${T('3 day streak', { fs: 28 })}</span></div>
            <div class="skin gold btn claimall" data-claimall="1"><i class="shine"></i><div class="content">${T('CLAIM ALL', { fs: 34 })}</div></div>`,
     build() { return '<div id="dgrid"></div>'; },

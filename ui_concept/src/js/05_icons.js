@@ -426,7 +426,8 @@ function box(x0, y0, z0, x1, y1, z1, c, o = {}) {
   const t = { top: c[0], front: c[1], right: c[3], ...(o.tone || {}) }, w = x1 - x0, h = y1 - y0, d = z1 - z0, A = k => (o[k] ? o[k](k === 'right' ? d : w, k === 'top' ? d : h) : ''), lite = (col, k) => mixHex(col, '#ffffff', k);
   let s = fc([x1, y1, z1], [0, 0, -1], [0, -1, 0], d, h, t.right, A('right') + `<rect width="${d}" height="1.3" fill="${lite(t.right, .16)}"/><rect x="${d - 1.3}" width="1.3" height="${h}" fill="${mixHex(t.right, '#000000', .18)}"/>`);
   s += fc([x0, y1, z1], [1, 0, 0], [0, -1, 0], w, h, t.front, A('front') + `<rect width="${w}" height="1.4" fill="${lite(t.front, .38)}"/><rect width="1.4" height="${h}" fill="${lite(t.front, .24)}"/>`);
-  s += fc([x0, y1, z1], [1, 0, 0], [0, 0, -1], w, d, t.top, `<rect width="${w}" height="${d}" fill="${t.top}"/>` + (o.top ? o.top(w, d) : '') + `<rect width="${w}" height="1.3" fill="${lite(t.top, .55)}"/><rect width="1.3" height="${d}" fill="${lite(t.top, .4)}"/>`);
+  if (V3.p < 0) s += fc([x0, y0, z1], [1, 0, 0], [0, 0, -1], w, d, mixHex(t.top, '#000000', .12), (o.top ? o.top(w, d) : '') + `<rect y="${d - 1.3}" width="${w}" height="1.3" fill="${mixHex(t.top, '#000000', .3)}"/>`);   // seen from below: the underside shows
+  else s += fc([x0, y1, z1], [1, 0, 0], [0, 0, -1], w, d, t.top, `<rect width="${w}" height="${d}" fill="${t.top}"/>` + (o.top ? o.top(w, d) : '') + `<rect width="${w}" height="1.3" fill="${lite(t.top, .55)}"/><rect width="1.3" height="${d}" fill="${lite(t.top, .4)}"/>`);
   const pts = []; for (const x of [x0, x1]) for (const y of [y0, y1]) for (const z of [z0, z1]) pts.push(V3.P([x, y, z]));
   return roundBox({ s, p: pts }, o.r ?? 3.4);
 }
@@ -589,7 +590,7 @@ const withView = (a, p, fn) => { const o = [V3.a, V3.p]; V3.a = a * Math.PI / 18
 // flat 2D Robux mark with a clean outline (Store): white ring, dark gap, white centre with a square hole
 ICON_DEFS.robux_flat = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 131"><path d="${IP.hex(60, 65.5, 60, 9)}" fill="#ffffff" stroke="#1b1f2a" stroke-width="6" stroke-linejoin="round"/><path d="${IP.hex(60, 65.5, 45, 7)}" fill="#1b1f2a"/><path d="${IP.hex(60, 65.5, 38, 6)}" fill="#ffffff"/><rect x="48" y="53.5" width="24" height="24" fill="#1b1f2a"/></svg>`;
 // Field Guide tile: the book pitched up at a slight 3D angle (front large, top and right side showing)
-ICON_DEFS.book_guide = () => withView(-24, 20, () => BOOK3({}));
+ICON_DEFS.book_guide = () => withView(-24, -18, () => BOOK3({}));   // pitched up: the bottom edge comes toward you
 const ICON_SVG = {};
 function iconSVG(name) {
   if (ICON_SVG[name]) return ICON_SVG[name];

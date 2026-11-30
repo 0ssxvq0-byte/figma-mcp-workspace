@@ -16,38 +16,78 @@ const SCENE = {   // palettes for the six diorama layers, per rarity
 };
 const FOIL = { common: 0, uncommon: .35, rare: .6, epic: .78, legendary: .85, mythic: .9 };
 
-// ---- procedural diorama layers (SVG strings, 464 x 374 window) ----------------------------------
-function dioSky(p, rar) {
-  const id = 'ds' + (svgUid++), r = rngSeed(rar.length * 17);
-  const dark = rar === 'mythic' || rar === 'epic';
-  let s = `<svg viewBox="0 0 464 374" preserveAspectRatio="xMidYMid slice" style="display:block;width:100%;height:100%"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.sky[0]}"/><stop offset="1" stop-color="${p.sky[1]}"/></linearGradient></defs><rect width="464" height="374" fill="url(#${id})"/>`;
-  if (dark) for (let i = 0; i < 40; i++) s += `<rect x="${r() * 464 | 0}" y="${r() * 200 | 0}" width="${r() < .25 ? 4 : 2}" height="${r() < .25 ? 4 : 2}" fill="#fff" opacity="${(.4 + r() * .6).toFixed(2)}"/>`;
-  s += `<circle cx="${rar === 'legendary' ? 232 : 340}" cy="${rar === 'legendary' ? 215 : 92}" r="${rar === 'legendary' ? 64 : 42}" fill="${p.sun}" opacity=".95"/><circle cx="${rar === 'legendary' ? 232 : 340}" cy="${rar === 'legendary' ? 215 : 92}" r="${rar === 'legendary' ? 100 : 70}" fill="${p.sun}" opacity=".22"/>`;
-  for (let i = 0; i < 4; i++) { const x = r() * 400, y = 40 + r() * 100, w = 70 + r() * 70; s += `<g fill="#fff" opacity="${dark ? .12 : .8}"><rect x="${x}" y="${y}" width="${w}" height="16" rx="8"/><rect x="${x + 16}" y="${y - 12}" width="${w * .5}" height="18" rx="9"/></g>`; }
+// ---- procedural diorama layers (SVG strings, 464 x 374 window). `seed` makes every species' card its own place. ----
+const shadeHex = (h, k) => { const n = parseInt(h.slice(1), 16), f = v => Math.max(0, Math.min(255, Math.round(v * k))).toString(16).padStart(2, '0'); return '#' + f(n >> 16) + f(n >> 8 & 255) + f(n & 255); };
+function dioSky(p, rar, seed = 0) {
+  const id = 'ds' + (svgUid++), r = rngSeed(rar.length * 17 + seed * 7);
+  const dark = rar === 'mythic' || rar === 'epic', sx = 90 + r() * 290, sy = rar === 'legendary' ? 210 : 70 + r() * 60;
+  let s = `<svg viewBox="0 0 464 374" preserveAspectRatio="xMidYMid slice" style="display:block;width:100%;height:100%"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.sky[0]}"/><stop offset="1" stop-color="${p.sky[1]}"/></linearGradient>
+    <radialGradient id="${id}s"><stop offset="0" stop-color="${p.sun}" stop-opacity=".9"/><stop offset=".35" stop-color="${p.sun}" stop-opacity=".35"/><stop offset="1" stop-color="${p.sun}" stop-opacity="0"/></radialGradient></defs><rect width="464" height="374" fill="url(#${id})"/>`;
+  if (dark) for (let i = 0; i < 46; i++) { const x = r() * 464, y = r() * 220, z = r() < .2 ? 2.2 : 1.2; s += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${z}" fill="#fff" opacity="${(.35 + r() * .6).toFixed(2)}"/>`; }
+  s += `<circle cx="${sx}" cy="${sy}" r="150" fill="url(#${id}s)"/><circle cx="${sx}" cy="${sy}" r="${rar === 'legendary' ? 56 : 34}" fill="${p.sun}"/>`;
+  // soft rounded clouds
+  for (let i = 0; i < 4; i++) { const x = r() * 420, y = 30 + r() * 110, w = 60 + r() * 70, o = dark ? .1 : .75;
+    s += `<g fill="#fff" opacity="${o}"><ellipse cx="${x}" cy="${y}" rx="${w * .55}" ry="${w * .16}"/><ellipse cx="${x - w * .18}" cy="${y - w * .1}" rx="${w * .22}" ry="${w * .16}"/><ellipse cx="${x + w * .12}" cy="${y - w * .14}" rx="${w * .26}" ry="${w * .2}"/></g>`; }
   return s + '</svg>';
 }
-function dioFar(p, rar) {
-  const r = rngSeed(rar.length * 29 + 3); let s = '<svg viewBox="0 0 464 374" preserveAspectRatio="xMidYMax slice" style="display:block;width:100%;height:100%">';
-  [[p.hill[0], 215, 34, 0], [p.hill[1], 255, 28, 1]].forEach(([c, y, amp, k]) => { let d = ''; for (let x = 0; x < 464; x += 24) { const h = Math.round((374 - y + Math.sin(x * .02 + k * 2 + rar.length) * amp + r() * 12) / 6) * 6; d += `<rect x="${x}" y="${374 - h}" width="25" height="${h}"/>`; } s += `<g fill="${c}">${d}</g>`; });
+function dioFar(p, rar, seed = 0) {
+  const r = rngSeed(rar.length * 29 + 3 + seed * 13), id = 'df' + (svgUid++);
+  let s = `<svg viewBox="0 0 464 374" preserveAspectRatio="xMidYMax slice" style="display:block;width:100%;height:100%"><defs>`;
+  const layers = [[shadeHex(p.hill[0], 1.08), 200, 40], [p.hill[0], 232, 34], [p.hill[1], 268, 26]];
+  layers.forEach(([c, y], k) => { s += `<linearGradient id="${id}${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${shadeHex(c, .82)}"/></linearGradient>`; });
+  s += `</defs>`;
+  layers.forEach(([c, y, amp], k) => {
+    const ph = r() * 6, f = .012 + r() * .01; let d = `M0 374 L0 ${y}`;
+    for (let x = 0; x <= 464; x += 16) d += ` L${x} ${(y + Math.sin(x * f + ph) * amp * .6 + Math.sin(x * f * 2.3 + ph * 2) * amp * .25).toFixed(1)}`;
+    s += `<path d="${d} L464 374Z" fill="url(#${id}${k})" opacity="${k === 0 ? .55 : 1}"/>`;
+  });
   return s + '</svg>';
 }
-function voxTree(x, base, h, w, p, r) {
-  const tw = Math.max(8, w * .16); let s = `<rect x="${x - tw / 2}" y="${base - h * .45}" width="${tw}" height="${h * .45}" fill="${p.trunk}"/>`;
-  const tiers = 3 + (r() * 2 | 0);
-  for (let i = 0; i < tiers; i++) { const tw2 = w * (1 - i * .2), ty = base - h * .38 - i * (h * .6 / tiers); s += `<rect x="${x - tw2 / 2}" y="${ty - h * .6 / tiers}" width="${tw2}" height="${h * .6 / tiers + 2}" fill="${i % 2 ? p.tree[0] : p.tree[1]}"/><rect x="${x - tw2 / 2}" y="${ty - h * .6 / tiers}" width="${tw2}" height="5" fill="#fff" opacity=".14"/>`; }
+// a rounded canopy tree: trunk + three overlapping crowns with a lit side and a shaded side
+function canopy(x, base, h, w, p, r) {
+  const tw = Math.max(7, w * .13), cy = base - h * .62;
+  let s = `<path d="M${x - tw / 2} ${base} Q${x - tw * .3} ${cy + h * .2} ${x - tw * .15} ${cy} L${x + tw * .15} ${cy} Q${x + tw * .3} ${cy + h * .2} ${x + tw / 2} ${base}Z" fill="${p.trunk}"/>`;
+  const blobs = [[0, 0, .5], [-.32, .14, .36], [.32, .12, .38], [-.12, -.2, .34], [.16, -.18, .32]];
+  s += blobs.map(([dx, dy, k]) => `<circle cx="${(x + dx * w).toFixed(1)}" cy="${(cy + dy * w).toFixed(1)}" r="${(k * w).toFixed(1)}" fill="${p.tree[1]}"/>`).join('');
+  s += blobs.map(([dx, dy, k]) => `<circle cx="${(x + dx * w - k * w * .22).toFixed(1)}" cy="${(cy + dy * w - k * w * .22).toFixed(1)}" r="${(k * w * .72).toFixed(1)}" fill="${p.tree[0]}"/>`).join('');
+  s += `<circle cx="${(x - w * .16).toFixed(1)}" cy="${(cy - w * .22).toFixed(1)}" r="${(w * .1).toFixed(1)}" fill="#fff" opacity=".16"/>`;
   return s;
 }
-function dioMid(p, rar) {
-  const r = rngSeed(rar.length * 41 + 5); let s = '<svg viewBox="0 0 464 374" preserveAspectRatio="xMidYMax slice" style="display:block;width:100%;height:100%">';
-  const n = 8; for (let i = 0; i < n; i++) { const x = (i + .5) * 464 / n + (r() - .5) * 30, h = 120 + r() * 90, w = 44 + r() * 26; s += voxTree(x, 300 + r() * 18, h, w, p, r); }
-  s += `<defs><linearGradient id="mf${svgUid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.sky[1]}" stop-opacity="0"/><stop offset="1" stop-color="${p.sky[1]}" stop-opacity=".55"/></linearGradient></defs><rect x="0" y="230" width="464" height="144" fill="url(#mf${svgUid++})"/>`;
+function dioMid(p, rar, seed = 0) {
+  const r = rngSeed(rar.length * 41 + 5 + seed * 31), id = 'mf' + (svgUid++);
+  let s = '<svg viewBox="0 0 464 374" preserveAspectRatio="xMidYMax slice" style="display:block;width:100%;height:100%">';
+  const n = 5 + (r() * 3 | 0); for (let i = 0; i < n; i++) { const x = (i + .5) * 464 / n + (r() - .5) * 40, h = 150 + r() * 90, w = 70 + r() * 40; s += canopy(x, 312 + r() * 16, h, w, p, r); }
+  // bushes along the ground line
+  for (let i = 0; i < 9; i++) { const x = r() * 464, y = 318 + r() * 10, w = 26 + r() * 30; s += `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w * .55}" fill="${shadeHex(p.grass[1], .85)}"/><ellipse cx="${x - w * .2}" cy="${y - w * .14}" rx="${w * .6}" ry="${w * .35}" fill="${p.grass[0]}"/>`; }
+  s += `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.sky[1]}" stop-opacity="0"/><stop offset="1" stop-color="${p.sky[1]}" stop-opacity=".45"/></linearGradient></defs><rect x="0" y="210" width="464" height="164" fill="url(#${id})"/>`;
   return s + '</svg>';
 }
-function dioFg(p, rar) {   // foreground grass + ferns, wider and taller than the window so it overlaps the frame
-  const r = rngSeed(rar.length * 53 + 9); let s = '<svg viewBox="0 0 520 190" preserveAspectRatio="none" style="display:block;width:100%;height:100%;overflow:hidden">';
-  s += `<g fill="${p.grass[1]}">`; for (let x = 0; x < 520; x += 10) { const h = 22 + r() * 40 + (Math.abs(x - 260) / 260) * 30; s += `<path d="M${x} 190 L${x + 3} ${190 - h} L${x + 9} 190Z"/>`; } s += '</g>';
-  s += `<g fill="${p.grass[0]}">`; for (let x = 4; x < 520; x += 14) { const h = 16 + r() * 34 + (Math.abs(x - 260) / 260) * 40; s += `<path d="M${x} 190 L${x + 4} ${190 - h} L${x + 11} 190Z"/>`; } s += '</g>';
-  for (let i = 0; i < 5; i++) { const x = 60 + r() * 400, y = 190 - 20 - r() * 20; s += `<rect x="${x}" y="${y}" width="7" height="7" fill="${p.accent}"/><rect x="${x + 7}" y="${y - 7}" width="7" height="7" fill="#fff"/>`; }
+// foreground: dense, curved, tapered grass blades in three tones, fern fronds, a few flowers and pebbles
+function blade(x, base, h, lean, w) { const tx = x + lean, cx = x + lean * .35; return `M${(x - w).toFixed(1)} ${base} Q${(cx - w * .4).toFixed(1)} ${(base - h * .55).toFixed(1)} ${tx.toFixed(1)} ${(base - h).toFixed(1)} Q${(cx + w * .5).toFixed(1)} ${(base - h * .5).toFixed(1)} ${(x + w).toFixed(1)} ${base}Z`; }
+function frond(x, base, h, lean, col) {
+  let s = `<path d="M${x} ${base} Q${x + lean * .5} ${base - h * .6} ${x + lean} ${base - h}" fill="none" stroke="${col}" stroke-width="3" stroke-linecap="round"/>`;
+  for (let i = 1; i < 9; i++) { const t = i / 9, px = x + lean * t * t * .9 + lean * .1 * t, py = base - h * t, L = (1 - t) * h * .28 + 5;
+    s += `<path d="M${px.toFixed(1)} ${py.toFixed(1)} q${(-L * .6).toFixed(1)} ${(-L * .2).toFixed(1)} ${(-L).toFixed(1)} ${(L * .25).toFixed(1)} q${(L * .5).toFixed(1)} ${(-L * .05).toFixed(1)} ${L.toFixed(1)} ${(-L * .25).toFixed(1)}Z M${px.toFixed(1)} ${py.toFixed(1)} q${(L * .6).toFixed(1)} ${(-L * .2).toFixed(1)} ${L.toFixed(1)} ${(L * .25).toFixed(1)} q${(-L * .5).toFixed(1)} ${(-L * .05).toFixed(1)} ${(-L).toFixed(1)} ${(-L * .25).toFixed(1)}Z" fill="${col}"/>`; }
+  return s;
+}
+function dioFg(p, rar, seed = 0) {
+  const r = rngSeed(rar.length * 53 + 9 + seed * 17), id = 'fg' + (svgUid++), B = 190;
+  const dark = shadeHex(p.grass[1], .7), mid = p.grass[1], lite = p.grass[0], tip = shadeHex(p.grass[0], 1.25);
+  let s = `<svg viewBox="0 0 520 190" preserveAspectRatio="none" style="display:block;width:100%;height:100%;overflow:hidden"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${tip}"/><stop offset=".55" stop-color="${lite}"/><stop offset="1" stop-color="${mid}"/></linearGradient></defs>`;
+  s += `<path d="M0 ${B} L0 150 Q130 132 260 146 T520 140 L520 ${B}Z" fill="${dark}"/>`;
+  const edge = x => (Math.abs(x - 260) / 260);
+  let back = '', midg = '', front = '';
+  for (let x = -6; x < 526; x += 4 + r() * 4) back += `<path d="${blade(x, B, 34 + r() * 46 + edge(x) * 40, (r() - .5) * 26, 2.6 + r() * 1.6)}"/>`;
+  for (let x = -6; x < 526; x += 5 + r() * 5) midg += `<path d="${blade(x, B, 26 + r() * 40 + edge(x) * 50, (r() - .5) * 34, 3 + r() * 1.8)}"/>`;
+  for (let x = -6; x < 526; x += 8 + r() * 9) front += `<path d="${blade(x, B, 18 + r() * 34 + edge(x) * 58, (r() - .5) * 40, 3.4 + r() * 2)}"/>`;
+  s += `<g fill="${dark}">${back}</g><g fill="${mid}">${midg}</g>`;
+  // ferns at the sides, a couple of pebbles, small flowers in the rarity accent
+  s += frond(18 + r() * 30, B, 120 + r() * 30, 40 + r() * 20, shadeHex(lite, .92)) + frond(500 - r() * 30, B, 110 + r() * 30, -40 - r() * 20, shadeHex(lite, .92));
+  for (let i = 0; i < 3; i++) { const x = 80 + r() * 360, w = 10 + r() * 10; s += `<ellipse cx="${x}" cy="${B - 4}" rx="${w}" ry="${w * .55}" fill="#8a8f96"/><ellipse cx="${x - w * .3}" cy="${B - 4 - w * .2}" rx="${w * .45}" ry="${w * .2}" fill="#c4c9cf"/>`; }
+  s += `<g fill="url(#${id})">${front}</g>`;
+  const fl = [p.accent, '#ffffff', shadeHex(p.accent, 1.15)];
+  for (let i = 0; i < 6; i++) { const x = 30 + r() * 460, y = B - 26 - r() * 40, c = fl[i % 3];
+    s += `<path d="M${x} ${B} Q${x + 2} ${(y + B) / 2} ${x} ${y}" stroke="${mid}" stroke-width="2" fill="none"/>` + [0, 72, 144, 216, 288].map(a => `<ellipse cx="${(x + Math.cos(a * Math.PI / 180) * 4.5).toFixed(1)}" cy="${(y + Math.sin(a * Math.PI / 180) * 4.5).toFixed(1)}" rx="3.4" ry="3.4" fill="${c}"/>`).join('') + `<circle cx="${x}" cy="${y}" r="2.4" fill="#ffd54a"/>`; }
   return s + '</svg>';
 }
 const FOIL_TILE = `url("data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="34" height="34"><path d="M17 6 L18.4 15.6 L28 17 L18.4 18.4 L17 28 L15.6 18.4 L6 17 L15.6 15.6Z" fill="#000"/><rect x="0" y="0" width="3" height="3" fill="#000"/></svg>')}")`;
@@ -65,15 +105,15 @@ const HatchCard = {
         <div class="cback"><div class="skin r-${rar} cbk"><div class="content"><div class="cbk-pat"></div>${IMG('voxel/Egg_Moss', 'width:240px;height:240px;position:relative', 'icon lg')}</div></div></div>
         <div class="cface" style="display:none">
           ${L('base', 0, 0, `<div class="skin r-${rar} cbase"><div class="content"></div></div>`)}
-          ${winClip('w-sky', 6, 5, dioSky(p, rar))}
+          ${winClip('w-sky', 6, 5, dioSky(p, rar, sp.id || 0))}
           ${rar !== 'common' ? winClip('w-rays', 10, 8, rays) : ''}
-          ${winClip('w-far', 14, 12, dioFar(p, rar))}
-          ${winClip('w-mid', 22, 20, dioMid(p, rar))}
+          ${winClip('w-far', 14, 12, dioFar(p, rar, sp.id || 0))}
+          ${winClip('w-mid', 22, 20, dioMid(p, rar, sp.id || 0))}
           ${L('plate', 12, 3, `<div class="iplate"></div>`)}
           ${L('wborder', 34, 6, `<div class="wb"></div>`)}
           ${L('cshad', 36, 14, `<div class="cshad2"></div>`)}
           ${L('creature', 56, 30, `<div class="cr-bob">${IMG(sp.icon, '', 'icon lg cr-img')}</div>`)}
-          ${L('fg', 70, 30, `<div class="fgwrap">${dioFg(p, rar)}</div>`)}
+          ${L('fg', 70, 30, `<div class="fgwrap">${dioFg(p, rar, sp.id || 0)}</div>`)}
           ${L('motes', 62, 38, `<canvas class="motes" width="520" height="740"></canvas>`)}
           ${L('hdr', 40, 0, `<div class="skin r-${rar} hdr"><div class="content"></div></div>`)}
           ${L('txt', 60, 3, `<div class="nm">${T(sp.name, { fs: sp.name.length > 14 ? 32 : 36 })}<div class="stars">${Array.from({ length: 5 }, (_, i) => `<span class="${i < stars ? 'on' : ''}" style="--i:${i}">&#9733;</span>`).join('')}</div></div>
@@ -93,6 +133,37 @@ const HatchCard = {
       <div class="hatch-card-host">${this.build(sp, rar, first)}</div>
       <div class="hatch-actions"></div></div>`);
     return wrap;
+  },
+};
+const CardView = {
+  show(sp) {
+    if (this.el) this.close(true);
+    const rar = sp.rar, el = html(`<div class="cv-wrap" style="--rc:${RCOL[rar]}"><div class="cv-dim" data-cvx="1"></div><div class="cv-rays"><i></i></div>
+      <div class="cv-host">${HatchCard.build(sp, rar, false)}</div>
+      <div class="cv-bar">${skin('red', T('Close', { fs: 30 }), { btn: 1, cls: 'cv-x', attrs: 'data-cvx="1"' })}</div></div>`);
+    $('#overlays').appendChild(el); this.el = el;
+    const host = el.querySelector('.cv-host'), c3 = host.querySelector('.card3d');
+    host.querySelector('.cback').style.display = 'none'; host.querySelector('.cface').style.display = 'block';
+    const st = { rx: 0, ry: 0, tx: 0, ty: 0, mx: .5, my: .5, tmx: .5, tmy: .5 }, MAXT = 15;
+    const mv = e => { const r = host.getBoundingClientRect(); st.tx = clamp((e.clientX - r.left - r.width / 2) / (r.width * .75), -1, 1) * MAXT; st.ty = clamp((e.clientY - r.top - r.height / 2) / (r.height * .75), -1, 1) * MAXT; st.tmx = clamp((e.clientX - r.left) / r.width, 0, 1); st.tmy = clamp((e.clientY - r.top) / r.height, 0, 1); st.t = performance.now(); };
+    window.addEventListener('pointermove', mv);
+    this.loop = Loop.add((dt, now) => {
+      if (!st.t || performance.now() - st.t > 2200) { const a = now * .8; st.tx = Math.sin(a) * 5; st.ty = Math.cos(a * 1.3) * 4; st.tmx = .5 + Math.sin(a) * .25; st.tmy = .5 + Math.cos(a * 1.3) * .25; }
+      const k = 1 - Math.pow(.0009, dt); st.ry = lerp(st.ry, st.tx, k); st.rx = lerp(st.rx, -st.ty, k); st.mx = lerp(st.mx, st.tmx, k); st.my = lerp(st.my, st.tmy, k);
+      const nx = st.ry / MAXT, ny = st.rx / MAXT, mag = Math.min(1, Math.hypot(nx, ny)), y = c3.style;
+      y.setProperty('--rx', st.rx.toFixed(2) + 'deg'); y.setProperty('--ry', st.ry.toFixed(2) + 'deg'); y.setProperty('--px', nx.toFixed(3)); y.setProperty('--py', ny.toFixed(3));
+      y.setProperty('--mx', (st.mx - .5).toFixed(3)); y.setProperty('--my', (st.my - .5).toFixed(3)); y.setProperty('--nx', nx.toFixed(3)); y.setProperty('--ny', ny.toFixed(3));
+      y.setProperty('--fo', (smoothstep(.12, .55, mag) * FOIL[rar] * .42).toFixed(3)); y.setProperty('--go', (.08 + mag * .3).toFixed(3));
+    });
+    const esc = e => { if (e.key === 'Escape') { e.stopPropagation(); this.close(); } };
+    window.addEventListener('keydown', esc, true);
+    el.addEventListener('click', e => { if (e.target.closest('[data-cvx]')) this.close(); });
+    this.off = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('keydown', esc, true); Loop.del(this.loop); };
+    requestAnimationFrame(() => el.classList.add('in'));
+  },
+  close(now) {
+    const el = this.el; if (!el) return; this.el = null; this.off && this.off();
+    el.classList.remove('in'); el.classList.add('out'); setTimeout(() => el.parentNode && el.parentNode.removeChild(el), now ? 0 : 360 / S.speed);
   },
 };
 G.guideFound = () => SPECIES.filter(s => s.found).length;

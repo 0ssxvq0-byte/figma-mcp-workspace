@@ -12,7 +12,7 @@ const FXC = {   // per-theme ambient particle recipes. (sys, prefill, front) -> 
   night: { rate: 0, make() { } },
   snow: { rate: 9, make(s, pre, f) { s.burst(rnd(-20, SHOP_W + 20), pre ? rnd(0, SHOP_H) : -20, { n: 1, col: ['rgba(255,255,255,.95)', 'rgba(220,240,255,.9)'], shape: 'crystal', speed: [24, 50], ang: [78, 102], size: [11, 20], life: [8, 12], g: 8, sway: 34, swayF: 1.1, vr: 1.6, fade: 'inout' }); } },
   toxic: { rate: 60, make(s, pre, f) { s.burst(rnd(0, SHOP_W + 360), pre ? rnd(0, SHOP_H) : -30, { n: 1, col: ['rgba(200,255,110,.8)', 'rgba(160,240,80,.7)'], shape: 'rain', speed: [800, 1000], ang: [72, 76], size: [3, 4], life: [.7, 1], g: 0 }); } },
-  blossom: { rate: 0, make() { } },
+  blossom: { rate: 4, make(s, pre, f) { s.burst(rnd(-30, SHOP_W), pre ? rnd(0, SHOP_H) : -20, { n: 1, col: ['#ffc4dc', '#ffa6c9', '#ffe1ee'], shape: 'bloom', speed: [22, 46], ang: [40, 80], size: [16, 26], life: [9, 13], g: 8, sway: 40, swayF: .9, vr: .8, fade: 'inout' }); } },
 };
 
 const Shop = {
@@ -43,7 +43,7 @@ const Shop = {
   },
   // only the night sky has an ornament: a crescent moon and a few stars resting above the top-left of the frame
   decoHTML() {
-    return `<div class="deco d-night"><i class="moon"></i>${[[96, -40, 0], [236, -52, 1], [270, -18, 2.1], [66, -8, 1.4], [330, -44, .6]].map(([x, y, d]) => `<i class="nstar" style="left:${x}px;top:${y}px;--d:${d}s"></i>`).join('')}</div>`;
+    return `<div class="deco d-snow"><i class="snow-top"></i><i class="snow-c l"></i><i class="snow-c r"></i><i class="frost"></i></div><div class="deco d-blossom"><i class="pinkglow"></i></div><div class="deco d-night"><i class="moon"></i>${[[96, -40, 0], [236, -52, 1], [270, -18, 2.1], [66, -8, 1.4], [330, -44, .6]].map(([x, y, d]) => `<i class="nstar" style="left:${x}px;top:${y}px;--d:${d}s"></i>`).join('')}</div>`;
   },
   bind(n) {
     const pw = n, panel = n.querySelector('.panel');

@@ -143,3 +143,26 @@
 .sc.sct:nth-child(2n) .sc-art::after { animation-delay: -1.3s; right: auto; left: 18%; top: 22%; }
 .sc.luck .sc-mid { left: 440px; width: 270px; top: 56px; } .sc.luck .lk-n { width: 50px; height: 50px; } .sc.luck .lk-n .t { --fs: 22px; }
 .sc.luck .sc-mid .t.wrap { font-size: 17px; }
+
+/* ---- round 17 ---- */
+.icon.outl, .outl { filter: drop-shadow(1.5px 0 0 #0b0f1d) drop-shadow(-1.5px 0 0 #0b0f1d) drop-shadow(0 1.5px 0 #0b0f1d) drop-shadow(0 -1.5px 0 #0b0f1d) drop-shadow(0 3px 0 rgba(0,0,0,.3)); }
+/* reveal both ways: below the view they rise up, above it they drop down */
+.sc.rv:not(.rv-in).rv-up { transform: translateY(-40px) scale(.92); }
+.sc.rv.rv-in { transition-duration: calc(460ms / var(--spd)), calc(300ms / var(--spd)), var(--d-hover); }
+/* closing: cards drop away first, then the window sinks and fades */
+#p-store:not(.open) .sc { opacity: 0; transform: translateY(26px) scale(.94); transition: opacity calc(180ms / var(--spd)) ease-in, transform calc(220ms / var(--spd)) var(--e-in); }
+#p-store:not(.open) { transform: translateY(70px) scale(.9) rotate(-1.2deg); }
+/* bought: a gentle nod, no flash */
+.sc.bought { animation: scnod calc(420ms / var(--spd)) var(--e-spring); }
+@keyframes scnod { 0% { transform: scale(1); } 35% { transform: scale(.975); } 100% { transform: scale(1); } }
+/* luck: rays centred on the clover */
+.lk-art { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 140px; height: 140px; flex: none; }
+.lk-art .sc-rays { left: 50%; top: 50%; width: 360px; height: 360px; margin: -180px 0 0 -180px; z-index: -1; }
+.lk-art .icon { position: relative; z-index: 1; }
+/* starter going away */
+.sc-gone, #starter.gone { opacity: 0 !important; transform: scale(.9) !important; transition: opacity calc(400ms / var(--spd)), transform calc(400ms / var(--spd)) var(--e-in) !important; }
+/* a little more definition: section dividers get a soft glow line, wide cards a top highlight band */
+.sdiv { text-shadow: 0 0 12px rgba(255,214,140,.25); }
+.sc.wide::after { height: 30%; }
+.sc.wide .sc-l > .t:first-child { filter: drop-shadow(0 3px 0 rgba(0,0,0,.2)); }
+.lk-art { isolation: isolate; } .lk-art .sc-rays { z-index: 0; opacity: .7; }

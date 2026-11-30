@@ -118,3 +118,36 @@
 .cres { left: 50%; top: auto; bottom: calc(100% + 8px); transform: translateX(-50%); padding: 8px 20px 8px 12px; border-radius: 12px; border: 3px solid var(--ink); background: linear-gradient(180deg, #2c3a2a, #1a2618); box-shadow: 0 3px 0 var(--ink), 0 10px 20px rgba(0,0,0,.4); white-space: nowrap; pointer-events: none; transition: opacity calc(260ms / var(--spd)); z-index: 5; }
 .cres.bad { background: linear-gradient(180deg, #e8384e, #a8122c); } .cres.good { background: linear-gradient(180deg, #3f7a1c, #285312); }
 .codes-ft { height: 88px; } .set-scroll { bottom: 108px; }
+
+/* ---- Field Guide (round 17) ---- */
+.gd-view { width: 240px; height: 58px; position: relative; margin: 4px 0 6px; animation: gdv calc(2.4s / var(--spd)) ease-in-out infinite; }
+@keyframes gdv { 50% { filter: brightness(1.12); } }
+.gd-view .content { gap: 8px; }
+.gd-tile { box-shadow: 0 6px 0 var(--ink), 0 0 0 4px color-mix(in srgb, var(--rc, #fff) 30%, transparent); }
+.pw.open #g-det .gd-tile .icon { animation: gfloat calc(3.4s / var(--spd)) ease-in-out infinite; }
+.gc .gcs { transition: transform calc(240ms / var(--spd)) var(--e-spring), box-shadow var(--d-hover), filter var(--d-hover); }
+.gc:hover .gcs { transform: translateY(-4px) scale(1.04); }
+.gc.sel .gcs { transform: translateY(-3px); box-shadow: 0 3px 0 var(--ink), 0 0 0 4px #fff, 0 0 18px rgba(255,255,255,.45); }
+.gc:not(.unk) .gcs::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.35) 50%, transparent 65%); background-size: 260% 100%; animation: gcshine calc(5s / var(--spd)) ease-in-out infinite; }
+.gc:nth-child(3n) .gcs::after { animation-delay: -1.6s; } .gc:nth-child(3n+1) .gcs::after { animation-delay: -3.2s; }
+@keyframes gcshine { 0% { background-position: 160% 0; } 40%, 100% { background-position: -60% 0; } }
+.gc.unk .gcs { filter: saturate(.4) brightness(.8); }
+#g-det { box-shadow: inset 0 0 0 3px rgba(255,255,255,.08), inset 0 -40px 60px rgba(0,0,0,.25); }
+.g-det { padding-bottom: 78px; overflow: hidden; }
+.g-det .gd-view { position: absolute; left: 50%; bottom: 12px; margin: 0 0 0 -120px; z-index: 3; }
+/* ---- Rebirth (round 17): depth and life ---- */
+#p-rebirth .pbody { background: radial-gradient(ellipse 60% 70% at 26% 30%, rgba(192,112,255,.22), transparent 70%), radial-gradient(ellipse 50% 60% at 80% 70%, rgba(255,214,90,.12), transparent 70%); }
+.rb-next { box-shadow: 0 6px 0 var(--ink), 0 0 0 4px rgba(255,255,255,.12), 0 14px 28px rgba(120,40,200,.45); }
+.rb-next::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.35) 50%, transparent 65%); background-size: 260% 100%; animation: gcshine calc(4.5s / var(--spd)) ease-in-out infinite; }
+.rb-num .t:nth-of-type(1) { animation: rbold calc(3s / var(--spd)) ease-in-out infinite; }
+.rb-num .t:nth-of-type(3) { animation: rbnew calc(1.8s / var(--spd)) ease-in-out infinite; filter: drop-shadow(0 0 12px rgba(150,255,60,.6)); }
+@keyframes rbold { 50% { opacity: .75; transform: scale(.96); } }
+@keyframes rbnew { 50% { transform: scale(1.12) translateY(-3px); } }
+.rb-num .fi, .rb-num img { animation: rbspin calc(6s / var(--spd)) linear infinite; } @keyframes rbspin { to { transform: rotate(360deg); } }
+.rq { position: relative; overflow: hidden; box-shadow: inset 0 2px 0 rgba(255,255,255,.08), 0 3px 0 rgba(0,0,0,.3); transition: transform calc(240ms / var(--spd)) var(--e-spring); }
+.rq:hover { transform: translateX(4px); }
+.rb-rw { box-shadow: 0 5px 0 var(--ink), inset 0 0 0 3px rgba(255,255,255,.18); transition: transform calc(240ms / var(--spd)) var(--e-spring); }
+.rb-rw:hover { transform: translateY(-3px) scale(1.015); }
+.rb-rw img { filter: drop-shadow(0 6px 0 rgba(0,0,0,.22)); animation: dcbob calc(3.4s / var(--spd)) ease-in-out infinite; }
+.rb-rw:nth-child(3) img { animation-delay: -1.1s; } .rb-rw:nth-child(4) img { animation-delay: -2.2s; }
+.rb-btn { box-shadow: 0 5px 0 var(--ink), 0 0 0 3px rgba(255,255,255,.1); }

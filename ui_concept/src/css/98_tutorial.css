@@ -47,3 +47,32 @@
 .tut-shadow { position: absolute; left: 25px; bottom: -6px; width: 100px; height: 18px; border-radius: 50%; background: rgba(0,0,0,.28); z-index: -1; animation: tutsh calc(1.8s / var(--spd)) ease-in-out infinite; } @keyframes tutsh { 50% { transform: scale(.8); opacity: .6; } }
 .tut-ekey { position: absolute; left: 50%; top: -52px; margin-left: -26px; width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: linear-gradient(180deg, #fff, #cfd8e2); border: 3px solid var(--ink); box-shadow: 0 5px 0 var(--ink); animation: tutkey calc(.9s / var(--spd)) ease-in-out infinite; }
 .tut-ekey span { font: 700 32px "CNA", sans-serif; color: #1b2430; } @keyframes tutkey { 50% { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); } }
+
+/* ---- round 17: smooth entrance and exit, no pop-in ---- */
+#tut { opacity: 0; transition: opacity calc(320ms / var(--spd)); } #tut.on { opacity: 1; }
+#tut.leave { opacity: 0; transition: opacity calc(360ms / var(--spd)); }
+#tut .dlg { transform: translateY(-22px) scale(.94); opacity: 0; transition: transform calc(520ms / var(--spd)) var(--e-spring), opacity calc(300ms / var(--spd)) var(--e-out); }
+#tut .dlg.pop { transform: none; opacity: 1; }
+#tut .dlg.fresh { transition: none !important; }
+#tut .dlg.bye { transform: translateY(14px) scale(.96); opacity: 0; transition: transform calc(240ms / var(--spd)) var(--e-in), opacity calc(200ms / var(--spd)) ease-in; pointer-events: none; }
+#tut.snap .tut-b, #tut.snap .tut-hole, #tut.snap .tut-ptr { transition: opacity calc(300ms / var(--spd)) !important; }
+#tut .tut-say { transition: transform calc(520ms / var(--spd)) var(--e-spring), opacity calc(300ms / var(--spd)); }
+/* the Keeper: bobs, blinks, waves / points, his hat leaf sways */
+.tut-keeper { width: 150px; height: 160px; margin: -14px 0 -10px; }
+.kp { overflow: visible; animation: kpbob calc(3s / var(--spd)) ease-in-out infinite; }
+@keyframes kpbob { 50% { transform: translateY(-4px); } }
+.kp-head { transform-origin: 80px 110px; animation: kphead calc(4.2s / var(--spd)) ease-in-out infinite; }
+@keyframes kphead { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2.5deg); } }
+.kp-eye { transform-box: fill-box; transform-origin: 50% 50%; animation: kpblink calc(4.6s / var(--spd)) ease-in-out infinite; }
+@keyframes kpblink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+.kp-wk { display: none; }
+.kp.kp-wink .kp-eye.r { display: none; } .kp.kp-wink .kp-wk { display: inline; }
+.kp-leaf { transform-box: fill-box; transform-origin: 0 100%; animation: kpleaf calc(2.6s / var(--spd)) ease-in-out infinite; }
+@keyframes kpleaf { 50% { transform: rotate(-12deg); } }
+.kp-arm { transform-box: fill-box; transform-origin: 0 100%; }
+.kp-wave .kp-arm { animation: kpwave calc(1.2s / var(--spd)) ease-in-out infinite; }
+@keyframes kpwave { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-24deg); } }
+.kp-point .kp-arm { transform: rotate(18deg) translate(4px, 6px); }
+.kp-happy .kp-arm { display: none; } .kp-wink .kp-arm { display: none; }
+.tut-head { background: linear-gradient(180deg, #6ada12, #3b9c22 60%, #2c7c18); }
+.tut-body { background: linear-gradient(180deg, #24432c, #18301f); }

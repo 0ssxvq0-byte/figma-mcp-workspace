@@ -50,9 +50,9 @@ const HUD = {
       ${tab('tab-base', 'blue', 'My Terrarium', 50, 'house', 'plot')}
       ${tab('tab-upg', 'green', 'Upgrades', 52, '', 'upgrades')}
 
-      ${hbtn('green', `<span class="dwm">${PK('calendar', 150)}</span>` + T('Daily Rewards', { fs: 37 }), `<div class="stickd">${FI.calendar(82)}</div>`, { cls: 'wide', id: 'btn-daily', attrs: 'data-open="daily"' })}
+      ${hbtn('green', T('Daily Rewards', { fs: 37 }), '', { cls: 'wide', id: 'btn-daily', attrs: 'data-open="daily"' })}
       <div class="badge" id="badge-daily">${T('!', { fs: 34 })}</div>
-      ${skin('red', `<span class="wm rbxwm"></span>${PK('basket', 92, 'margin-top:4px')}${T('Store', { fs: 40 })}`, { btn: 1, cls: 'hb tile', id: 'tile-store', attrs: 'data-open="store"' }).replace('<span class="wm rbxwm"></span>', '')}
+      ${skin('red', `<span class="wm rbxwm"></span>${IMG('pk/basket3d', 'width:100px;height:100px;margin-top:2px', 'icon outl')}${T('Store', { fs: 40 })}`, { btn: 1, cls: 'hb tile', id: 'tile-store', attrs: 'data-open="store"' }).replace('<span class="wm rbxwm"></span>', '')}
       ${skin('blue', `${PK('book_guide', 150)}${T('Field\nGuide', { fs: 30, st: 'line-height:.98' })}`, { btn: 1, cls: 'hb tile', id: 'tile-guide', attrs: 'data-open="guide"' })}
       ${skin('purple', `${FI.rebirth(64)}${T('Rebirth', { fs: 42 })}`, { btn: 1, cls: 'hb wide', id: 'tile-reb', attrs: 'data-open="rebirth"' })}
 
@@ -62,7 +62,7 @@ const HUD = {
 
       <div id="rebirths">${FI.rebirth(50)}${T(String(G.rebirths), { fs: 46, tf: 'purple' })}</div>
       <div id="money-row">${IMG('voxel/Shilling', '', 'icon coin')}<span id="money">${T(fmt(G.shillings), { fs: 60, tf: 'gold' })}</span>
-        ${skin('green', T('+', { fs: 54, st: 'margin-top:-14px' }), { btn: 1, id: 'btn-add', attrs: 'data-open="store"' })}</div>
+        ${skin('green', T('+', { fs: 54, st: 'margin-top:-14px' }), { btn: 1, id: 'btn-add', attrs: 'data-open="store" data-sec="cash"' })}</div>
       <div id="bio-icon">${IMG('voxel/Seedling', 'width:100%;height:100%', 'icon lg')}</div>
       <div id="xpbar"><div class="bar green-fill"><div class="fill" style="--p:57%"></div><div class="content">${T('Bioactivity', { fs: 34 })}<span id="bio-val">${T('57 / 100', { fs: 32 })}</span></div></div></div>
       <div id="income">${T('INCOME', { fs: 15, tf: 'cream' })}${T('1.07x', { fs: 36, tf: 'gold', st: 'margin-top:-2px' })}</div>

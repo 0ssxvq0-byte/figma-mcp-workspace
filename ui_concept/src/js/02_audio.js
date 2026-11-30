@@ -59,3 +59,6 @@ const Snd = (() => {
     release() { tone(392, .12, 'triangle', .1); tone(523, .12, 'triangle', .1, { at: 90 }); tone(784, .3, 'sine', .12, { at: 180, f2: 1568 }); noise(.4, .06, 3000, { f2: 6000, type: 'highpass', at: 180 }); },
   };
 })();
+
+// sound is switched off for now: every effect is a silent no-op (the calls stay in place, so re-enabling is one line)
+for (const k in Snd) if (typeof Snd[k] === 'function') Snd[k] = () => {};

@@ -12,7 +12,7 @@ const Panels = {
     let n = this.node(id);
     if (n) return n;
     const head = d.noHead ? '' : `
-      <div class="skin phead ${d.color}"><div class="dots"></div><div class="content" style="justify-content:flex-start">
+      <div class="skin phead ${d.color}"><div class="dots"></div>${d.headBg || ''}<div class="content" style="justify-content:flex-start">
         <div class="ttl" style="margin-left:${d.icon || d.iconHTML ? 142 : 28}px">${T(d.title, { fs: d.titleSize || 58 })}</div>${d.head || ''}</div></div>
       ${d.noClose ? '' : `<div class="skin red btn xbtn" data-close="1"><i class="shine"></i><div class="content">${T('X', { fs: 50 })}</div></div>`}`;
     const wrap = html(`<div class="pwrap" id="pw-${id}">

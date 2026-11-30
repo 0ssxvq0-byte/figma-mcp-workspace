@@ -89,6 +89,7 @@ img { -webkit-user-drag: none; user-drag: none; }
 .purple  { --c1: #e865ff; --c2: #b133fa; --c3: #7818e2; }
 .emerald { --c1: #6fe3a0; --c2: #2fb872; --c3: #16864c; }
 .gray    { --c1: #b9bdb0; --c2: #878c7e; --c3: #5c6055; --rim: rgba(255,255,255,.26); }
+.metal   { --c1: #f4f7fa; --c2: #c9d2da; --c3: #8e9aa6; --rim: rgba(255,255,255,.6); }
 .earth   { --c1: #2f6b4a; --c2: #235539; --c3: #173f2a; --rim: rgba(200,255,220,.16); }
 .dark    { --c1: #3b4a6a; --c2: #28344f; --c3: #1a2338; --rim: rgba(180,200,255,.16); }
 .off     { --c1: #3f5a44; --c2: #2f4633; --c3: #233626; --rim: rgba(255,255,255,.12); }

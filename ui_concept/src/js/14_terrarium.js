@@ -127,8 +127,7 @@ const FineTune = {
     if (!Tank.props.length) { b.innerHTML = `<div class="ft-empty">${T('Add a prop to the tank, then select it here to fine-tune it.', { fs: 24, tf: 'cream', cls: 'wrap', st: 'width:340px;white-space:normal;text-align:center' })}</div>`; return; }
     b.innerHTML = `<div class="ft-panel"><div class="ft-chips" id="ft-chips"></div><div class="ft-name" id="ft-name"></div>
       <div id="sl-x"></div><div id="sl-y"></div><div id="sl-s"></div><div id="sl-r"></div>
-      <div class="ft-btns">${skin('blue', `${FI.rotate(30)}${T('Flip', { fs: 26 })}`, { btn: 1, cls: 'ft-btn', attrs: 'data-ft="flip"' })}${skin('gray', T('Reset', { fs: 26 }), { btn: 1, cls: 'ft-btn', attrs: 'data-ft="reset"' })}${skin('red', FI.trash(32), { btn: 1, cls: 'ft-btn sm', attrs: 'data-ft="del"' })}</div>
-      <div class="ft-quick">${[['rm', '-45°'], ['rp', '+45°'], ['sm', 'Smaller'], ['sp', 'Bigger']].map(([k, l]) => skin('earth', T(l, { fs: 22 }), { btn: 1, cls: 'ft-q', attrs: `data-ft="${k}"` })).join('')}</div></div>`;
+      <div class="ft-btns">${skin('metal', `${FI.rotate(30)}${T('Flip', { fs: 26, tf: 'ink' })}`, { btn: 1, cls: 'ft-btn', attrs: 'data-ft="flip"' })}${skin('metal', T('Reset', { fs: 26, tf: 'ink' }), { btn: 1, cls: 'ft-btn', attrs: 'data-ft="reset"' })}${skin('red', FI.trash(32), { btn: 1, cls: 'ft-btn sm', attrs: 'data-ft="del"' })}</div></div>`;
     const upd = k => v => { const p = Tank.cur; if (!p) return; if (k === 'x') p.x = .05 + (v + 100) / 200 * .9; if (k === 'y') p.y = v * 2.4; if (k === 's') p.s = v / 100; if (k === 'r') p.r = v; Tank.upd(p); };
     this.sl.x = Slider($('#sl-x', b), { label: 'Position', min: -100, max: 100, value: 0, def: 0, onInput: upd('x') });
     this.sl.y = Slider($('#sl-y', b), { label: 'Height', min: 0, max: 100, value: 0, def: 0, unit: '%', onInput: upd('y') });
@@ -165,7 +164,7 @@ const Edit = {
     id: 'edit', dock: 'side', color: 'green', title: 'Edit Tank', icon: 'voxel/Terrarium', left: 1432, top: 130, w: 480, h: 840, dim: false, hud: 'tab-base', body: 'edit-open', dimHud: false, titleSize: 38, closeTo: 'hub',
     build() { return `<div class="edit-tabs stg">${[['layers', 'Layers'], ['plants', 'Plants'], ['decor', 'Decor'], ['backdrops', 'Backdrops'], ['tune', 'Fine-Tune']].map(([t, l]) => skin('green', T(l, { fs: 17 }), { btn: 1, cls: 'tab' + (t === 'layers' ? ' on' : ''), attrs: `data-etab="${t}"` })).join('')}</div>
       <div id="edit-body" class="stg"></div>
-      <div class="edit-tools stg">${skin('blue', FI.rotate(40), { btn: 1, cls: 'etool', attrs: 'data-etool="rot" title="Rotate"' })}${skin('red', FI.trash(40), { btn: 1, cls: 'etool', attrs: 'data-etool="del" title="Remove"' })}${skin('green', T('DONE', { fs: 38 }), { btn: 1, cls: 'edone', attrs: 'data-close="1"' })}</div>`; },
+      <div class="edit-tools stg">${skin('metal', FI.rotate(40), { btn: 1, cls: 'etool', attrs: 'data-etool="rot" title="Rotate"' })}${skin('red', FI.trash(40), { btn: 1, cls: 'etool', attrs: 'data-etool="del" title="Remove"' })}${skin('green', T('DONE', { fs: 38 }), { btn: 1, cls: 'edone', attrs: 'data-close="1"' })}</div>`; },
     init(n) {
       n.addEventListener('click', e => {
         const t = e.target.closest('[data-etab]'); if (t) { Snd.tab(); Edit.tab = t.dataset.etab; n.querySelectorAll('[data-etab]').forEach(x => x.classList.toggle('on', x === t)); Edit.render(true); return; }

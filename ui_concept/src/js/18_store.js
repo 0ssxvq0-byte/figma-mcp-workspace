@@ -28,10 +28,22 @@ const STORE = {
   ],
 };
 // the Starter Pack offer runs on one shared clock (HUD button + Store card)
+// Starter Pack: a 15-minute, one-time offer. Bought (or received as a gift) once, it's gone for that player.
+// When the clock runs out, nobody can buy or receive it.
 const Starter = {
-  ends: Date.now() + (23 * 3600 + 59 * 60 + 12) * 1000,
-  fmt() { const s = Math.max(0, Math.round((this.ends - Date.now()) / 1000)), p = n => String(n).padStart(2, '0'); return `${p(Math.floor(s / 3600))}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}`; },
-  tick() { const f = this.fmt(); $$('.st-time .t').forEach(t => setT(t, f)); },
+  ends: Date.now() + 15 * 60 * 1000, owned: false, giftedTo: new Set(['p4']),   // FernFriend already has it (demo)
+  get left() { return Math.max(0, Math.round((this.ends - Date.now()) / 1000)); },
+  get live() { return this.left > 0 && !this.owned; },
+  fmt() { const s = this.left, p = n => String(n).padStart(2, '0'); return `${p(Math.floor(s / 60))}:${p(s % 60)}`; },
+  tick() { const f = this.fmt(); $$('.st-time .t').forEach(t => setT(t, f)); if (this.left <= 0 && !this._gone) this.takeAway('expired'); },
+  // take the offer away everywhere (HUD button, Store card, gift pane)
+  takeAway(why) {
+    this._gone = true; const hud = $('#starter'); if (hud) { hud.classList.add('gone'); setTimeout(() => hud.parentNode && hud.parentNode.removeChild(hud), 500 / S.speed); }
+    const card = $('#p-store .sc[data-item="starter"]'), sec = $('#ssec-starter');
+    [card, sec].forEach(n => { if (n) { n.classList.add('sc-gone'); setTimeout(() => n.parentNode && n.parentNode.removeChild(n), 520 / S.speed); } });
+    if (Store.item && Store.item.id === 'starter') Store.ungift();
+    if (why === 'expired') Notify.toast({ kind: 'info', title: 'The Starter Pack offer has ended', key: 'stend' });
+  },
 };
 setInterval(() => Starter.tick(), 1000);
 // game-pass items are in-world things, so they use the voxel renders
@@ -45,9 +57,9 @@ const Store = {
   luckItem(sparks) {
     const t = this.tierNow(), top = STORE.luck[STORE.luck.length - 1], cur = t || { from: top.to, to: top.to, price: 0, icon: top.icon, c1: top.c1, c2: top.c2 };
     const ladder = [1, ...STORE.luck.map(x => x.to)];
-    return { id: 'luck', title: t ? 'Server Luck!' : `Server Luck x${G.luck}!`, desc: t ? 'Everyone on the server gets it.' : 'The whole server is at full luck.', c1: cur.c1, c2: cur.c2, price: cur.price, fx: sparks || '<div class="sc-sparks"></div>', noGift: 1, maxed: !t, rays: 1,
-      art: () => `<div class="sc-luck">${IMG(cur.icon, 'width:140px;height:140px', 'icon lg sc-spin')}<div class="sc-luck-t">${T(t ? `${t.from}x > ${t.to}x` : `x${G.luck}`, { fs: 46, tf: 'gold' })}${T('Lasts 15 minutes', { fs: 24, tf: 'cream' })}</div></div>`,
-      mid: () => `<div class="lk-ladder">${ladder.map((m, i) => `<span class="lk-n ${m <= G.luck ? 'got' : ''} ${t && m === t.to ? 'next' : ''}">${T('x' + m, { fs: 26 })}</span>${i < ladder.length - 1 ? '<i class="lk-l ' + (ladder[i + 1] <= G.luck ? 'got' : '') + '"></i>' : ''}`).join('')}</div>${T(t ? 'Buy it and every player on this server gets the boost.' : 'Come back when the boost ends to run it again.', { fs: 19, tf: 'cream', cls: 'l wrap', st: 'width:330px;white-space:normal;text-align:left' })}` };
+    return { id: 'luck', title: t ? 'Server Luck!' : `Server Luck x${G.luck}!`, desc: t ? 'Everyone on the server gets it.' : 'The whole server is at full luck.', c1: cur.c1, c2: cur.c2, price: cur.price, fx: sparks || '<div class="sc-sparks"></div>', noGift: 1, maxed: !t,
+      art: () => `<div class="sc-luck"><span class="lk-art"><i class="sc-rays"></i>${IMG(cur.icon, 'width:140px;height:140px', 'icon lg sc-spin')}</span><div class="sc-luck-t">${T(t ? `${t.from}x > ${t.to}x` : `x${G.luck}`, { fs: 46, tf: 'gold' })}${T('Lasts 15 minutes', { fs: 24, tf: 'cream' })}</div></div>` };
+
   },
   div: (label, id) => `<div class="sdiv stg" id="ssec-${id}"><i></i>${T(label, { fs: 30, tf: "cream" })}<i></i></div>`,
   wide(o, kind) {
@@ -66,21 +78,21 @@ const Store = {
   },
   items: {},
   def: {
-    id: 'store', color: 'red', title: 'Store', iconHTML: PK('robux_flat', 146), hud: 'tile-store',
+    id: 'store', color: 'red', title: 'Store', iconHTML: IMG('pk/basket3d', '', 'icon lg outl'), hud: 'tile-store',
     build() {
       const S2 = Store, D = STORE, sparks = `<div class="sc-sparks">${Array.from({ length: 10 }, (_, i) => `<i style="--x:${8 + i * 9}%;--d:${(i * .37) % 2.4}s"></i>`).join('')}</div>`;
       const luck = S2.luckItem(sparks);
       const sum = STORE.potions.reduce((a, p) => a + p.price, 0), bprice = 79;   // 39 + 39 + 29 = 107 bought one by one
       const bundle = { id: 'potpack', title: 'Potion Pack', desc: 'One of every potion.', tag: `SAVE ${Math.round((1 - bprice / sum) * 100)}%`, old: sum, price: bprice, c1: '#7fd8ff', c2: '#3a5ae8',
         art: () => `<div class="sc-trio">${STORE.potions.map(p => `<div class="sc-pot sm" style="--liq:${p.liq}">${IMG(POTV[p.pk], 'width:110px;height:110px', 'icon lg')}<b></b><b></b></div>`).join('')}</div>`,
-        mid: () => `<div class="pk-list">${STORE.potions.map(p => `<div class="pk-row"><i style="background:${p.liq}"></i>${T('1x ' + p.title, { fs: 22, cls: 'l' })}<span>${rbxIcon(18)}${T(String(p.price), { fs: 20, tf: 'muted' })}</span></div>`).join('')}<div class="pk-sum">${T('Bought separately', { fs: 18, tf: 'cream' })}<s>${rbxIcon(18)}${T(String(sum), { fs: 22, tf: 'cream' })}</s>${T('Together', { fs: 18, tf: 'cream' })}<b>${rbxIcon(20)}${T(String(bprice), { fs: 26, tf: 'green' })}</b></div></div>` };
+        mid: () => `<div class="pk-list">${STORE.potions.map(p => `<div class="pk-row"><i style="background:${p.liq}"></i>${T('1x ' + p.title, { fs: 22, cls: 'l' })}<span>${rbxIcon(18)}${T(String(p.price), { fs: 20, tf: 'muted' })}</span></div>`).join('')}</div>` };
       const starter = { id: 'starter', title: 'Starter Pack!', desc: '5 Fern Eggs, 50K Shillings and x2 Server Luck.', tag: 'BEST DEAL!', old: 99, price: 19, c1: '#c070ff', c2: '#5a22c8', timer: 1, fx: sparks,
         art: () => `<div class="sc-plus">${IMG('voxel/Egg_Fern', 'width:104px;height:104px', 'icon lg sc-bob')}${T('+', { fs: 54 })}${IMG('voxel/Shillings_Tier2', 'width:104px;height:104px', 'icon lg sc-bob')}${T('+', { fs: 54 })}${IMG('voxel/Clover_Tier1', 'width:96px;height:96px', 'icon lg sc-bob')}</div>` };
       const cash = D.cash.map(o => ({ id: 'cash' + o.amt, title: o.amt + ' Shillings', desc: o.bonus ? 'Bonus Shillings included' : 'A little head start', c1: '#ffe07a', c2: '#e8a01a', art: o.art, price: o.price, badge: o.bonus }));
       [luck, bundle, starter, ...D.potions, ...cash].forEach(o => S2.items[o.id] = o);
       return `<div class="st-scroll scroll" id="st-main">
         ${S2.div('Boosts', 'boost')}${S2.wide(luck, 'luck')}<div class="sc-grid">${D.potions.map(o => S2.tile(o)).join('')}</div>${S2.wide(bundle, 'bundle')}
-        ${S2.div('Starter Pack', 'starter')}${S2.wide(starter, 'starter')}
+        ${Starter.live ? S2.div('Starter Pack', 'starter') + S2.wide(starter, 'starter') : ''}
         ${S2.div('Shillings', 'cash')}<div class="sc-grid">${cash.map(o => S2.tile(o)).join('')}</div>
         <div class="st-foot">${T('Purchases are processed by Roblox. Boosts never stack with each other.', { fs: 18, tf: 'muted' })}</div></div>`;
     },
@@ -109,7 +121,7 @@ const Store = {
         const card = t.nextElementSibling; if (card) setTimeout(() => { card.classList.remove('hl'); void card.offsetWidth; card.classList.add('hl'); }, 420 / S.speed);
       }, 200 / S.speed);
     },
-    onClose(n) { Store.ungift(true); },
+    onClose(n) { Store.ungift(true); if (Store._io) Store._io.disconnect(); },
   },
   gift(id) {
     const o = this.items[id]; if (!o) return;
@@ -118,7 +130,8 @@ const Store = {
     const V = k => IMG(k, 'width:84px;height:84px', 'icon');
     const art = o.pk ? V(POTV[o.pk]) : id === 'starter' ? V('pk/gift_starter') : id === 'luck' ? V('voxel/Clover_Tier1') : id === 'potpack' ? V('voxel/UI_PotionBlue') : V(o.art);
     $('#gp-item').innerHTML = `<div class="gp-art" style="--c1:${o.c1};--c2:${o.c2}">${art}</div><div class="gp-it">${T(o.title, { fs: 28, cls: 'l' })}<span class="gp-pr">${rbxIcon(24)}${T(fmt(o.price), { fs: 24, tf: 'green' })}</span></div>`;
-    $('#gp-list').innerHTML = PLAYERS.filter(p => !p.you).map((p, i) => `<div class="gp-row" style="--i:${i}">${avatar(p, 44)}${T(p.name, { fs: 22, cls: 'l gp-n' })}${skin('green', `${PK('gift', 26)}${T('Gift', { fs: 22 })}`, { btn: 1, cls: 'gp-go', attrs: `data-gp="${p.id}"` })}</div>`).join('');
+    const has = p => id === 'starter' && Starter.giftedTo.has(p.id);
+    $('#gp-list').innerHTML = PLAYERS.filter(p => !p.you).map((p, i) => `<div class="gp-row" style="--i:${i}">${avatar(p, 44)}${T(p.name, { fs: 22, cls: 'l gp-n' })}${has(p) ? skin('gray', T('Has it', { fs: 22 }), { cls: 'gp-go disabled' }) : skin('green', `${PK('gift', 26)}${T('Gift', { fs: 22 })}`, { btn: 1, cls: 'gp-go', attrs: `data-gp="${p.id}"` })}</div>`).join('');
     const pw = $('#p-store'), gp = $('#gift-pane');
     if (gp.classList.contains('in')) { const it = $('#gp-item'); it.classList.remove('swap'); void it.offsetWidth; it.classList.add('swap'); return; }
     pw.classList.add('gifting'); gp.classList.add('in'); Snd.whoosh();
@@ -129,44 +142,48 @@ const Store = {
   },
   sendGift(pid, btn) {
     if (btn.classList.contains('disabled')) return;
+    if (this.item.id === 'starter') { if (!Starter.live && Starter.left <= 0) return; if (Starter.giftedTo.has(pid)) return; Starter.giftedTo.add(pid); }
     const p = PLAYERS.find(x => x.id === pid), [x, y] = centerOf(btn), lbl = btn.querySelector('.t'); btn.classList.add('disabled', 'sent'); setT(lbl, 'Sent!');
     Snd.buy(); FX.confetti(x, y, ['#c070ff', '#ffffff', '#ffd54a', '#8aff2a'], 22, 150, .7);
     Notify.toast({ kind: 'gift', title: 'Gift sent to ' + p.name + '!', sub: this.item.title, key: 'gift' + pid });
     // the pane stays open so several players can be gifted in a row; the button comes back after a moment
+    if (this.item.id === 'starter') { setTimeout(() => { btn.classList.remove('sent'); setT(lbl, 'Has it'); btn.className = btn.className.replace(/\bgreen\b/, 'gray'); btn.removeAttribute('data-gp'); }, 900 / S.speed); return; }
     setTimeout(() => { btn.classList.remove('disabled', 'sent'); setT(lbl, 'Gift'); }, 1400 / S.speed);
   },
   // pop the cards in as they scroll into view (staggered per batch), like the reference shop
+  // cards pop in as they scroll into view and tuck away again as they leave, in both directions, on every open
   reveal(n) {
     const sc = n.querySelector('#st-main'); if (!sc) return; if (this._io) this._io.disconnect();
-    const cards = [...sc.querySelectorAll('.rv')]; cards.forEach(c => c.classList.remove('rv-in'));
+    const cards = [...sc.querySelectorAll('.rv')]; cards.forEach(c => { c.classList.remove('rv-in', 'rv-up'); c.style.transitionDelay = ''; });
     let batch = 0, t0 = 0;
     this._io = new IntersectionObserver(es => {
-      const now = performance.now(); if (now - t0 > 120) batch = 0; t0 = now;
-      es.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left).forEach(e => {
-        const c = e.target; this._io.unobserve(c); setTimeout(() => { c.classList.add('rv-in'); Snd.tick(.5); }, (batch++ * 90 + 40) / S.speed);
+      const now = performance.now(); if (now - t0 > 140) batch = 0; t0 = now;
+      es.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left).forEach(e => {
+        const c = e.target, root = e.rootBounds, above = !!root && e.boundingClientRect.top < root.top;
+        if (e.isIntersecting) { c.style.transitionDelay = (batch++ * 70 / S.speed) + 'ms'; c.classList.toggle('rv-up', above); c.classList.add('rv-in'); }
+        else { c.style.transitionDelay = '0ms'; c.classList.toggle('rv-up', above); c.classList.remove('rv-in'); }
       });
-    }, { root: sc, threshold: .12 });
+    }, { root: sc, threshold: .08 });
     requestAnimationFrame(() => cards.forEach(c => this._io.observe(c)));
   },
-  // rewarding, item-specific bursts instead of one generic confetti
+  // a small, tidy reward: the card nods, one soft sparkle and a few themed bits. No confetti storm, no big ring.
   fx(id, x, y, card) {
     const o = this.items[id] || {};
-    if (card) { card.classList.remove('flashy'); void card.offsetWidth; card.classList.add('flashy'); }
-    FX.ring(x, y, '#ffffff', 220); FX.ring(x, y, '#ffd54a', 320);
-    if (id === 'luck') { FX.leaves(x, y, 22); FX.confetti(x, y, ['#8aff2a', '#ffd54a', '#ffffff', '#3b9c22'], 36, 200, .9); FX.float(x, y - 80, 'LUCK UP!', 'gold'); }
-    else if (o.liq) { FX.burst(x, y, { n: 20, col: [o.liq, '#ffffff', o.c1], shape: 'bubble', speed: [120, 420], ang: [-170, -10], size: [12, 26], life: [.8, 1.4], g: 80, drag: 1.2 }); FX.confetti(x, y, [o.liq, '#ffffff', o.c2], 26, 160, .7); }
-    else if (id === 'potpack') { FX.confetti(x, y, ['#8ae712', '#5fd0f2', '#c78af0', '#ffffff', '#ffd54a'], 46, 220, .9); FX.sparkle(x, y, 14); }
-    else if (id === 'starter') { FX.sparkle(x, y, 22, ['#ffffff', '#e7c5ff', '#ffd54a']); FX.confetti(x, y, ['#c070ff', '#ffd54a', '#ffffff', '#8aff2a'], 50, 240, 1); FX.shards(x, y, ['#ffd54a', '#ffffff'], 16); }
-    else FX.coins(x, y, 16), FX.confetti(x, y, ['#ffd54a', '#ffffff', '#ffb020'], 26, 170, .8);
-    FX.sparkle(x, y, 10);
+    if (card) { card.classList.remove('bought'); void card.offsetWidth; card.classList.add('bought'); }
+    if (id === 'luck') FX.leaves(x, y - 10, 8);
+    else if (o.liq) FX.burst(x, y - 10, { n: 7, col: [o.liq, '#ffffff'], shape: 'bubble', speed: [80, 200], ang: [-150, -30], size: [10, 18], life: [.6, 1], g: 60, drag: 1.4 });
+    else if (id === 'starter' || id === 'potpack') FX.sparkle(x, y - 10, 9, ['#ffffff', '#fff3a0', '#e7c5ff']);
+    else FX.coins(x, y - 10, 6);
+    FX.sparkle(x, y, 4);
   },
   buy(b) {
-    const [id, p] = b.dataset.rb.split('|'), [x, y] = centerOf(b); if (b.classList.contains('disabled')) return; Snd.buy();
+    const [id, p] = b.dataset.rb.split('|'), [x, y] = centerOf(b); if (b.classList.contains('disabled')) return; if (id === 'starter') { if (!Starter.live) return; b.classList.add('disabled'); b.removeAttribute('data-rb'); } Snd.buy();
     b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); setTimeout(() => b.classList.remove('pop'), 320);
     const card = b.closest('.sc'); this.fx(id, x, y, card);
     const cash = STORE.cash.find(c => 'cash' + c.amt === id);
     if (cash) Fly.to('coin', x, y, $('#money'), { n: 6, onArrive: i => { if (i === 5) Cash.add(cash.v); } });
     else if (id === 'luck') this.levelLuck(card);
+    else if (id === 'starter') { Starter.owned = true; Notify.toast({ kind: 'gift', title: 'Starter Pack unlocked!', sub: '5 Fern Eggs, 50K Shillings, x2 Luck', key: 'rbuy' }); setTimeout(() => Starter.takeAway('bought'), 450 / S.speed); }
     else Notify.toast({ kind: 'gift', title: 'Purchase complete!', sub: (this.items[id] || {}).title || 'Thanks for supporting the game', key: 'rbuy' });
   },
   // Server Luck: start the event for everyone, then swap the card for the next tier

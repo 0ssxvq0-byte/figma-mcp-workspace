@@ -110,9 +110,6 @@
 /* ---- every panel breathes: header icon floats, bars shimmer, a few motes drift up behind the content ---- */
 .pw.open .phead-icon .pk, .pw.open .phead-icon .icon { animation: hdrfloat calc(4.6s / var(--spd)) ease-in-out 1.2s infinite; }
 @keyframes hdrfloat { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-5px) rotate(-3deg); } }
-.bar > .fill { position: relative; overflow: hidden; }
-.bar > .fill::after { content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 40%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent); animation: barsheen calc(3.6s / var(--spd)) ease-in-out infinite; }
-@keyframes barsheen { 0% { left: -40%; } 60%, 100% { left: 140%; } }
 .pw .body-studs::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5; background-repeat: no-repeat;
   background-image: radial-gradient(circle, rgba(220,255,160,.8) 0 2.5px, transparent 3px), radial-gradient(circle, rgba(255,255,255,.7) 0 2px, transparent 2.5px), radial-gradient(circle, rgba(220,255,160,.7) 0 3px, transparent 3.5px), radial-gradient(circle, rgba(255,255,255,.6) 0 2px, transparent 2.5px);
   background-size: 16px 16px, 12px 12px, 18px 18px, 12px 12px; background-position: 12% 110%, 38% 110%, 66% 110%, 88% 110%; animation: motes calc(9s / var(--spd)) linear infinite; }
@@ -163,8 +160,13 @@
 .pw.open .asec-h .pk { animation: dcbob calc(4.2s / var(--spd)) ease-in-out infinite; } .pw.open .asec:nth-child(2n) .asec-h .pk { animation-delay: -2.1s; }
 .pw.open .abc-top > .pk { animation: megaph calc(3.6s / var(--spd)) ease-in-out infinite; } @keyframes megaph { 0%, 80%, 100% { transform: rotate(0); } 86% { transform: rotate(-12deg) scale(1.08); } 93% { transform: rotate(6deg); } }
 .pw.open .apr.on .apr-ck, .pw.open .apr.on { animation: aprglow calc(2.6s / var(--spd)) ease-in-out infinite; } @keyframes aprglow { 50% { filter: brightness(1.12); } }
-.pw.open .aswitch i { animation: dcpulse calc(3s / var(--spd)) ease-in-out infinite; }
 .pw.open .avt { animation: dcbob calc(4s / var(--spd)) ease-in-out infinite; } .pw.open .apr:nth-child(2n) .avt { animation-delay: -2s; }
 /* settings / hub: sliders breathe, rows keep their icons alive (done above), the header ring drifts */
 .pw.open .sk, .pw.open .mk { animation: knobhint calc(5s / var(--spd)) ease-in-out infinite; } @keyframes knobhint { 0%, 90%, 100% { translate: 0 0; } 94% { translate: 0 -2px; } }
 @media (prefers-reduced-motion: reduce) { .pw.open * { animation-duration: 1ms !important; animation-iteration-count: 1 !important; } }
+/* Daily Rewards screen: a big faint calendar behind the title, pitched up and leaning the other way, text readable */
+.dwm2 { position: absolute; left: 210px; top: -96px; width: 280px; height: 280px; z-index: 1; pointer-events: none; opacity: .34;
+  transform: perspective(600px) rotateX(-34deg) rotateY(16deg) rotateZ(9deg); transform-origin: 50% 40%; filter: saturate(.35) brightness(1.35); }
+.dwm2 .pk { width: 100% !important; height: 100% !important; filter: none; animation: dwmf calc(6s / var(--spd)) ease-in-out infinite; }
+.phead .ttl { position: relative; z-index: 2; }
+#btn-daily .content { justify-content: center; padding-left: 0; }

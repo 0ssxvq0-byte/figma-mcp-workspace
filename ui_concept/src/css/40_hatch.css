@@ -154,3 +154,17 @@
 .stack .hatch-card-host.behind .card3d { filter: brightness(.5) saturate(.75); }
 .stack .hatch-card-host.behind .card3d::after { opacity: 0; }
 .stack .hatch-card-host.leaving { pointer-events: none !important; }
+
+/* ---- Field Guide card viewer ---- */
+.cv-wrap { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 600; pointer-events: auto; }
+.cv-dim { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, rgba(10,16,24,.62), rgba(4,8,12,.9)); opacity: 0; transition: opacity calc(300ms / var(--spd)); }
+.cv-rays { position: absolute; left: 50%; top: 46%; width: 1300px; height: 1300px; margin: -650px 0 0 -650px; opacity: 0; transition: opacity calc(500ms / var(--spd)); pointer-events: none; }
+.cv-rays i { position: absolute; inset: 0; background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--rc) 40%, transparent) 0 6deg, transparent 6deg 20deg); -webkit-mask: radial-gradient(circle, #000 10%, transparent 62%); mask: radial-gradient(circle, #000 10%, transparent 62%); animation: spin calc(40s / var(--spd)) linear infinite; }
+.cv-host { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%) translateY(80px) scale(.7) rotateY(-30deg); opacity: 0; transition: transform calc(560ms / var(--spd)) var(--e-spring), opacity calc(260ms / var(--spd)); }
+.cv-bar { position: absolute; left: 50%; bottom: 40px; transform: translate(-50%, 30px); opacity: 0; transition: transform calc(420ms / var(--spd)) var(--e-spring) calc(120ms / var(--spd)), opacity calc(260ms / var(--spd)) calc(120ms / var(--spd)); }
+.cv-x { width: 220px; height: 70px; position: relative; }
+.cv-wrap.in .cv-dim, .cv-wrap.in .cv-rays { opacity: 1; } .cv-wrap.in .cv-host { transform: translate(-50%, -50%); opacity: 1; } .cv-wrap.in .cv-bar { transform: translate(-50%, 0); opacity: 1; }
+.cv-wrap.out .cv-host { transform: translate(-50%, -50%) translateY(60px) scale(.86); opacity: 0; transition-duration: calc(240ms / var(--spd)); transition-timing-function: var(--e-in); }
+.cv-wrap.out .cv-dim, .cv-wrap.out .cv-rays, .cv-wrap.out .cv-bar { opacity: 0; transition-duration: calc(220ms / var(--spd)); }
+.cv-host { width: 520px; height: 740px; perspective: 1300px; top: 47%; }
+.cv-wrap.in .cv-host { transform: translate(-50%, -50%) scale(.92); }
