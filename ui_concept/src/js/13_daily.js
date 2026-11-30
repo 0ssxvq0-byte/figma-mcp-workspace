@@ -51,6 +51,7 @@ const Daily = {
     const card = $(`.dcard[data-n="${n}"]`); if (!card) { this.apply(d, 0, 0); return; }
     const sk = card.querySelector('.dsk'), ico = card.querySelector('.dimg'), [x, y] = centerOf(ico);
     Snd.claim();
+    if (n === 7) return this.mega(d, card, sk, ico);
     anim(card, [{ transform: 'scale(1)' }, { transform: 'scale(.92)', offset: .2 }, { transform: 'scale(1.06) rotateY(180deg)', offset: .55 }, { transform: 'scale(1) rotateY(360deg)' }], { dur: 560, ease: 'out', fill: 'none' });
     setTimeout(() => {
       card.className = card.className.replace('ready', 'claimed') + ' stamping';
@@ -62,6 +63,33 @@ const Daily = {
       Fly.to(d.kind === 'cash' ? 'coin' : d.icon, x, y, target, { n: d.kind === 'cash' ? 7 : 1, size: 76, onArrive: i => this.apply(d, i, d.kind === 'cash' ? 7 : 1) });
       this.badge();
     }, 260 / S.speed);
+  },
+  // DAY 7: the streak finale. The card charges up and shakes harder, the screen flashes, then a full-screen reveal
+  mega(d, card, sk, ico) {
+    const shake = G.settings.shake; card.classList.add('d7charge'); FX.sparkle(...centerOf(ico), 8);
+    [0, 300, 560, 760].forEach((t, i) => setTimeout(() => { FX.ring(...centerOf(ico), i === 3 ? '#fff3a0' : '#ffffff', 120 + i * 40); if (shake) Notify.shakeScreen(2 + i * 2, 200); }, t / S.speed));
+    setTimeout(() => {
+      card.classList.remove('d7charge'); card.className = card.className.replace('ready', 'claimed') + ' stamping';
+      sk.querySelector('.dstat')?.remove(); sk.querySelector('.dcont').appendChild(html(skin('gray', T('CLAIMED', { fs: 36 }), { cls: 'dstat' })));
+      anim($('#flash'), [{ opacity: 0 }, { opacity: .85, offset: .15 }, { opacity: 0 }], { dur: 600, ease: 'linear', fill: 'none' }); if (shake) Notify.shakeScreen(12, 520);
+      const o = html(`<div class="d7"><div class="d7-dim"></div><div class="d7-rays"></div><div class="d7-rays r2"></div><div class="d7-glow"></div>
+        <div class="d7-top">${T('STREAK COMPLETE', { fs: 40, tf: 'yellow' })}</div>
+        <div class="d7-title">${'DAY 7!'.split('').map((c, i) => `<span style="--i:${i}">${T(c === ' ' ? '\u00a0' : c, { fs: 150, tf: 'gold' })}</span>`).join('')}</div>
+        <div class="d7-egg">${IMG(d.icon, '', 'icon')}<i class="d7-shadow"></i></div>
+        <div class="d7-name">${T(d.name, { fs: 54, tf: 'purple' })}${T('Mythic chance · only from a full week', { fs: 26, tf: 'cream' })}</div>
+        <div class="skin gold btn d7-ok"><i class="shine"></i><div class="content">${T('AWESOME!', { fs: 40 })}</div></div></div>`);
+      $('#overlays').appendChild(o); void o.offsetWidth; o.classList.add('in');
+      const fountain = (x, dir) => FX.burst(x, 1080, { n: 40, col: [RCOL.mythic, '#ffd54a', '#ffffff', '#8aff2a', '#ff5d8f', '#4cc9ff'], shape: ['sq', 'star', 'sq'], speed: [900, 1500], ang: dir < 0 ? [-110, -70] : [-110, -70], size: [9, 18], life: [1.4, 2.4], g: 1100, drag: .8, vr: 10 });
+      fountain(260, 1); fountain(1660, -1);
+      setTimeout(() => { fountain(560, 1); fountain(1360, -1); FX.confetti(960, 420, [RCOL.mythic, '#ffd54a', '#ffffff'], 70, 360, 1.2); }, 380 / S.speed);
+      const iv = setInterval(() => FX.sparkle(960 + rnd(-260, 260), 560 + rnd(-180, 140), 5, ['#ffffff', '#fff3a0', '#e3b8ff']), 260 / S.speed);
+      const done = () => { if (o._done) return; o._done = true; clearInterval(iv); o.classList.remove('in'); o.classList.add('out');
+        const [x, y] = centerOf(o.querySelector('.d7-egg')); setTimeout(() => o.remove(), 420 / S.speed);
+        Fly.to(d.icon, x, y, $('#tile-eggs'), { n: 1, size: 150, onArrive: i => this.apply(d, i, 1) }); this.badge(); };
+      o.querySelector('.d7-ok').addEventListener('click', e => { e.stopPropagation(); done(); });
+      o.addEventListener('click', e => { if (o.classList.contains('in') && Date.now() - o._t > 900) done(); }); o._t = Date.now();
+      setTimeout(done, 6500 / S.speed);
+    }, 1000 / S.speed);
   },
   apply(d, i, total) {
     if (d.kind === 'cash') { if (i === total - 1) Cash.add(d.amt); else Snd.coin(); }

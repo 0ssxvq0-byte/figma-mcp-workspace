@@ -10,55 +10,36 @@
 //                      speech card. Finishes when the player clicks the target (or `until()` returns true).
 //   title     big line on the card header (kept short)
 //   text      one friendly sentence
-//   art       a voxel/pk asset key shown on the card ('voxel/Keeper' by default)
+//   icon      the asset key shown in the step badge (an icon, not a character): 'pk/star', 'voxel/Egg_Moss'...
+//   color     header skin colour ('green' by default)
+//   allow     panel ids this step may open; opening ANY other menu dismisses the tour (e.g. the Shop)
 //   target    CSS selector of the element to light up (kind 'ui')
 //   side      where the speech card sits: 'left' | 'right' | 'top' | 'bottom'
 //   wait      ms to wait before showing (let a panel finish opening)
 //   prep()    run when the step starts (open a panel, select something...)
 //   world     { x, y, key, done } for kind 'world' (screen position + art + a function that finishes it)
-// The Keeper is the guide: he is on every card, so the tutorial has one consistent voice.
+// No mascot: every card is a mini panel (same header strip as the game's windows) with an icon badge.
 // Roblox: one ScreenGui, high DisplayOrder. Dim = four Frames around the target (sized from AbsolutePosition /
 //   AbsoluteSize), ring = UIStroke Frame, pointer = ImageLabel tweened in a loop, cards = the Welcome Back frame
 //   template. Steps = a ModuleScript table like the one below.
 // ====================================================================================================
 const TUTORIAL = {
   steps: [
-    { id: 'welcome', kind: 'card', mood: 'wave', title: 'Psst! Over here!',
-      text: 'I’m the Keeper. Every great terrarium starts with a single egg… and I happen to have a spare. Want me to show you around?',
-      buttons: [['Show me around!', 'next', 'green'], ['I’ll explore', 'skip', 'gray']] },
-    { id: 'egg', kind: 'world', mood: 'point', title: 'First things first', text: 'See that glowing egg? It’s yours. Walk over and press E to scoop it up.',
+    { id: 'welcome', kind: 'card', icon: 'pk/leaf', title: 'Welcome, Keeper!',
+      text: 'This little terrarium is all yours. Let’s hatch your very first critter. It only takes a minute!',
+      buttons: [['Let’s go!', 'next', 'green'], ['Skip tour', 'skip', 'gray']] },
+    { id: 'egg', kind: 'world', icon: 'voxel/Egg_Moss', title: 'Ooh, what’s that?', text: 'A wild egg just rolled in! Walk up to it and press E before it wobbles away.',
       world: { x: 960, y: 690, key: 'voxel/Egg_Moss' } },
-    { id: 'eggs', kind: 'ui', mood: 'happy', target: '#tile-eggs', side: 'left', title: 'Nice catch!', text: 'Every egg you find lands in here. Tap Eggs to take a look.' },
-    { id: 'incubate', kind: 'ui', mood: 'point', target: '#p-eggs .incub', side: 'top', wait: 800, title: 'Let’s get it hatching', text: 'Pick your Moss Egg and hit Incubate. Something’s already wriggling in there…',
+    { id: 'eggs', kind: 'ui', icon: 'voxel/Egg_Moss', target: '#tile-eggs', side: 'left', allow: ['eggs'], title: 'Into the satchel!', text: 'Every egg you collect waits in here. Tap Eggs to peek inside.' },
+    { id: 'incubate', kind: 'ui', icon: 'pk/clock', color: 'gold', target: '#p-eggs .incub', side: 'top', wait: 800, allow: ['eggs'], title: 'Warm it up!', text: 'Pick your Moss Egg and hit Incubate. Something in there is already wiggling…',
       prep() { try { Eggs.sel = 'moss'; Eggs.render(false); } catch (e) { } } },
-    { id: 'daily', kind: 'ui', mood: 'wink', target: '#btn-daily', side: 'right', wait: 500, title: 'One last secret', text: 'Pop back every day and I’ll have a free gift waiting. Your first one’s ready now!',
+    { id: 'daily', kind: 'ui', icon: 'pk/calendar', color: 'blue', target: '#btn-daily', side: 'right', wait: 500, allow: ['daily'], title: 'Free stuff, every day!', text: 'Come back daily for a new reward, and Day 7 is something special. Your first gift is ready now!',
       prep() { try { Incubators.hide && Incubators.hide(); } catch (e) { } if (Panels.cur) Panels.close(true); $$('.ovl.in').forEach(o => o.classList.remove('in')); } },
-    { id: 'done', kind: 'card', mood: 'happy', title: 'You’re a natural!', text: 'Your terrarium is ready to grow. If you need anything, you’ll find me at my shop.',
+    { id: 'done', kind: 'card', icon: 'pk/star', color: 'gold', title: 'You’re a natural!', text: 'Your terrarium is up and running. Hatch, collect and fill that Field Guide. The rarest critters are still out there!',
       prep() { if (Panels.cur) Panels.close(true); },
       buttons: [['Let’s grow!', 'finish', 'green']] },
   ],
 };
-
-// The Keeper, drawn as clean vector art so he matches the icon style (no voxels). mood: wave | point | happy | wink
-const KEEPER_SVG = mood => `<svg class="kp kp-${mood}" viewBox="0 0 160 170" width="150" height="160">
-  <ellipse cx="80" cy="163" rx="46" ry="6" fill="rgba(0,0,0,.25)"/>
-  <path d="M30 168 C30 128 50 116 80 116 C110 116 130 128 130 168Z" fill="#3d7f3a" stroke="#10151f" stroke-width="4"/>
-  <path d="M66 118 L80 140 L94 118Z" fill="#f4e7c8" stroke="#10151f" stroke-width="3.5" stroke-linejoin="round"/>
-  <circle cx="80" cy="143" r="4" fill="#ffd54a" stroke="#10151f" stroke-width="2.5"/>
-  <g class="kp-head">
-    <circle cx="80" cy="80" r="44" fill="#f2c6a0" stroke="#10151f" stroke-width="4"/>
-    <ellipse cx="55" cy="92" rx="8" ry="5" fill="#ff9c8a" opacity=".7"/><ellipse cx="105" cy="92" rx="8" ry="5" fill="#ff9c8a" opacity=".7"/>
-    <g class="kp-eyes"><g class="kp-eye l"><ellipse cx="64" cy="80" rx="8" ry="10" fill="#10151f"/><circle cx="66.5" cy="76" r="3" fill="#fff"/></g>
-      <g class="kp-eye r"><ellipse cx="96" cy="80" rx="8" ry="10" fill="#10151f"/><circle cx="98.5" cy="76" r="3" fill="#fff"/></g>
-      <path class="kp-wk" d="M88 81 Q96 75 104 81" fill="none" stroke="#10151f" stroke-width="4" stroke-linecap="round"/></g>
-    <path d="M66 99 Q80 ${mood === 'happy' || mood === 'wave' ? 112 : 106} 94 99" fill="${mood === 'happy' || mood === 'wave' ? '#7a2a2a' : 'none'}" stroke="#10151f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M24 60 Q80 46 136 60 L130 70 Q80 58 30 70Z" fill="#7a5a32" stroke="#10151f" stroke-width="4" stroke-linejoin="round"/>
-    <path d="M44 62 Q46 22 80 20 Q114 22 116 62 Q80 52 44 62Z" fill="#8f6a3a" stroke="#10151f" stroke-width="4" stroke-linejoin="round"/>
-    <path d="M46 56 Q80 47 114 56 L114 62 Q80 53 46 62Z" fill="#3d7f3a"/>
-    <g class="kp-leaf"><path d="M104 44 Q124 24 132 40 Q118 56 104 44Z" fill="#6ada12" stroke="#10151f" stroke-width="3.5" stroke-linejoin="round"/><path d="M106 44 Q118 38 128 40" fill="none" stroke="#3b9c22" stroke-width="2.4"/></g>
-  </g>
-  <g class="kp-arm"><path d="M122 132 Q140 112 144 96" fill="none" stroke="#10151f" stroke-width="15" stroke-linecap="round"/><path d="M122 132 Q140 112 144 96" fill="none" stroke="#3d7f3a" stroke-width="9" stroke-linecap="round"/><circle cx="144" cy="94" r="9" fill="#f2c6a0" stroke="#10151f" stroke-width="3.5"/></g>
-</svg>`;
 
 const Tutorial = {
   on: false, i: -1, el: null, off: [], timer: null,
@@ -70,14 +51,16 @@ const Tutorial = {
     if (Panels.cur) Panels.close(true);
     const root = html(`<div id="tut"><div class="tut-b t"></div><div class="tut-b b"></div><div class="tut-b l"></div><div class="tut-b r"></div>
       <div class="tut-hole"></div><div class="tut-ptr">${this.POINTER}</div>
-      <div class="tut-prog"></div>
-      <button class="tut-skip" data-tut="skip">${T('Skip tour', { fs: 22, tf: 'cream' })}</button></div>`);
+      <div class="tut-bar"><div class="tb-lbl">${T('TOUR', { fs: 22, tf: 'yellow' })}</div><div class="tut-prog"></div><div class="tb-n"></div>
+        ${skin('gray', T('Skip', { fs: 22 }) + T('\u2715', { fs: 18 }), { btn: 1, cls: 'tut-skip', attrs: 'data-tut="skip"' })}</div></div>`);
     $('#stage').appendChild(root); this.el = root; requestAnimationFrame(() => root.classList.add('on'));
     root.addEventListener('click', e => { const b = e.target.closest('[data-tut]'); if (!b) return; const a = b.dataset.tut; Snd.click(); if (a === 'next') this.go(this.i + 1); else if (a === 'skip') this.skip(); else if (a === 'finish') this.finish(); });
     const key = e => { const s = this.cur; if (s && s.kind === 'world' && (e.key === 'e' || e.key === 'E')) this.grab(); };
     const cap = e => { const s = this.cur; if (!s || s.kind !== 'ui') return; const t = $(s.target); if (t && t.contains(e.target)) this.next(); };
     document.addEventListener('keydown', key); document.addEventListener('click', cap, true);
-    this.off = [() => document.removeEventListener('keydown', key), () => document.removeEventListener('click', cap, true)];
+    const onPanel = id => { const s2 = this.cur; if (!this.on || !s2) return; if ((s2.allow || []).includes(id)) return; this.dismiss(); };
+    Bus.on('panel', onPanel);
+    this.off = [() => document.removeEventListener('keydown', key), () => document.removeEventListener('click', cap, true), () => { const l = Bus.h.panel || []; const k = l.indexOf(onPanel); if (k >= 0) l.splice(k, 1); }];
     this.go(0);
   },
   next() { const s = this.cur; clearInterval(this.timer); this.setDim(false); setTimeout(() => { if (this.cur === s) this.go(this.i + 1); }, 480 / S.speed); },
@@ -92,14 +75,14 @@ const Tutorial = {
   // ---- the themed pieces ----
   // a speech card in the Welcome Back style: purple header strip, studded body, the Keeper on the left
   cardHTML(s, extra = '') {
-    return `<div class="tut-head"><span class="dots"></span>${T(s.title, { fs: 34 })}</div>
-      <div class="tut-body studs"><div class="tut-keeper">${KEEPER_SVG(s.mood || 'happy')}</div>
-        <div class="tut-copy">${T(s.text, { fs: 24, tf: 'cream', cls: 'l wrap', st: 'white-space:normal;text-align:left;max-width:360px' })}${extra}</div></div>`;
+    return `${skin(s.color || 'green', `<div class="dots"></div>${T(s.title, { fs: 36 })}`, { cls: 'tut-head' })}
+      <div class="tut-badge"><i class="tb-ring"></i><i class="tb-glow"></i><div class="tb-disc">${IMG(s.icon || 'pk/star', '', 'icon')}</div></div>
+      <div class="tut-body"><div class="tut-copy">${T(s.text, { fs: 25, tf: 'cream', cls: 'l wrap', st: 'white-space:normal;text-align:left' })}${extra}</div></div>`;
   },
   card(s) {
     this.setDim(false); this.el.classList.remove('worldy');
     const btns = (s.buttons || []).map(([l, a, c]) => skin(c, T(l, { fs: 30 }), { btn: 1, cls: 'tut-btn', attrs: `data-tut="${a}"` })).join('');
-    const w = html(`<div class="dlg tut-card in">${this.cardHTML(s)}<div class="tut-btns">${btns}</div></div>`);
+    const w = html(`<div class="dlg tut-card in tc-${s.id}">${this.cardHTML(s)}<div class="tut-btns">${btns}</div></div>`);
     this.el.appendChild(w); this.stage = w; Snd.whoosh(); w.style.cssText = ''; requestAnimationFrame(() => w.classList.add('pop'));
     if (s.id === 'done') { Snd.fanfare && Snd.fanfare(2); FX.confetti(960, 330, ['#b8f82e', '#ffd54a', '#ffffff', '#6ff0c0'], 44, 240, .9); }
   },
@@ -107,7 +90,7 @@ const Tutorial = {
     this.setDim(false); this.el.classList.add('worldy');
     const say = html(`<div class="dlg tut-say top">${this.cardHTML(s)}</div>`), w = s.world,
       m = html(`<div class="tut-egg" style="left:${w.x}px;top:${w.y}px"><div class="tut-ekey"><span>E</span></div>${IMG(w.key, '', 'icon lg')}<i class="tut-shadow"></i></div>`);
-    say.style.cssText = 'left:50%;top:120px;margin-left:-300px'; this.el.appendChild(say); this.el.appendChild(m); this.stage = [say, m]; this.marker = m;
+    say.style.cssText = 'left:50%;top:200px;margin-left:-280px'; this.el.appendChild(say); this.el.appendChild(m); this.stage = [say, m]; this.marker = m;
     requestAnimationFrame(() => { say.classList.add('pop'); m.classList.add('in'); }); Snd.whoosh();
     m.addEventListener('click', () => this.grab());
   },
@@ -137,10 +120,16 @@ const Tutorial = {
     if (!this.dimmed) { void this.el.offsetWidth; this.setDim(true); Snd.whoosh(); requestAnimationFrame(() => this.el && this.el.classList.remove('snap')); }
   },
   setDim(on) { this.dimmed = on; this.el && this.el.classList.toggle('dim', on); },
-  progress() { const p = $('.tut-prog', this.el); if (!p) return; const n = this.steps.length; p.innerHTML = this.steps.map((_, i) => `<i class="${i < this.i ? 'done' : i === this.i ? 'now' : ''}"></i>`).join(''); p.classList.toggle('show', this.i > 0 && this.i < n - 1); },
+  // the tour bar only counts the real tasks (not the welcome / finish cards)
+  progress() { const p = $('.tut-prog', this.el); if (!p) return; const n = this.steps.length, k = this.i, tasks = n - 2;
+    p.innerHTML = Array.from({ length: tasks }, (_, j) => `<i class="${j + 1 < k ? 'done' : j + 1 === k ? 'now' : ''}"><b></b></i>`).join('');
+    setT($('.tb-n .t', this.el) || ($('.tb-n', this.el).innerHTML = T('', { fs: 22 }), $('.tb-n .t', this.el)), `${Math.min(Math.max(k, 1), tasks)} / ${tasks}`);
+    $('.tut-bar', this.el).classList.toggle('show', k > 0 && k < n - 1); },
   clearStage() { [].concat(this.stage || []).forEach(n => { if (!n) return; n.classList.remove('pop'); n.classList.add('bye'); setTimeout(() => n.parentNode && n.parentNode.removeChild(n), 300 / S.speed); }); this.stage = null; this.marker = null; this.dimmed = false; if (this.el) { this.el.classList.remove('dim', 'worldy'); } },
   finish() { clearInterval(this.timer); if (Panels.cur) Panels.close(true); Snd.pop(); this.end(); },
   skip() { Snd.close(); this.end(); },
+  // another menu was opened mid-tour: get out of the way quietly
+  dismiss() { if (!this.on) return; this.end(); Notify.toast({ kind: 'info', title: 'Tour closed', sub: 'Have fun exploring!', key: 'tutoff', dur: 1800 }); },
   end(silent) {
     clearInterval(this.timer); this.off.forEach(f => f()); this.off = []; this.clearStage();
     if (this.el) { const el = this.el; el.classList.add('leave'); setTimeout(() => el.remove(), silent ? 0 : 320 / S.speed); }

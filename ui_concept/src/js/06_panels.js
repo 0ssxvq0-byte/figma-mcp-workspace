@@ -12,17 +12,17 @@ const Panels = {
     let n = this.node(id);
     if (n) return n;
     const head = d.noHead ? '' : `
-      <div class="skin phead ${d.color}"><div class="dots"></div>${d.headBg || ''}<div class="content" style="justify-content:flex-start">
+      <div class="skin phead ${d.color}"><div class="dots"></div><i class="hsweep"></i>${d.headBg || ''}<div class="content" style="justify-content:flex-start">
         <div class="ttl" style="margin-left:${d.icon || d.iconHTML ? 142 : 28}px">${T(d.title, { fs: d.titleSize || 58 })}</div>${d.head || ''}</div></div>
       ${d.noClose ? '' : `<div class="skin red btn xbtn" data-close="1"><i class="shine"></i><div class="content">${T('X', { fs: 50 })}</div></div>`}`;
     const wrap = html(`<div class="pwrap" id="pw-${id}">
       ${d.dim ? '<div class="pdim" data-close="1"></div>' : ''}
       <div class="pw dock-${d.dock}" id="p-${id}" style="left:${d.left}px;top:${d.top}px;width:${d.w}px;height:${d.h}px">
         <div class="vback"></div>
-        <div class="panel ${d.cls || ''}"><div class="body-studs studs"></div><div class="body-rim"></div>
+        <div class="panel pc-${d.color} ${d.cls || ''}"><div class="body-studs studs"></div><div class="body-rim"></div>
           <div class="pbody">${d.build ? d.build() : ''}</div>${head}</div>
         ${d.iconHTML ? `<div class="phead-icon">${d.iconHTML}</div>` : d.icon ? `<div class="phead-icon">${IMG(d.icon, '', 'icon lg')}</div>` : ''}
-        <div class="vfront"></div>
+        <div class="vfront"></div><div class="snowframe"></div>
       </div></div>`);
     $('#panels').appendChild(wrap);
     n = wrap.querySelector('.pw');
@@ -87,8 +87,12 @@ const Overlay = {
   hide(instant) {
     const a = this.active; if (!a) return;
     this.active = null; a.wrap.classList.remove('in');
+    if (a.wrap.querySelector('#toasts') && typeof Hatch !== 'undefined') Hatch.restoreToasts();   // the hatch reveal borrows the toast layer
     if (a.o.onHide) a.o.onHide();
     if (instant) a.wrap.remove(); else setTimeout(() => a.wrap.remove(), 180 / S.speed);
   },
 };
 document.addEventListener('click', e => { if (e.target.closest('[data-ovl-close]') && Overlay.active) { Snd.close(); Overlay.hide(); } });
+
+// Snowfall event: every window wears the ice frame (assets/misc/snowframe.png, 9-sliced in CSS)
+document.documentElement.style.setProperty('--snowframe', `url("${A('misc/snowframe')}")`);

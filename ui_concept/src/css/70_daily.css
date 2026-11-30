@@ -50,3 +50,40 @@
 .dcard .dsk { transition: transform var(--d-hover) var(--e-out), filter var(--d-hover); }
 .dcard.ready:hover .dsk { transform: translateY(-5px); }
 .dcard.claimed .dsk { filter: saturate(.55) brightness(.85); }
+
+/* ---- round 18: DAY 7 finale ---- */
+.dcard.d7charge { animation: d7ch calc(1s / var(--spd)) linear both; z-index: 5; }
+@keyframes d7ch { 0% { transform: none; filter: none; } 20% { transform: translate(-2px,0) rotate(-1deg) scale(1.02); } 30% { transform: translate(2px,-1px) rotate(1deg) scale(1.03); }
+  45% { transform: translate(-4px,1px) rotate(-2deg) scale(1.05); filter: brightness(1.25); } 55% { transform: translate(4px,-2px) rotate(2deg) scale(1.06); }
+  70% { transform: translate(-6px,2px) rotate(-3deg) scale(1.08); filter: brightness(1.5) drop-shadow(0 0 30px #fff3a0); } 80% { transform: translate(6px,-2px) rotate(3deg) scale(1.1); }
+  90% { transform: translate(-7px,1px) rotate(-3deg) scale(1.13); filter: brightness(1.9) drop-shadow(0 0 50px #fff); } 100% { transform: scale(1.16); filter: brightness(2.4) drop-shadow(0 0 70px #fff); } }
+.d7 { position: absolute; inset: 0; z-index: 800; pointer-events: auto; cursor: pointer; }
+.d7-dim { position: absolute; inset: 0; background: radial-gradient(circle at 50% 52%, rgba(60,20,90,.72), rgba(6,4,16,.92) 70%); opacity: 0; transition: opacity calc(400ms / var(--spd)); }
+.d7.in .d7-dim { opacity: 1; } .d7.out .d7-dim { opacity: 0; }
+.d7-rays { position: absolute; left: 960px; top: 560px; width: 1700px; height: 1700px; margin: -850px 0 0 -850px; border-radius: 50%; opacity: 0; transform: scale(.2);
+  background: repeating-conic-gradient(from 0deg, rgba(255,226,120,.38) 0 7deg, transparent 7deg 18deg); -webkit-mask: radial-gradient(circle, #000 12%, transparent 62%); mask: radial-gradient(circle, #000 12%, transparent 62%);
+  transition: opacity calc(500ms / var(--spd)), transform calc(900ms / var(--spd)) var(--e-out); animation: d7spin calc(16s / var(--spd)) linear infinite; }
+.d7-rays.r2 { background: repeating-conic-gradient(from 9deg, rgba(200,140,255,.32) 0 4deg, transparent 4deg 22deg); animation-direction: reverse; animation-duration: calc(24s / var(--spd)); }
+.d7.in .d7-rays { opacity: 1; transform: none; } .d7.out .d7-rays { opacity: 0; }
+@keyframes d7spin { to { rotate: 360deg; } }
+.d7-glow { position: absolute; left: 960px; top: 560px; width: 520px; height: 520px; margin: -260px 0 0 -260px; border-radius: 50%; background: radial-gradient(circle, rgba(255,250,220,.75), rgba(255,200,90,.25) 40%, transparent 68%); opacity: 0; transform: scale(.3); transition: opacity calc(400ms / var(--spd)), transform calc(700ms / var(--spd)) var(--e-back); animation: d7pulse calc(1.6s / var(--spd)) ease-in-out infinite; }
+.d7.in .d7-glow { opacity: 1; transform: none; } .d7.out .d7-glow { opacity: 0; }
+@keyframes d7pulse { 50% { scale: 1.08; } }
+.d7-top { position: absolute; left: 0; right: 0; top: 96px; text-align: center; opacity: 0; transform: translateY(-30px); transition: all calc(500ms / var(--spd)) var(--e-spring) calc(150ms / var(--spd)); letter-spacing: 6px; }
+.d7.in .d7-top { opacity: 1; transform: none; }
+.d7-title { position: absolute; left: 0; right: 0; top: 168px; display: flex; justify-content: center; }
+.d7-title span { display: inline-block; opacity: 0; transform: translateY(-140px) scale(1.8) rotate(-12deg); }
+.d7.in .d7-title span { animation: d7let calc(620ms / var(--spd)) var(--e-spring) both, d7wave calc(1.4s / var(--spd)) ease-in-out infinite; animation-delay: calc((120ms + var(--i) * 70ms) / var(--spd)), calc((900ms + var(--i) * 90ms) / var(--spd)); }
+@keyframes d7let { to { opacity: 1; transform: none; } }
+@keyframes d7wave { 50% { translate: 0 -12px; } }
+.d7.out .d7-title, .d7.out .d7-top, .d7.out .d7-name, .d7.out .d7-ok { opacity: 0; transition: opacity calc(250ms / var(--spd)); }
+.d7-egg { position: absolute; left: 960px; top: 560px; width: 300px; height: 300px; margin: -150px 0 0 -150px; opacity: 0; transform: scale(0) rotate(-30deg); transition: opacity calc(200ms / var(--spd)), transform calc(800ms / var(--spd)) var(--e-back) calc(250ms / var(--spd)); }
+.d7-egg .icon { width: 300px; height: 300px; position: relative; z-index: 2; animation: d7egg calc(2.2s / var(--spd)) ease-in-out infinite; filter: drop-shadow(0 0 30px rgba(255,240,200,.8)) drop-shadow(0 10px 0 rgba(0,0,0,.3)); }
+.d7-shadow { position: absolute; left: 70px; bottom: -14px; width: 160px; height: 26px; border-radius: 50%; background: rgba(0,0,0,.35); }
+.d7.in .d7-egg { opacity: 1; transform: none; } .d7.out .d7-egg { opacity: 0; transition-delay: 0s; }
+@keyframes d7egg { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-18px) rotate(4deg); } }
+.d7-name { position: absolute; left: 0; right: 0; top: 740px; display: flex; flex-direction: column; align-items: center; gap: 4px; opacity: 0; transform: translateY(30px); transition: all calc(500ms / var(--spd)) var(--e-spring) calc(700ms / var(--spd)); }
+.d7.in .d7-name { opacity: 1; transform: none; }
+.d7-ok { position: absolute !important; left: 960px; top: 880px; width: 320px; height: 86px; margin-left: -160px; opacity: 0; transform: scale(.6); transition: all calc(400ms / var(--spd)) var(--e-back) calc(1100ms / var(--spd)); }
+.d7.in .d7-ok { opacity: 1; transform: none; }
+.d7-ok .shine { animation: shine calc(2s / var(--spd)) ease-in-out infinite; opacity: 1; }

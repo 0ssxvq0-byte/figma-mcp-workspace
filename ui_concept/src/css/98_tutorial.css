@@ -15,7 +15,7 @@
 #tut .dlg { position: absolute; left: 50%; top: 50%; translate: none; width: 600px; overflow: hidden; pointer-events: auto; transform: translateY(26px) scale(.9); opacity: 0; transition: transform calc(460ms / var(--spd)) var(--e-spring), opacity calc(240ms / var(--spd)), left calc(480ms / var(--spd)) var(--e-spring), top calc(480ms / var(--spd)) var(--e-spring); }
 #tut .dlg.pop { transform: none; opacity: 1; }
 #tut .tut-card { left: 50%; top: 50%; margin: -170px 0 0 -300px; }
-.tut-head { position: relative; height: 66px; display: flex; align-items: center; justify-content: center; border-bottom: 3.5px solid var(--ink); background: linear-gradient(180deg, #c070ff, #7a1ee0 60%, #6016c0); overflow: hidden; }
+.tut-head { position: relative; height: 66px; display: flex; align-items: center; justify-content: center; border-bottom: 3.5px solid var(--ink); overflow: hidden; }
 .tut-head .dots { position: absolute; inset: 0; background: radial-gradient(circle, rgba(255,255,255,.22) 2.6px, transparent 3.1px) 0 0 / 22px 22px; }
 .tut-head .t { position: relative; z-index: 2; }
 .tut-body { display: flex; align-items: center; gap: 18px; padding: 16px 24px 18px 16px; }
@@ -57,22 +57,55 @@
 #tut .dlg.bye { transform: translateY(14px) scale(.96); opacity: 0; transition: transform calc(240ms / var(--spd)) var(--e-in), opacity calc(200ms / var(--spd)) ease-in; pointer-events: none; }
 #tut.snap .tut-b, #tut.snap .tut-hole, #tut.snap .tut-ptr { transition: opacity calc(300ms / var(--spd)) !important; }
 #tut .tut-say { transition: transform calc(520ms / var(--spd)) var(--e-spring), opacity calc(300ms / var(--spd)); }
-/* the Keeper: bobs, blinks, waves / points, his hat leaf sways */
-.tut-keeper { width: 150px; height: 160px; margin: -14px 0 -10px; }
-.kp { overflow: visible; animation: kpbob calc(3s / var(--spd)) ease-in-out infinite; }
-@keyframes kpbob { 50% { transform: translateY(-4px); } }
-.kp-head { transform-origin: 80px 110px; animation: kphead calc(4.2s / var(--spd)) ease-in-out infinite; }
-@keyframes kphead { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2.5deg); } }
-.kp-eye { transform-box: fill-box; transform-origin: 50% 50%; animation: kpblink calc(4.6s / var(--spd)) ease-in-out infinite; }
-@keyframes kpblink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
-.kp-wk { display: none; }
-.kp.kp-wink .kp-eye.r { display: none; } .kp.kp-wink .kp-wk { display: inline; }
-.kp-leaf { transform-box: fill-box; transform-origin: 0 100%; animation: kpleaf calc(2.6s / var(--spd)) ease-in-out infinite; }
-@keyframes kpleaf { 50% { transform: rotate(-12deg); } }
-.kp-arm { transform-box: fill-box; transform-origin: 0 100%; }
-.kp-wave .kp-arm { animation: kpwave calc(1.2s / var(--spd)) ease-in-out infinite; }
-@keyframes kpwave { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-24deg); } }
-.kp-point .kp-arm { transform: rotate(18deg) translate(4px, 6px); }
-.kp-happy .kp-arm { display: none; } .kp-wink .kp-arm { display: none; }
-.tut-head { background: linear-gradient(180deg, #6ada12, #3b9c22 60%, #2c7c18); }
-.tut-body { background: linear-gradient(180deg, #24432c, #18301f); }
+/* ---- round 18: no mascot. Cards are mini panels (square header strip like the windows) with an icon badge ---- */
+#tut .dlg { border-radius: 12px; overflow: visible; background: linear-gradient(180deg, #1f3a28, #14261b); box-shadow: 0 8px 0 rgba(0,0,0,.35), 0 18px 40px rgba(0,0,0,.45); }
+#tut .tut-card { width: 620px; margin: -170px 0 0 -310px; }
+#tut .tut-say { width: 560px; }
+.tut-head.skin { position: relative; height: 70px; border: 0; border-bottom: 3.5px solid var(--ink); border-radius: 9px 9px 0 0; box-shadow: none; }
+.tut-head.skin::after { border-radius: 9px 9px 0 0; box-shadow: inset 0 3px 0 rgba(255,255,255,.34), inset 0 -5px 0 rgba(0,0,0,.18); }
+.tut-head .dots { position: absolute; inset: 0; z-index: 1; background: radial-gradient(circle, rgba(255,255,255,.24) 2.6px, transparent 3.1px) 0 0 / 16px 16px; -webkit-mask: linear-gradient(100deg, transparent 20%, #000 60%); mask: linear-gradient(100deg, transparent 20%, #000 60%); }
+.tut-head .content { justify-content: flex-start !important; padding-left: 132px; }
+#tut .tut-say .tut-head { border-radius: 9px 9px 0 0; }
+.tut-body { background: none; padding: 16px 24px 18px 132px; min-height: 92px; display: flex; align-items: center; border-radius: 0 0 10px 10px;
+  background-image: radial-gradient(circle, rgba(255,255,255,.05) 2px, transparent 2.5px); background-size: 18px 18px; }
+.tut-copy .t { width: 100%; }
+/* the badge: a round icon medallion overlapping the header, like the panel header icons */
+.tut-badge { position: absolute; left: 14px; top: 8px; width: 108px; height: 108px; z-index: 8; }
+.tb-disc { position: absolute; inset: 8px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffffff, #dfe9f2 55%, #aebccc); border: 4px solid var(--ink); box-shadow: 0 5px 0 var(--ink), inset 0 -6px 0 rgba(0,0,0,.12); display: flex; align-items: center; justify-content: center; }
+.tb-disc .icon { width: 66px; height: 66px; animation: tbicon calc(2.6s / var(--spd)) ease-in-out infinite; }
+@keyframes tbicon { 50% { transform: translateY(-4px) rotate(-6deg); } }
+.tb-ring { position: absolute; inset: -2px; border-radius: 50%; border: 3px dashed rgba(255,255,255,.65); animation: spin calc(9s / var(--spd)) linear infinite; }
+.tb-glow { position: absolute; inset: -14px; border-radius: 50%; background: radial-gradient(circle, rgba(255,240,170,.5), transparent 65%); animation: tbglow calc(2s / var(--spd)) ease-in-out infinite; }
+@keyframes tbglow { 50% { opacity: .4; transform: scale(.9); } }
+.tut-btns { padding: 0 24px 22px; }
+/* entrance: the window drops in on a spring, then the header, badge, text and buttons follow in order */
+#tut .dlg { transform: translateY(-40px) scale(.86); opacity: 0; }
+#tut .dlg.pop { transform: none; opacity: 1; }
+#tut .dlg.pop .tut-head { animation: tuthd calc(420ms / var(--spd)) var(--e-out) both; }
+@keyframes tuthd { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+#tut .dlg.pop .tut-badge { animation: tutbadge calc(620ms / var(--spd)) var(--e-back) calc(120ms / var(--spd)) both; }
+@keyframes tutbadge { from { transform: scale(0) rotate(-120deg); } to { transform: none; } }
+#tut .dlg.pop .tut-copy { animation: tutcopy calc(420ms / var(--spd)) var(--e-out) calc(220ms / var(--spd)) both; }
+@keyframes tutcopy { from { opacity: 0; transform: translateY(10px); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+#tut .dlg.pop .tut-btn { animation: tutbtn calc(460ms / var(--spd)) var(--e-back) both; animation-delay: calc(340ms / var(--spd)); }
+#tut .dlg.pop .tut-btn + .tut-btn { animation-delay: calc(420ms / var(--spd)); }
+@keyframes tutbtn { from { opacity: 0; transform: translateY(24px) scale(.9); } to { opacity: 1; transform: none; } }
+#tut .tc-done.pop .tut-badge .tb-disc { background: radial-gradient(circle at 35% 30%, #fff8d0, #ffd54a 60%, #e0a020); }
+/* tail colour follows the new body */
+#tut .tut-say::after { background: #1a3022; }
+/* ---- the tour bar: bottom centre, above the Bioactivity bar ---- */
+.tut-prog { position: static; transform: none; padding: 0; border: 0; background: none; opacity: 1; display: flex; gap: 6px; }
+.tut-prog i { width: 74px; height: 14px; border-radius: 7px; background: rgba(255,255,255,.14); border: 2.5px solid var(--ink); overflow: hidden; position: relative; transform: none !important; }
+.tut-prog i b { position: absolute; inset: 0; width: 0; background: linear-gradient(180deg, #c8ff6a, #6ada12); transition: width calc(500ms / var(--spd)) var(--e-out); }
+.tut-prog i.done b { width: 100%; }
+.tut-prog i.now b { width: 45%; animation: tbnow calc(1.4s / var(--spd)) ease-in-out infinite; }
+@keyframes tbnow { 50% { width: 70%; } }
+.tut-bar { position: absolute; left: 50%; bottom: 96px; display: flex; align-items: center; gap: 14px; padding: 8px 10px 8px 18px; border-radius: 14px; pointer-events: auto;
+  background: linear-gradient(180deg, rgba(28,44,34,.96), rgba(16,28,20,.96)); border: 3.5px solid var(--ink); box-shadow: 0 6px 0 rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.08);
+  transform: translate(-50%, 140px); opacity: 0; transition: transform calc(500ms / var(--spd)) var(--e-spring), opacity calc(300ms / var(--spd)); }
+.tut-bar.show { transform: translate(-50%, 0); opacity: 1; }
+.tb-lbl { display: flex; align-items: center; gap: 6px; letter-spacing: 2px; }
+.tb-n { min-width: 52px; text-align: center; }
+.tut-bar .tut-skip { position: relative; right: auto; top: auto; width: 104px; height: 44px; padding: 0; border: 0; background: none; opacity: 1 !important; }
+.tut-bar .tut-skip .content { gap: 6px; }
+.tut-prog.show, .tut-skip { opacity: 1; }

@@ -103,8 +103,6 @@
 @keyframes dwmf { 50% { transform: translateY(-6px); } }
 #btn-daily .skin { overflow: hidden; }
 /* Field Guide icon tilts too */
-#tile-guide .pk { transform: translateX(-50%) rotate(-9deg); transform-origin: 50% 80%; }
-#tile-guide:hover .pk { transform: translateX(-50%) rotate(-5deg) scale(1.07) translateY(-3px); }
 .phead-icon { z-index: 14; }
 
 /* ---- every panel breathes: header icon floats, bars shimmer, a few motes drift up behind the content ---- */
@@ -170,3 +168,52 @@
 .dwm2 .pk { width: 100% !important; height: 100% !important; filter: none; animation: dwmf calc(6s / var(--spd)) ease-in-out infinite; }
 .phead .ttl { position: relative; z-index: 2; }
 #btn-daily .content { justify-content: center; padding-left: 0; }
+
+/* ---- round 18: Snowfall swaps every window frame for the ice border (9-slice, corners keep their shape) ---- */
+.snowframe { display: none; }
+#stage[data-theme="snow"] .snowframe, #stage[data-theme="snow"] .dlg:not(.tut-card):not(.tut-say)::after {
+  content: ""; display: block; position: absolute; inset: -26px; z-index: 60; pointer-events: none;
+  border: 60px solid transparent; border-image: var(--snowframe) 60 / 60px stretch;
+  filter: drop-shadow(0 6px 6px rgba(20,50,90,.35)); animation: snowin calc(500ms / var(--spd)) var(--e-out) both; }
+#stage[data-theme="snow"] .d-snow { display: none !important; }
+@keyframes snowin { from { opacity: 0; transform: scale(1.04); } }
+
+/* round 18: the calendar is back inside the Daily Rewards button, tilted, bobbing gently */
+#btn-daily .content { justify-content: flex-start; padding-left: 14px; gap: 6px; }
+#btn-daily .dico { position: relative; z-index: 3; width: 74px; height: 74px; flex: none; transform: rotate(-8deg); animation: dico calc(3.4s / var(--spd)) ease-in-out infinite; filter: drop-shadow(0 4px 0 rgba(0,0,0,.28)); }
+#btn-daily .dico .pk { width: 74px !important; height: 74px !important; }
+#btn-daily:hover .dico { animation-duration: calc(.9s / var(--spd)); }
+@keyframes dico { 50% { transform: rotate(-3deg) translateY(-3px); } }
+
+/* ---- round 18: release polish ---- */
+/* every window: a light sweep crosses the header now and then, and the body picks up its header colour at the top */
+.phead .hsweep { position: absolute; top: 0; bottom: 0; left: -30%; width: 22%; z-index: 2; pointer-events: none; background: linear-gradient(100deg, transparent, rgba(255,255,255,.32), transparent); transform: skewX(-18deg); opacity: 0; }
+.pw.open .phead .hsweep { animation: hsweep calc(5.5s / var(--spd)) ease-in-out calc(.6s / var(--spd)) infinite; }
+@keyframes hsweep { 0% { left: -30%; opacity: 0; } 6% { opacity: 1; } 24% { left: 115%; opacity: 0; } 100% { left: 115%; opacity: 0; } }
+.panel.pc-purple .pbody { background-image: radial-gradient(ellipse 70% 40% at 50% 0, rgba(170,90,255,.16), transparent 70%); }
+.panel.pc-blue .pbody { background-image: radial-gradient(ellipse 70% 40% at 50% 0, rgba(80,170,255,.14), transparent 70%); }
+.panel.pc-red .pbody { background-image: radial-gradient(ellipse 70% 40% at 50% 0, rgba(255,90,110,.13), transparent 70%); }
+.panel.pc-green .pbody, .panel.pc-emerald .pbody { background-image: radial-gradient(ellipse 70% 40% at 50% 0, rgba(140,255,90,.12), transparent 70%); }
+.panel.pc-gold .pbody { background-image: radial-gradient(ellipse 70% 40% at 50% 0, rgba(255,210,90,.14), transparent 70%); }
+/* REBIRTH: a cosmic purple chamber with orbiting light, a glowing divider, plaque headings and a footer plate */
+#p-rebirth .pbody { background: radial-gradient(ellipse 80% 70% at 30% 35%, #3b1a63 0%, #1d0f33 55%, #120a20 100%) !important; }
+.rb-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; border-radius: inherit; }
+.rb-bg .swirl { position: absolute; left: 290px; top: 110px; width: 900px; height: 900px; margin: -450px 0 0 -450px; border-radius: 50%; opacity: .5;
+  background: conic-gradient(from 0deg, transparent, rgba(190,120,255,.18), transparent 30%, rgba(120,200,255,.12), transparent 60%, rgba(255,150,230,.14), transparent 85%); animation: spin calc(40s / var(--spd)) linear infinite; }
+.rb-bg .stars { position: absolute; inset: 0; opacity: .55; background-image: radial-gradient(circle, #fff 1.2px, transparent 1.8px), radial-gradient(circle, rgba(255,220,255,.8) 1px, transparent 1.6px);
+  background-size: 120px 110px, 74px 86px; background-position: 10px 20px, 40px 60px; animation: rbtw calc(4s / var(--spd)) ease-in-out infinite; }
+@keyframes rbtw { 50% { opacity: .3; } }
+.rb-bg .orb { position: absolute; border-radius: 50%; border: 2px solid rgba(220,170,255,.22); }
+.rb-bg .o1 { left: 290px; top: 110px; width: 640px; height: 220px; margin: -110px 0 0 -320px; transform: rotate(-12deg); animation: rborb calc(9s / var(--spd)) linear infinite; }
+.rb-bg .o2 { left: 290px; top: 110px; width: 760px; height: 300px; margin: -150px 0 0 -380px; transform: rotate(8deg); border-color: rgba(150,220,255,.14); animation: rborb calc(13s / var(--spd)) linear infinite reverse; }
+.rb-bg .orb::after { content: ""; position: absolute; left: 50%; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: 0 0 12px 4px rgba(220,170,255,.9); }
+@keyframes rborb { to { rotate: 360deg; } }
+.rb-div { position: absolute; left: 568px; top: 24px; bottom: 24px; width: 3px; border-radius: 2px; pointer-events: none; background: linear-gradient(180deg, transparent, rgba(220,170,255,.55), transparent); box-shadow: 0 0 12px rgba(200,130,255,.5); }
+.rb-l, .rb-r { z-index: 2; }
+.rb-h { display: flex; align-items: center; gap: 10px; flex: none; }
+.rb-h i { width: 14px; height: 14px; flex: none; transform: rotate(45deg); background: linear-gradient(135deg, #f0d0ff, #a860ff); border: 2.5px solid var(--ink); }
+.rb-h b { flex: 1; height: 3px; border-radius: 2px; background: linear-gradient(90deg, rgba(220,170,255,.7), transparent); }
+.rq { background: rgba(20,10,40,.55) !important; border: 2.5px solid rgba(200,150,255,.18); }
+.rb-act { padding: 10px 14px; border-radius: 14px; background: linear-gradient(180deg, rgba(60,30,100,.7), rgba(30,14,55,.8)); border: 3px solid var(--ink); box-shadow: inset 0 2px 0 rgba(255,255,255,.1), 0 0 24px rgba(160,80,255,.25); }
+#p-rebirth .panel { box-shadow: 0 0 0 3px rgba(200,140,255,.25), 0 0 40px rgba(150,70,255,.35); }
+.rb-act .rb-btn { width: 236px; } .rb-act { gap: 12px; }

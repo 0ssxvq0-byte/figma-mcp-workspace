@@ -56,7 +56,7 @@ function canopy(x, base, h, w, p, r) {
 function dioMid(p, rar, seed = 0) {
   const r = rngSeed(rar.length * 41 + 5 + seed * 31), id = 'mf' + (svgUid++);
   let s = '<svg viewBox="0 0 464 374" preserveAspectRatio="xMidYMax slice" style="display:block;width:100%;height:100%">';
-  const n = 5 + (r() * 3 | 0); for (let i = 0; i < n; i++) { const x = (i + .5) * 464 / n + (r() - .5) * 40, h = 150 + r() * 90, w = 70 + r() * 40; s += canopy(x, 312 + r() * 16, h, w, p, r); }
+  const n = 5 + (r() * 3 | 0); for (let i = 0; i < n; i++) { const x = (i + .5) * 464 / n + (r() - .5) * 40, h = 118 + r() * 70, w = 64 + r() * 36; s += canopy(x, 312 + r() * 16, h, w, p, r); }
   // bushes along the ground line
   for (let i = 0; i < 9; i++) { const x = r() * 464, y = 318 + r() * 10, w = 26 + r() * 30; s += `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w * .55}" fill="${shadeHex(p.grass[1], .85)}"/><ellipse cx="${x - w * .2}" cy="${y - w * .14}" rx="${w * .6}" ry="${w * .35}" fill="${p.grass[0]}"/>`; }
   s += `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.sky[1]}" stop-opacity="0"/><stop offset="1" stop-color="${p.sky[1]}" stop-opacity=".45"/></linearGradient></defs><rect x="0" y="210" width="464" height="164" fill="url(#${id})"/>`;
@@ -90,6 +90,48 @@ function dioFg(p, rar, seed = 0) {
     s += `<path d="M${x} ${B} Q${x + 2} ${(y + B) / 2} ${x} ${y}" stroke="${mid}" stroke-width="2" fill="none"/>` + [0, 72, 144, 216, 288].map(a => `<ellipse cx="${(x + Math.cos(a * Math.PI / 180) * 4.5).toFixed(1)}" cy="${(y + Math.sin(a * Math.PI / 180) * 4.5).toFixed(1)}" rx="3.4" ry="3.4" fill="${c}"/>`).join('') + `<circle cx="${x}" cy="${y}" r="2.4" fill="#ffd54a"/>`; }
   return s + '</svg>';
 }
+// distant landmark, one per mood: snowy peaks, misty ridges, a waterfall, crystal spires under an aurora, desert mesas, a volcano
+function dioLand(p, rar, seed = 0) {
+  const r = rngSeed(rar.length * 71 + 11 + seed * 23), id = 'dl' + (svgUid++), m = p.mood, haze = p.sky[1];
+  let s = `<svg viewBox="0 0 464 374" preserveAspectRatio="xMidYMax slice" style="display:block;width:100%;height:100%"><defs>
+    <linearGradient id="${id}m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shadeHex(p.hill[1], .78)}"/><stop offset="1" stop-color="${haze}"/></linearGradient>
+    <linearGradient id="${id}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${haze}" stop-opacity="0"/><stop offset="1" stop-color="${haze}" stop-opacity=".85"/></linearGradient></defs>`;
+  const peaks = (n, base, hmin, hmax, cap) => { let d = `M-20 ${base}`, caps = ''; const w = 504 / n;
+    for (let i = 0; i < n; i++) { const x = -20 + w * (i + .5) + (r() - .5) * w * .4, h = hmin + r() * (hmax - hmin), sh = w * (.45 + r() * .2);
+      d += ` L${(x - sh).toFixed(0)} ${base} L${x.toFixed(0)} ${(base - h).toFixed(0)} L${(x + sh).toFixed(0)} ${base}`;
+      if (cap) caps += `<path d="M${(x - sh * .3).toFixed(0)} ${(base - h * .7).toFixed(0)} L${x.toFixed(0)} ${(base - h).toFixed(0)} L${(x + sh * .3).toFixed(0)} ${(base - h * .7).toFixed(0)} L${(x + sh * .12).toFixed(0)} ${(base - h * .76).toFixed(0)} L${(x - sh * .05).toFixed(0)} ${(base - h * .68).toFixed(0)} Z" fill="#fff" opacity=".9"/>`; }
+    return `<path d="${d} L484 ${base} L484 374 L-20 374Z" fill="url(#${id}m)"/>` + caps; };
+  if (m === 'day' || m === 'river') s += peaks(5, 250, 90, 150, true);
+  if (m === 'dawn') { s += peaks(7, 240, 50, 90, false); for (let i = 0; i < 3; i++) s += `<ellipse cx="${(r() * 464).toFixed(0)}" cy="${220 + i * 12}" rx="${140 + r() * 80}" ry="9" fill="#fff" opacity=".35"/>`; }
+  if (m === 'river') { const x = 180 + r() * 100; s += `<path d="M${x - 14} 150 Q${x - 8} 200 ${x - 18} 260 L${x + 18} 260 Q${x + 10} 200 ${x + 14} 150Z" fill="#dff6ff" opacity=".9"/>` +
+    [0, 1, 2].map(k => `<path d="M${x - 8 + k * 7} 156 L${x - 10 + k * 8} 256" stroke="#9fdcf5" stroke-width="2" opacity=".8"/>`).join('') + `<ellipse cx="${x}" cy="262" rx="44" ry="8" fill="#fff" opacity=".7"/>`; }
+  if (m === 'dusk') { s += `<path d="M330 54 a26 26 0 1 0 22 40 a20 20 0 1 1 -22 -40Z" fill="#fff4fb" opacity=".95"/>`;
+    for (let k = 0; k < 3; k++) s += `<path d="M-10 ${70 + k * 22} C120 ${30 + k * 30} 240 ${120 + k * 10} 480 ${50 + k * 26}" stroke="${['#7dffcf', '#a8f0ff', '#e4a8ff'][k]}" stroke-width="${16 - k * 4}" fill="none" opacity=".28" stroke-linecap="round"/>`;
+    for (let i = 0; i < 7; i++) { const x = 20 + r() * 424, h = 50 + r() * 90, w = 10 + r() * 12; s += `<path d="M${x - w} 262 L${x - w * .5} ${262 - h * .8} L${x} ${262 - h} L${x + w * .5} ${262 - h * .8} L${x + w} 262Z" fill="${shadeHex(p.hill[0], 1.2)}" opacity=".85"/><path d="M${x} ${262 - h} L${x + w * .5} ${262 - h * .8} L${x + w} 262 L${x} 262Z" fill="${shadeHex(p.hill[1], .8)}" opacity=".85"/>`; } }
+  if (m === 'sunset') { for (let i = 0; i < 4; i++) { const x = r() * 440, w = 50 + r() * 70, h = 40 + r() * 60, t = 260 - h; s += `<path d="M${x} 262 L${x + 8} ${t + 6} L${x + 12} ${t} L${x + w - 12} ${t} L${x + w - 8} ${t + 6} L${x + w} 262Z" fill="url(#${id}m)"/><rect x="${x + 12}" y="${t}" width="${w - 24}" height="4" fill="#fff" opacity=".18"/>`; }
+    for (let i = 0; i < 4; i++) { const x = 60 + r() * 340, y = 60 + r() * 60; s += `<path d="M${x} ${y} q6 -6 12 0 q6 -6 12 0" stroke="${shadeHex(p.trunk, 1.4)}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`; } }
+  if (m === 'ember') { const x = 150 + r() * 160; s += `<path d="M${x - 150} 266 L${x - 30} 140 L${x + 30} 140 L${x + 150} 266Z" fill="url(#${id}m)"/><path d="M${x - 30} 140 Q${x} 128 ${x + 30} 140 L${x + 18} 150 Q${x} 140 ${x - 18} 150Z" fill="#ffb347"/>` +
+    `<path d="M${x - 6} 146 Q${x - 26} 196 ${x - 52} 240" stroke="#ff7a2a" stroke-width="5" fill="none" opacity=".8" stroke-linecap="round"/><ellipse cx="${x}" cy="132" rx="60" ry="22" fill="#ff8a3a" opacity=".25"/>` +
+    [0, 1, 2, 3].map(k => `<circle cx="${x - 10 + k * 14 + r() * 10}" cy="${110 - k * 22}" r="${16 + k * 6}" fill="#3a1424" opacity="${.55 - k * .1}"/>`).join(''); }
+  return s + `<rect x="0" y="200" width="464" height="80" fill="url(#${id}h)"/></svg>`;
+}
+
+// ---- CARD BACKGROUNDS: every card background is a stack of swappable layers. ----
+// To swap a layer, set it to an asset key (an image, e.g. 'cards/forest_sky') or to a function (p, rar, seed) => svg string,
+// or to null to hide it. Lookup order: CARD_BG.species['Chameleon'].sky -> CARD_BG.rarity.legendary.sky -> the built-in default.
+const CARD_BG = {
+  order: ['sky', 'land', 'far', 'mid', 'fg'],          // back to front (rays sit between sky and land for non-common cards)
+  defaults: { sky: dioSky, land: dioLand, far: dioFar, mid: dioMid, fg: dioFg },
+  rarity: {},                                          // e.g. CARD_BG.rarity.mythic = { sky: 'cards/ember_sky' }
+  species: {},                                         // e.g. CARD_BG.species['Chameleon'] = { far: null, mid: 'cards/jungle_mid' }
+};
+function cardLayer(layer, sp, rar) {
+  const pick = o => o && Object.prototype.hasOwnProperty.call(o, layer) ? o[layer] : undefined;
+  let v = pick(CARD_BG.species[sp.name]); if (v === undefined) v = pick(CARD_BG.rarity[rar]); if (v === undefined) v = CARD_BG.defaults[layer];
+  if (!v) return '';
+  if (typeof v === 'string') return `<img src="${A(v)}" style="display:block;width:100%;height:100%;object-fit:cover" draggable="false">`;
+  return v(SCENE[rar], rar, sp.id || 0);
+}
 const FOIL_TILE = `url("data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="34" height="34"><path d="M17 6 L18.4 15.6 L28 17 L18.4 18.4 L17 28 L15.6 18.4 L6 17 L15.6 15.6Z" fill="#000"/><rect x="0" y="0" width="3" height="3" fill="#000"/></svg>')}")`;
 
 const HatchCard = {
@@ -105,15 +147,16 @@ const HatchCard = {
         <div class="cback"><div class="skin r-${rar} cbk"><div class="content"><div class="cbk-pat"></div>${IMG('voxel/Egg_Moss', 'width:240px;height:240px;position:relative', 'icon lg')}</div></div></div>
         <div class="cface" style="display:none">
           ${L('base', 0, 0, `<div class="skin r-${rar} cbase"><div class="content"></div></div>`)}
-          ${winClip('w-sky', 6, 5, dioSky(p, rar, sp.id || 0))}
+          ${winClip('w-sky', 6, 5, cardLayer('sky', sp, rar))}
           ${rar !== 'common' ? winClip('w-rays', 10, 8, rays) : ''}
-          ${winClip('w-far', 14, 12, dioFar(p, rar, sp.id || 0))}
-          ${winClip('w-mid', 22, 20, dioMid(p, rar, sp.id || 0))}
+          ${winClip('w-land', 11, 9, cardLayer('land', sp, rar))}
+          ${winClip('w-far', 14, 12, cardLayer('far', sp, rar))}
+          ${winClip('w-mid', 22, 20, cardLayer('mid', sp, rar))}
           ${L('plate', 12, 3, `<div class="iplate"></div>`)}
           ${L('wborder', 34, 6, `<div class="wb"></div>`)}
           ${L('cshad', 36, 14, `<div class="cshad2"></div>`)}
           ${L('creature', 56, 30, `<div class="cr-bob">${IMG(sp.icon, '', 'icon lg cr-img')}</div>`)}
-          ${L('fg', 70, 30, `<div class="fgwrap">${dioFg(p, rar, sp.id || 0)}</div>`)}
+          ${L('fg', 70, 30, `<div class="fgwrap">${cardLayer('fg', sp, rar)}</div>`)}
           ${L('motes', 62, 38, `<canvas class="motes" width="520" height="740"></canvas>`)}
           ${L('hdr', 40, 0, `<div class="skin r-${rar} hdr"><div class="content"></div></div>`)}
           ${L('txt', 60, 3, `<div class="nm">${T(sp.name, { fs: sp.name.length > 14 ? 32 : 36 })}<div class="stars">${Array.from({ length: 5 }, (_, i) => `<span class="${i < stars ? 'on' : ''}" style="--i:${i}">&#9733;</span>`).join('')}</div></div>
@@ -172,7 +215,7 @@ const Hatch = {
   busy: false, st: null,
   // pick a species that matches "brand new or not" so the Field Guide stays consistent
   pickSpecies(rar, first, avoid = []) {
-    let pool = rolePool(rar).filter(x => !avoid.includes(x.id)); const f = pool.filter(x => x.found === !first); if (f.length) pool = f;
+    let pool = rolePool(rar).filter(x => !avoid.includes(x.id)); if (!pool.length) pool = rolePool(rar); const f = pool.filter(x => x.found === !first); if (f.length) pool = f;
     return (FEATURED[rar] && pool.find(x => x.name === FEATURED[rar] && Math.random() < .5)) || pick(pool);
   },
   start({ rar = 'legendary', first = true, count = 1, rars } = {}) {
@@ -200,6 +243,8 @@ const Hatch = {
       <div class="hatch-title"></div><div class="stack"></div><div class="hatch-actions"></div></div>`);
     Overlay.show(dlg, { cls: 'hatch-ovl', closable: false }); dlg.style.cssText += ';position:absolute;inset:0';
     const stack = dlg.querySelector('.stack'), title = dlg.querySelector('.hatch-title'), acts = dlg.querySelector('.hatch-actions');
+    // toasts move INTO the reveal, below the card stack, so "New species / X added" never covers a card
+    const tz = $('#toasts'); this.toastHome = [tz.parentNode, tz.nextSibling]; dlg.insertBefore(tz, stack); dlg.classList.add('has-toasts');
     const pose = i => i === 0 ? 'none' : `translate(${54 + (i - 1) * 46}px, ${-4 + (i - 1) * 10}px) scale(${.94 - (i - 1) * .04}) rotate(${3 + (i - 1) * 2.5}deg)`;   // queued cards peek out to the right, just behind the front card
     const cards = items.map((it, i) => {
       const host = html(`<div class="hatch-card-host" style="z-index:${20 - i}">${HatchCard.build(it.sp, it.rar, it.first)}</div>`); stack.appendChild(host);
@@ -215,7 +260,8 @@ const Hatch = {
     const sys = new Sys($('#hatch-fx'), 1920, 1080); sys.resize(1); this.sys = sys;
     sys.setAmbient({ rate: 6 + ri0 * 3, spawn: s => s.burst(rnd(560, 1360), rnd(700, 1000), { n: 1, col: [RLIGHT[R0], '#ffffff', col0], shape: ['star', 'px'], speed: [30, 90], ang: [-100, -80], size: [5, 11], life: [1.4, 2.6], g: -20, sway: 30, swayF: 1.5, fade: 'inout', blend: 'lighter' }) });
     const MAXT = 15, D = 1250 / S.speed, ease = { cubic: t => 1 - Math.pow(1 - t, 3), back: t => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); } };
-    const g = this.st = { cur: cards[0], phase: 'enter', t0: performance.now(), swapped: false, lastMove: 0, cards, flying: false };
+    const g = this.st = { cur: cards[0], phase: 'enter', t0: performance.now(), swapped: false, lastMove: 0, cards, flying: false, total: cards.length };
+    dlg.style.setProperty('--heat', 0);
     const onMove = e => { const c = g.cur; if (!c) return; const r = c.host.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, s = c.st;
       s.tx = clamp((e.clientX - cx) / (r.width * .75), -1, 1) * MAXT; s.ty = clamp((e.clientY - cy) / (r.height * .75), -1, 1) * MAXT;
       s.tmx = clamp((e.clientX - r.left) / r.width, 0, 1); s.tmy = clamp((e.clientY - r.top) / r.height, 0, 1); g.idleOff = true; g.lastMove = performance.now(); };
@@ -246,7 +292,23 @@ const Hatch = {
     stack.addEventListener('click', e => { const h = e.target.closest('.hatch-card-host'); if (h && g.cur && h === g.cur.host && g.phase === 'ready') send(G.tankFull ? 'hold' : 'add'); });
     acts.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && g.phase === 'ready') send(b.dataset.act); });
     this.escHandler = e => { if (e.key === 'Escape' && g.phase === 'ready') send('add'); }; window.addEventListener('keydown', this.escHandler);
-    this.cleanup = () => { window.removeEventListener('pointermove', onMove); window.removeEventListener('keydown', this.escHandler); Loop.del(this.loop); sys.setAmbient(null); sys.clear(); };
+    this.cleanup = () => { this.restoreToasts();
+      window.removeEventListener('pointermove', onMove); window.removeEventListener('keydown', this.escHandler); Loop.del(this.loop); sys.setAmbient(null); sys.clear(); };
+  },
+  restoreToasts() { const tz = $('#toasts'), [home, nx] = this.toastHome || []; if (!tz || !home || tz.parentNode === home) return; home.insertBefore(tz, nx && nx.parentNode === home ? nx : null); },
+  // multi-card hype: every card closer to the end shakes harder, the glow heats up; the LAST card lands with a flash and a slam
+  buildUp(dlg, stack, n, g) {
+    const step = g.total - g.cards.length, heat = step / Math.max(1, g.total - 1), last = g.cards.length === 1, shake = G.settings.shake;
+    dlg.style.setProperty('--heat', heat.toFixed(2)); dlg.classList.toggle('final', last);
+    const kick = (px, ms) => { if (!shake) return; const fr = Array.from({ length: 10 }, (_, i) => { const k = (1 - i / 9) * px; return { transform: `translate(${rnd(-k, k)}px,${rnd(-k, k)}px) rotate(${rnd(-k, k) * .08}deg)` }; }); fr.push({ transform: 'none' });
+      anim(stack, fr, { dur: ms, ease: 'linear', fill: 'none' }); Notify.shakeScreen(px * .6, ms); };
+    n.host.classList.remove('tremble'); void n.host.offsetWidth; n.host.style.setProperty('--tr', (1 + heat * 3).toFixed(2)); n.host.classList.add('tremble');
+    kick(3 + heat * 9, 320 + heat * 220);
+    if (last) {
+      setTimeout(() => { kick(18, 620); anim($('#flash'), [{ opacity: 0 }, { opacity: .75, offset: .12 }, { opacity: 0 }], { dur: 520, ease: 'linear', fill: 'none' });
+        const cols = [RCOL[n.rar], RLIGHT[n.rar], '#ffffff', '#fff3a0']; FX.confetti(960, 520, cols, 60, 360, 1.15); FX.ring(960, 540, '#ffffff', 380); FX.sparkle(960, 540, 18, cols);
+        const tag = html(`<div class="final-tag">${T('FINAL CARD!', { fs: 46, tf: 'gold' })}</div>`); dlg.appendChild(tag); setTimeout(() => tag.remove(), 1700 / S.speed); }, 260 / S.speed);
+    } else FX.sparkle(960, 540, 6 + step * 3, [RLIGHT[n.rar], '#ffffff']);
   },
   burst(rar, col, ri) {
     const cols = [col, RLIGHT[rar], '#ffffff', '#fff3a0'];
@@ -269,6 +331,7 @@ const Hatch = {
     setTimeout(() => {
       g.cards.forEach((o, i) => { o.i = i; o.host.style.transition = `transform ${760 / S.speed}ms cubic-bezier(.22,1,.36,1), opacity .3s`; o.host.style.transform = pose(i); o.host.style.opacity = 1; o.host.style.zIndex = 20 - i; });
       const n = g.cards[0]; g.cur = n; n.host.classList.remove('behind'); setTitle(n); setAct(); Snd.pop();
+      this.buildUp(dlg, dlg.querySelector('.stack'), n, g);
       const stk = n.host.querySelector('.stk'); if (stk) { stk.classList.remove('slap'); void stk.offsetWidth; stk.classList.add('slap'); }
       setTimeout(() => { g.flying = false; FX.ring(960, 540, RLIGHT[n.rar], 180); if (g.pending) { const a2 = g.pending; g.pending = null; this.finishFront(a2, dlg, pose, setTitle, setAct, acts, title); } }, 620 / S.speed);
     }, 170 / S.speed);

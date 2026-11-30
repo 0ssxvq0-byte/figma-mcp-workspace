@@ -50,7 +50,7 @@ const HUD = {
       ${tab('tab-base', 'blue', 'My Terrarium', 50, 'house', 'plot')}
       ${tab('tab-upg', 'green', 'Upgrades', 52, '', 'upgrades')}
 
-      ${hbtn('green', T('Daily Rewards', { fs: 37 }), '', { cls: 'wide', id: 'btn-daily', attrs: 'data-open="daily"' })}
+      ${hbtn('green', `<span class="dico">${PK('calendar', 74)}</span>` + T('Daily Rewards', { fs: 33 }), '', { cls: 'wide', id: 'btn-daily', attrs: 'data-open="daily"' })}
       <div class="badge" id="badge-daily">${T('!', { fs: 34 })}</div>
       ${skin('red', `<span class="wm rbxwm"></span>${IMG('pk/basket3d', 'width:100px;height:100px;margin-top:2px', 'icon outl')}${T('Store', { fs: 40 })}`, { btn: 1, cls: 'hb tile', id: 'tile-store', attrs: 'data-open="store"' }).replace('<span class="wm rbxwm"></span>', '')}
       ${skin('blue', `${PK('book_guide', 150)}${T('Field\nGuide', { fs: 30, st: 'line-height:.98' })}`, { btn: 1, cls: 'hb tile', id: 'tile-guide', attrs: 'data-open="guide"' })}

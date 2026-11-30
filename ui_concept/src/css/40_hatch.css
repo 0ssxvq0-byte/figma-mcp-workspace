@@ -92,7 +92,7 @@
 .fgwrap { position: absolute; left: 28px; top: 380px; width: 464px; height: 92px; border-radius: 0 0 14px 14px; overflow: hidden; }
 .fgwrap svg { transform: translateY(0); }
 .motes { position: absolute; inset: 0; width: 520px; height: 740px; }
-.hdr { position: absolute !important; left: 22px; top: 14px; width: 476px; height: 74px; border-radius: 14px; border-width: 5px; }
+.skin.hdr { position: absolute !important; left: 22px; top: 14px; width: 476px; height: 74px; border-radius: 14px; border-width: 5px; }
 .lyr.txt .stars span.on { color: #ffd54a; text-shadow: 0 0 0 #0b0f1d, -2px 0 0 #0b0f1d, 2px 0 0 #0b0f1d, 0 -2px 0 #0b0f1d, 0 2px 0 #0b0f1d, 0 0 14px rgba(255,213,74,.9); transform: scale(0); animation: starin calc(380ms / var(--spd)) var(--e-back) calc(900ms / var(--spd) + var(--i) * 90ms / var(--spd)) forwards; }
 @keyframes starin { to { transform: scale(1); } }
 .lyr.txt .no { position: absolute; right: 34px; top: 24px; }
@@ -147,7 +147,7 @@
 .cnt { margin-left: 14px; padding: 0 12px 2px; border-radius: 14px; background: rgba(0,0,0,.35); }
 
 /* nameplate sits a little lower and stays locked to the card; name + stars centred in it */
-.hdr { top: 20px !important; height: 64px !important; left: 27px !important; width: 466px !important; }
+.skin.hdr { top: 20px !important; height: 64px !important; left: 27px !important; width: 466px !important; }
 .lyr.txt .nm { top: 30px; height: 64px; }
 /* queued cards: darker, and they brighten smoothly as they come forward */
 .stack .hatch-card-host .card3d { transition: filter calc(600ms / var(--spd)) ease; }
@@ -168,3 +168,19 @@
 .cv-wrap.out .cv-dim, .cv-wrap.out .cv-rays, .cv-wrap.out .cv-bar { opacity: 0; transition-duration: calc(220ms / var(--spd)); }
 .cv-host { width: 520px; height: 740px; perspective: 1300px; top: 47%; }
 .cv-wrap.in .cv-host { transform: translate(-50%, -50%) scale(.92); }
+
+/* ---- round 18 ---- */
+.lyr.win.w-land .wsc { top: -24%; }
+/* notifications live inside the reveal, under the cards */
+.hatch-wrap #toasts { position: absolute; left: 0; top: 0; z-index: 3; }
+.hatch-wrap.has-toasts .stack { z-index: 10; }
+.hatch-wrap .hatch-title, .hatch-wrap .hatch-actions { z-index: 12; }
+/* the stack heats up toward the last card */
+.hatch-wrap .hatch-glow { opacity: calc(.75 + var(--heat, 0) * .25); scale: calc(1 + var(--heat, 0) * .35); transition: scale calc(600ms / var(--spd)) var(--e-out); }
+.hatch-wrap .hatch-rays i { animation-duration: calc(40s / (1 + var(--heat, 0) * 3) / var(--spd)) !important; }
+.hatch-card-host.tremble .card3d { animation: ctremble calc(90ms / var(--spd)) linear 7; }
+@keyframes ctremble { 25% { translate: calc(var(--tr) * -1.6px) calc(var(--tr) * .8px); } 50% { translate: calc(var(--tr) * 1.6px) 0; } 75% { translate: calc(var(--tr) * -.8px) calc(var(--tr) * -1px); } }
+.hatch-wrap.final .hatch-glow { animation: finpulse calc(700ms / var(--spd)) ease-in-out infinite; }
+@keyframes finpulse { 50% { filter: brightness(1.5); } }
+.final-tag { position: absolute; left: 0; right: 0; top: 104px; z-index: 14; text-align: center; pointer-events: none; animation: fintag calc(1.6s / var(--spd)) var(--e-out) both; }
+@keyframes fintag { 0% { opacity: 0; transform: scale(2.4) rotate(-6deg); } 18% { opacity: 1; transform: scale(.94) rotate(-3deg); } 26% { transform: scale(1.04) rotate(-3deg); } 80% { opacity: 1; transform: scale(1) rotate(-3deg); } 100% { opacity: 0; transform: translateY(-30px) rotate(-3deg); } }

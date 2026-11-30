@@ -590,7 +590,7 @@ const withView = (a, p, fn) => { const o = [V3.a, V3.p]; V3.a = a * Math.PI / 18
 // flat 2D Robux mark with a clean outline (Store): white ring, dark gap, white centre with a square hole
 ICON_DEFS.robux_flat = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 131"><path d="${IP.hex(60, 65.5, 60, 9)}" fill="#ffffff" stroke="#1b1f2a" stroke-width="6" stroke-linejoin="round"/><path d="${IP.hex(60, 65.5, 45, 7)}" fill="#1b1f2a"/><path d="${IP.hex(60, 65.5, 38, 6)}" fill="#ffffff"/><rect x="48" y="53.5" width="24" height="24" fill="#1b1f2a"/></svg>`;
 // Field Guide tile: the book pitched up at a slight 3D angle (front large, top and right side showing)
-ICON_DEFS.book_guide = () => withView(-24, -18, () => BOOK3({}));   // pitched up: the bottom edge comes toward you
+ICON_DEFS.book_guide = () => withView(-26, 26, () => BOOK3({}));   // matches the Blender cube: front face upright, top and right side showing
 const ICON_SVG = {};
 function iconSVG(name) {
   if (ICON_SVG[name]) return ICON_SVG[name];
