@@ -30,7 +30,7 @@ const Starter = {
 setInterval(() => Starter.tick(), 1000);
 // game-pass items are in-world things, so they use the voxel renders
 const POTV = { potion: 'voxel/UI_PotionGreen', potion_blue: 'voxel/UI_PotionBlue', potion_purple: 'voxel/UI_PotionPurple' };
-const stTimer = (fs = 22) => `<span class="st-time">${PK('clock', fs + 6)}${T(Starter.fmt(), { fs, tf: 'cream' })}</span>`;
+const stTimer = (fs = 22) => `<span class="st-time">${T(Starter.fmt(), { fs, tf: 'cream' })}</span>`;
 
 const Store = {
   item: null,
@@ -52,7 +52,7 @@ const Store = {
   },
   items: {},
   def: {
-    id: 'store', color: 'red', title: 'Store', iconHTML: PK('robux', 146), hud: 'tile-store',
+    id: 'store', color: 'red', title: 'Store', iconHTML: PK('robux_flat', 146), hud: 'tile-store',
     build() {
       const S2 = Store, D = STORE, sparks = `<div class="sc-sparks">${Array.from({ length: 10 }, (_, i) => `<i style="--x:${8 + i * 9}%;--d:${(i * .37) % 2.4}s"></i>`).join('')}</div>`;
       const luck = { id: 'luck', title: 'Server Luck!', desc: 'Everyone on the server gets it.', c1: '#b8f04a', c2: '#2e9a12', price: 49, fx: sparks,
@@ -97,9 +97,11 @@ const Store = {
     onClose(n) { Store.ungift(true); },
   },
   gift(id) {
-    const o = this.items[id]; if (!o) return; Snd.click(); this.item = o;
+    const o = this.items[id]; if (!o) return;
+    const gp0 = $('#gift-pane'); if (gp0 && gp0.classList.contains('in') && this.item && this.item.id === id) return this.ungift();   // second click on the same Gift closes the pane
+    Snd.click(); this.item = o;
     const V = k => IMG(k, 'width:84px;height:84px', 'icon');
-    const art = o.pk ? V(POTV[o.pk]) : id === 'starter' ? V('voxel/UI_Gift') : id === 'luck' ? V('voxel/Clover_Tier1') : id === 'potpack' ? V('voxel/UI_PotionBlue') : V(o.art);
+    const art = o.pk ? V(POTV[o.pk]) : id === 'starter' ? V('pk/gift_starter') : id === 'luck' ? V('voxel/Clover_Tier1') : id === 'potpack' ? V('voxel/UI_PotionBlue') : V(o.art);
     $('#gp-item').innerHTML = `<div class="gp-art" style="--c1:${o.c1};--c2:${o.c2}">${art}</div><div class="gp-it">${T(o.title, { fs: 28, cls: 'l' })}<span class="gp-pr">${rbxIcon(24)}${T(commas(o.price), { fs: 24, tf: 'green' })}</span></div>`;
     $('#gp-list').innerHTML = PLAYERS.filter(p => !p.you).map((p, i) => `<div class="gp-row" style="--i:${i}">${avatar(p, 44)}${T(p.name, { fs: 22, cls: 'l gp-n' })}${skin('green', `${PK('gift', 26)}${T('Gift', { fs: 22 })}`, { btn: 1, cls: 'gp-go', attrs: `data-gp="${p.id}"` })}</div>`).join('');
     const pw = $('#p-store'), gp = $('#gift-pane');

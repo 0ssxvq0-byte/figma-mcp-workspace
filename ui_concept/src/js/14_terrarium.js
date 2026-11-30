@@ -61,7 +61,7 @@ const Tank = {
   renderProps() {
     $('#tk-props').innerHTML = this.props.map(p => `<div class="prop ${p.uid === this.sel ? 'sel' : ''}" data-uid="${p.uid}" style="${this.propStyle(p)}">${IMG(p.icon, '', 'icon')}<i class="ring"></i></div>`).join('');
   },
-  upd(p) { const n = $(`.prop[data-uid="${p.uid}"]`); if (n) n.style.cssText = this.propStyle(p); },
+  upd(p) { const n = $(`.prop[data-uid="${p.uid}"]`); if (n) { n.style.cssText = this.propStyle(p); n.classList.remove('tweak'); void n.offsetWidth; n.classList.add('tweak'); } },
   get cur() { return this.props.find(p => p.uid === this.sel); },
   select(uid, silent) {
     this.sel = uid; $$('#tk-props .prop').forEach(n => n.classList.toggle('sel', +n.dataset.uid === uid));
@@ -123,10 +123,12 @@ const FineTune = {
   sl: {},
   // rendered inside the Edit Tank panel as its own tab
   render(b) {
+    if (Tank.props.length && !Tank.cur) Tank.sel = Tank.props[Tank.props.length - 1].uid;   // always have something selected so the controls work straight away
     if (!Tank.props.length) { b.innerHTML = `<div class="ft-empty">${T('Add a prop to the tank, then select it here to fine-tune it.', { fs: 24, tf: 'cream', cls: 'wrap', st: 'width:340px;white-space:normal;text-align:center' })}</div>`; return; }
     b.innerHTML = `<div class="ft-panel"><div class="ft-chips" id="ft-chips"></div><div class="ft-name" id="ft-name"></div>
       <div id="sl-x"></div><div id="sl-y"></div><div id="sl-s"></div><div id="sl-r"></div>
-      <div class="ft-btns">${skin('blue', `${FI.rotate(30)}${T('Flip', { fs: 26 })}`, { btn: 1, cls: 'ft-btn', attrs: 'data-ft="flip"' })}${skin('gray', T('Reset', { fs: 26 }), { btn: 1, cls: 'ft-btn', attrs: 'data-ft="reset"' })}${skin('red', FI.trash(32), { btn: 1, cls: 'ft-btn sm', attrs: 'data-ft="del"' })}</div></div>`;
+      <div class="ft-btns">${skin('blue', `${FI.rotate(30)}${T('Flip', { fs: 26 })}`, { btn: 1, cls: 'ft-btn', attrs: 'data-ft="flip"' })}${skin('gray', T('Reset', { fs: 26 }), { btn: 1, cls: 'ft-btn', attrs: 'data-ft="reset"' })}${skin('red', FI.trash(32), { btn: 1, cls: 'ft-btn sm', attrs: 'data-ft="del"' })}</div>
+      <div class="ft-quick">${[['rm', '-45°'], ['rp', '+45°'], ['sm', 'Smaller'], ['sp', 'Bigger']].map(([k, l]) => skin('earth', T(l, { fs: 22 }), { btn: 1, cls: 'ft-q', attrs: `data-ft="${k}"` })).join('')}</div></div>`;
     const upd = k => v => { const p = Tank.cur; if (!p) return; if (k === 'x') p.x = .05 + (v + 100) / 200 * .9; if (k === 'y') p.y = v * 2.4; if (k === 's') p.s = v / 100; if (k === 'r') p.r = v; Tank.upd(p); };
     this.sl.x = Slider($('#sl-x', b), { label: 'Position', min: -100, max: 100, value: 0, def: 0, onInput: upd('x') });
     this.sl.y = Slider($('#sl-y', b), { label: 'Height', min: 0, max: 100, value: 0, def: 0, unit: '%', onInput: upd('y') });
@@ -134,7 +136,10 @@ const FineTune = {
     this.sl.r = Slider($('#sl-r', b), { label: 'Rotation', min: -180, max: 180, value: 0, def: 0, unit: '°', onInput: upd('r') });
     b.onclick = e => {
       const f = e.target.closest('[data-ft]'); if (f) { Snd.click(); const p = Tank.cur, a = f.dataset.ft;
-        if (a === 'flip' && p) { p.flip = !p.flip; Tank.upd(p); } if (a === 'del' && p) { Tank.removeProp(p.uid); }
+        if (a === 'flip' && p) { p.flip = !p.flip; Tank.upd(p); }
+        if (p && (a === 'rm' || a === 'rp')) { p.r = ((p.r + (a === 'rp' ? 45 : -45) + 540) % 360) - 180; Tank.upd(p); this.sync(); }
+        if (p && (a === 'sm' || a === 'sp')) { p.s = clamp(p.s + (a === 'sp' ? .15 : -.15), .4, 2.2); Tank.upd(p); this.sync(); }
+        if (a === 'del' && p) { Tank.removeProp(p.uid); }
         if (a === 'reset' && p) { Object.assign(p, { y: 0, s: 1, r: 0, flip: false }); Tank.upd(p); this.sync(); FX.sparkle(...centerOf($(`.prop[data-uid="${p.uid}"]`)), 6); } return; }
       const c = e.target.closest('[data-pu]'); if (c) Tank.select(+c.dataset.pu);
     };
@@ -301,6 +306,19 @@ const Hub = {
       f.querySelector('.fbtn').addEventListener('click', () => Panels.open('edit'));
     }
     if (animate) b.querySelectorAll('.crow,.st-tile,.zone,.hnote').forEach((e, i) => { e.classList.add('rin'); e.style.animationDelay = (i * 40 / S.speed + 80 / S.speed) + 'ms'; });
+    if (this.tab === 'stats' && animate) this.buildUp(b);
+  },
+  // Stats: the ring sweeps round, the bars fill and every number counts up from 0 (staggered, like Settings)
+  buildUp(b) {
+    const ring = b.querySelector('.gauge circle:nth-of-type(3)'), C = 2 * Math.PI * 78, target = ring && ring.getAttribute('stroke-dasharray');
+    if (ring) { ring.style.transition = 'none'; ring.setAttribute('stroke-dasharray', `0 ${C}`); void ring.getBoundingClientRect(); ring.style.transition = `stroke-dasharray ${900 / S.speed}ms cubic-bezier(.2,.9,.25,1) ${120 / S.speed}ms`; requestAnimationFrame(() => ring.setAttribute('stroke-dasharray', target)); }
+    const gn = b.querySelector('.gnum .t'); if (gn) { const to = Math.round(G.bio); setT(gn, '0'); setTimeout(() => countTo(gn, 0, to, 900, v => String(Math.round(v))), 120 / S.speed); }
+    const inc = b.querySelector('.inc3 .t:last-child'); if (inc) { setT(inc, '0.00x'); setTimeout(() => countTo(inc, 0, 1.07, 900, v => v.toFixed(2) + 'x'), 260 / S.speed); }
+    b.querySelectorAll('.st-tile').forEach((t, i) => {
+      const f = t.querySelector('.fill'), to = parseFloat(f.style.getPropertyValue('--p')), pc = [...t.querySelectorAll('.t')].pop();
+      f.style.transition = 'none'; f.style.setProperty('--p', '0%'); void f.offsetWidth;
+      setTimeout(() => { f.style.transition = ''; f.style.setProperty('--p', to + '%'); if (pc) countTo(pc, 0, to, 760, v => Math.round(v) + '%'); }, (200 + i * 110) / S.speed);
+    });
   },
   move(sid, dir) {
     if (dir === 'hold') { G.creatures = G.creatures.filter(x => x !== sid); G.holding.push(sid); Notify.toast({ kind: 'info', title: SPECIES[sid].name + ' moved to Holding', icon: SPECIES[sid].icon, key: 'mv' }); }

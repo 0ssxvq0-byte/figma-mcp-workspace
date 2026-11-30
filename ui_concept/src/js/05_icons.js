@@ -586,6 +586,10 @@ const SMOOTH = { 'voxel/UI_Gift': 'gift', 'voxel/UI_Calendar': 'calendar', 'voxe
   'voxel/PvP_Swords': 'sword', 'voxel/Safe_Shield': 'shield', 'voxel/VIP_Crown': 'crown', 'voxel/Gear': 'settings' };
 
 const withView = (a, p, fn) => { const o = [V3.a, V3.p]; V3.a = a * Math.PI / 180; V3.p = p * Math.PI / 180; try { return fn(); } finally { [V3.a, V3.p] = o; } };
+// flat 2D Robux mark with a clean outline (Store): white ring, dark gap, white centre with a square hole
+ICON_DEFS.robux_flat = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 131"><path d="${IP.hex(60, 65.5, 60, 9)}" fill="#ffffff" stroke="#1b1f2a" stroke-width="6" stroke-linejoin="round"/><path d="${IP.hex(60, 65.5, 45, 7)}" fill="#1b1f2a"/><path d="${IP.hex(60, 65.5, 38, 6)}" fill="#ffffff"/><rect x="48" y="53.5" width="24" height="24" fill="#1b1f2a"/></svg>`;
+// Field Guide tile: the book pitched up at a slight 3D angle (front large, top and right side showing)
+ICON_DEFS.book_guide = () => withView(-24, 20, () => BOOK3({}));
 const ICON_SVG = {};
 function iconSVG(name) {
   if (ICON_SVG[name]) return ICON_SVG[name];
@@ -608,4 +612,4 @@ const FI = {
   clock: (px = 40) => PK('clock', px), gift: (px = 40) => PK('gift', px), book: (px = 40) => PK('book', px),
 };
 // Robux symbol
-const rbxIcon = (px, _col) => PK('robux', px, 'vertical-align:middle;flex:none');
+const rbxIcon = (px, _col) => PK('robux_flat', px, 'vertical-align:middle;flex:none');

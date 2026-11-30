@@ -2,7 +2,9 @@
    KEEPER'S SHOP (living, themed)
    ====================================================================== */
 #p-keeper .pbody { overflow: hidden; }
-.shop-timer { position: absolute; left: 600px; top: 18px; z-index: 6; display: flex; align-items: center; gap: 10px; height: 52px; }
+.shop-timer { position: static; z-index: 6; display: flex; align-items: center; justify-content: center; gap: 10px; height: auto; margin-top: -6px; }
+.shopp .phead .content { flex-direction: column !important; justify-content: center !important; align-items: center; }
+.shopp .phead .ttl { margin-left: 0 !important; margin-top: -2px; text-align: center; }
 .shop-in { position: absolute; inset: 0; z-index: 3; padding: 14px 20px 0; display: flex; flex-direction: column; gap: 12px; }
 .shop-tabs { display: flex; align-items: center; gap: 10px; height: 54px; flex: none; }
 .shop-tabs .tab { height: 50px; width: 180px; position: relative; }

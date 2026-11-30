@@ -58,8 +58,38 @@
 .xbtn:hover { transform: translateY(-3px) scale(1.06) rotate(-4deg); }
 .xbtn:active { transform: translateY(2px) scale(.92); }
 
+/* ---- watermarks (My Terrarium house, Daily Rewards calendar) ---- */
+.tabhouse { position: absolute; left: 50%; top: 50%; width: 124px; height: 124px; transform: translate(-50%, -50%); z-index: 2; pointer-events: none; opacity: .2;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 6L98 50H86V94H14V50H2Z' fill='%23fff'/%3E%3C/svg%3E") center / contain no-repeat; }
+#btn-daily .dwm { position: absolute; left: 44%; top: 50%; width: 190px; height: 190px; margin: -95px 0 0 -95px; z-index: 1; pointer-events: none; opacity: .24; transform: scaleX(-1) rotate(-6deg); filter: grayscale(.6) brightness(1.4); }
+#btn-daily .dwm .pk { width: 100%; height: 100%; filter: none; }
+#btn-daily .content > .t { position: relative; z-index: 3; }
+
 /* people who ask for less motion get instant, still-clear feedback */
 @media (prefers-reduced-motion: reduce) {
   .btn, .hbw > .skin, .tabs .tab, .tgl, .tgl i, .sk { transition-duration: 1ms !important; }
   .btn:hover, .hbw:hover > .skin, .tabs .tab:not(.on):hover, .tgl:hover { transform: none; }
 }
+
+/* ---- settings rows react: a quick, subtle green wash when something is switched on (a neutral dip when off) ---- */
+.srw.flash { animation: rowflash calc(520ms / var(--spd)) var(--e-snap); }
+.srw.flash-off { animation: rowflashoff calc(360ms / var(--spd)) var(--e-snap); }
+@keyframes rowflash { 0% { box-shadow: inset 0 0 0 3px rgba(150,255,90,.9), inset 0 0 26px rgba(120,230,60,.55); filter: brightness(1.18); } 100% { box-shadow: inset 0 0 0 3px rgba(150,255,90,0), inset 0 0 26px rgba(120,230,60,0); filter: none; } }
+@keyframes rowflashoff { 0% { filter: brightness(.82); } 100% { filter: none; } }
+#bio-icon.nudge { animation: bionudge calc(380ms / var(--spd)) var(--e-spring); }
+@keyframes bionudge { 0% { transform: scale(1); } 40% { transform: scale(1.14) translateY(-4px); } 100% { transform: scale(1); } }
+
+/* ---- edit tank: fine-tune feedback, flip icon in light grey, quick buttons, stats ---- */
+.prop.tweak .ring { animation: ringmarch calc(1.2s / var(--spd)) linear infinite, ringpulse calc(360ms / var(--spd)) var(--e-spring); }
+@keyframes ringpulse { 0% { inset: -10px; } 100% { inset: -4px; } }
+.ft-btn[data-ft="flip"] .pk, .ft-btn[data-ft="flip"] .icon { filter: grayscale(1) brightness(2.1) contrast(.9) drop-shadow(0 2px 1px rgba(11,15,29,.4)); }
+.ft-quick { display: flex; gap: 8px; margin-top: 8px; } .ft-q { flex: 1; height: 46px; position: relative; }
+
+/* ---- component library: static in-flow versions of the animated notices ---- */
+.ui-notice { display: flex; justify-content: center; margin: 4px 0; }
+.ui-notice .tn-band { clip-path: none; position: relative; min-width: 420px; padding: 0 70px; }
+.ui-notice .tn-ico, .ui-notice .tn-txt > * { transform: none; opacity: 1; }
+.ui-notice .tn-line { transform: none; } .ui-notice .toast.tns { cursor: default; }
+.lib-icons { display: grid; grid-template-columns: repeat(14, 1fr); gap: 6px 4px; } .lib-ic { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.lib-store { gap: 16px; align-items: flex-start; } .lib-store .sc { width: 250px; height: 250px; }
+.lib-store .sc-top { padding-top: 8px; }

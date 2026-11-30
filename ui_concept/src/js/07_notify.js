@@ -79,7 +79,13 @@ const Notify = {
   },
   strip(o) { return this.plaque(o); },
   zone(name, sub, color, icon) { Snd.whoosh(); return this.plaque({ label: 'Now entering', title: name, sub, color, icon: icon ? IMG(icon, '', 'icon') : '', ms: 2600 }); },
-  event(o) { Snd.toast(); return this.plaque({ label: 'Server event', title: o.title, sub: o.sub, color: o.c || 'green', icon: IMG(o.icon, '', 'icon'), ms: 3600 }); },
+  // CHAT BANNER: a player's message across the top, like a chat line: gold name, verified badge, white text
+  VERIFIED: px => `<svg class="vbadge" width="${px}" height="${px}" viewBox="0 0 24 24"><g transform="rotate(10 12 12)"><rect x="2.2" y="2.2" width="19.6" height="19.6" rx="5.4" fill="#1f8bff"/><path d="M7 12.4l3.4 3.4L17 8.6" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`,
+  chat({ name, msg, scope = 'global', ms = 4600 }) {
+    const n = html(`<div class="banner tn cb ${scope}"><div class="cb-band"><span class="cb-tag">${T(scope === 'global' ? 'GLOBAL' : 'SERVER', { fs: 15 })}</span>${T(name, { fs: 26, cls: 'cb-n', tf: 'orange' })}${this.VERIFIED(30)}${T(msg, { fs: 26, cls: 'cb-m' })}</div></div>`);
+    this.banner(n, ms); Snd.toast(); return n;
+  },
+  event(o) { Snd.toast(); return this.plaque({ label: o.label || 'Server event', title: o.title, sub: o.sub, color: o.c || 'green', icon: IMG(o.icon, '', 'icon'), ms: 3600 }); },
   vignette(col, a = .5) {
     const v = html(`<div class="vign" style="--vc:${col};--va:${a}"></div>`); $('#stage').appendChild(v);
     anim(v, [{ opacity: 0 }, { opacity: a, offset: .2 }, { opacity: 0 }], { dur: 900, ease: 'linear' }).finished.then(() => v.remove());

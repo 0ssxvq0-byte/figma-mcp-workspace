@@ -41,22 +41,22 @@ const HUD = {
   shown: { money: 0, bio: 0 },
   build() {
     const h = $('#hud');
-    const tab = (id, color, label, fs, wm, tele) => hbtn(color, (wm ? `<span class="tabwm">${wm}</span>` : '') + T(label, { fs }), '', { cls: 'tabbtn', id, attrs: `data-tele="${tele}"` });
+    const tab = (id, color, label, fs, wm, tele) => hbtn(color, (wm === 'house' ? '<i class="tabhouse"></i>' : wm ? `<span class="tabwm">${wm}</span>` : '') + T(label, { fs }), '', { cls: 'tabbtn', id, attrs: `data-tele="${tele}"` });
     h.innerHTML = `
       <div class="hudv" id="hv-back"></div>
       ${skin('earth', FI.gear(54), { btn: 1, cls: 'hb', id: 'btn-settings', attrs: 'data-open="settings"' })}
       ${skin('purple', PK('admin', 54), { btn: 1, cls: 'hb', id: 'btn-admin', attrs: 'data-open="admin"' })}
       ${tab('tab-shop', 'red', 'Shop', 56, '', 'shop')}
-      ${tab('tab-base', 'blue', 'My Terrarium', 50, 'TERRARIUM', 'plot')}
+      ${tab('tab-base', 'blue', 'My Terrarium', 50, 'house', 'plot')}
       ${tab('tab-upg', 'green', 'Upgrades', 52, '', 'upgrades')}
 
-      ${hbtn('green', T('Daily Rewards', { fs: 37 }), `<div class="stickd">${FI.calendar(82)}</div>`, { cls: 'wide', id: 'btn-daily', attrs: 'data-open="daily"' })}
+      ${hbtn('green', `<span class="dwm">${PK('calendar', 150)}</span>` + T('Daily Rewards', { fs: 37 }), `<div class="stickd">${FI.calendar(82)}</div>`, { cls: 'wide', id: 'btn-daily', attrs: 'data-open="daily"' })}
       <div class="badge" id="badge-daily">${T('!', { fs: 34 })}</div>
       ${skin('red', `<span class="wm rbxwm"></span>${rbxIcon(84)}${T('Store', { fs: 40 })}`, { btn: 1, cls: 'hb tile', id: 'tile-store', attrs: 'data-open="store"' }).replace('<span class="wm rbxwm"></span>', '')}
-      ${skin('blue', `${PK('book', 92, 'margin-top:-6px')}${T('Field\nGuide', { fs: 30, st: 'line-height:.98' })}`, { btn: 1, cls: 'hb tile', id: 'tile-guide', attrs: 'data-open="guide"' })}
+      ${skin('blue', `${PK('book_guide', 150)}${T('Field\nGuide', { fs: 30, st: 'line-height:.98' })}`, { btn: 1, cls: 'hb tile', id: 'tile-guide', attrs: 'data-open="guide"' })}
       ${skin('purple', `${FI.rebirth(64)}${T('Rebirth', { fs: 42 })}`, { btn: 1, cls: 'hb wide', id: 'tile-reb', attrs: 'data-open="rebirth"' })}
 
-      <div id="starter" class="hb" data-open="store" data-sec="starter"><div class="rays">${raysSVG(14, '#fffbe6', .8)}</div><div class="ico">${IMG('voxel/UI_Gift', 'width:100%;height:100%;object-fit:contain')}</div><div class="lbl">${T('Starter Pack', { fs: 30 })}</div><div class="price">${rbxIcon(36, '#7dff3a')}${T('19', { fs: 40, tf: 'green' })}</div>${stTimer(20)}</div>
+      <div id="starter" class="hb" data-open="store" data-sec="starter"><div class="rays">${raysSVG(14, '#fffbe6', .8)}</div><div class="ico">${IMG('pk/gift_starter', 'width:100%;height:100%;object-fit:contain')}</div><div class="lbl">${T('Starter Pack', { fs: 30 })}</div><div class="price">${rbxIcon(36, '#7dff3a')}${T('19', { fs: 40, tf: 'green' })}</div>${stTimer(20)}</div>
       <div id="eggs-cnt">${T('12/30', { fs: 24 })}</div>
       ${skin('emerald', `${IMG('voxel/Egg_Moss', '', 'icon lg')}${T('Eggs', { fs: 36 })}`, { btn: 1, cls: 'hb tile', id: 'tile-eggs', attrs: 'data-open="eggs"' })}
 
@@ -92,7 +92,10 @@ const HUD = {
     $('#xpbar .fill').style.setProperty('--p', n + '%'); setT($('#bio-val .t'), `${Math.round(n)} / ${G.bioMax}`);
     if (flash && n > old) {
       const f = $('#xpbar .fill'); f.classList.remove('flash'); void f.offsetWidth; f.classList.add('flash');
-      if (Math.floor(n / 10) > Math.floor(old / 10)) { const b = $('#bio-icon'); b.classList.remove('bounce'); void b.offsetWidth; b.classList.add('bounce'); const [x, y] = centerOf(b); FX.leaves(x, y - 20, 10); FX.sparkle(x, y - 30, 8, ['#d8ff6a', '#ffffff']); Snd.pop(); }
+      // every gain gets feedback (it used to fire only when crossing a multiple of 10, so small gains looked broken)
+      const b = $('#bio-icon'), [x, y] = centerOf(b), big = Math.floor(n / 10) > Math.floor(old / 10);
+      b.classList.remove('bounce', 'nudge'); void b.offsetWidth; b.classList.add(big ? 'bounce' : 'nudge');
+      FX.leaves(x, y - 20, big ? 10 : 4); FX.sparkle(x, y - 30, big ? 8 : 3, ['#d8ff6a', '#ffffff']); big ? Snd.pop() : Snd.tick(.7);
     }
   },
   // events list: Server Luck is always on; the weather theme adds its own row

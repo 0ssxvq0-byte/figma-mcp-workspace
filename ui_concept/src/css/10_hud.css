@@ -65,8 +65,9 @@ body.edit-open #starter, body.edit-open #tile-eggs, body.edit-open #eggs-cnt, bo
 #tile-store { left: 23px; top: 430px; width: 158px; height: 158px; }
 #tile-guide { left: 191px; top: 430px; width: 158px; height: 158px; }
 #tile-guide .content { justify-content: flex-end; padding-bottom: 6px; }
-#tile-guide .icon { position: absolute; left: 50%; top: 8px; width: 124px; height: 124px; margin: 0; transform: translateX(-50%); transition: transform calc(300ms / var(--spd)) var(--e-back); }
-#tile-guide:hover .icon { transform: translateX(-50%) scale(1.08); }
+#tile-guide .pk { position: absolute; left: 50%; top: -16px; width: 164px; height: 164px; margin: 0; transform: translateX(-50%); z-index: 0; transition: transform calc(300ms / var(--spd)) var(--e-spring); }
+#tile-guide .t { position: relative; z-index: 2; }
+#tile-guide:hover .pk { transform: translateX(-50%) scale(1.07) translateY(-3px); }
 #tile-reb { left: 23px; top: 600px; width: 326px; height: 92px; }
 .wm { position: absolute; z-index: 1; pointer-events: none; opacity: .13; filter: brightness(10) grayscale(1); }
 .badge { position: absolute; z-index: 7; width: 48px; height: 48px; border-radius: 50%; border: 3px solid var(--ink); background: radial-gradient(circle at 38% 32%, #ff9f8e 0%, #f2503a 38%, #c22a1c 78%);
@@ -82,7 +83,7 @@ body.edit-open #starter, body.edit-open #tile-eggs, body.edit-open #eggs-cnt, bo
 #starter .rays { position: absolute; left: 50%; top: 106px; width: 250px; height: 250px; margin: -125px 0 0 -125px; animation: spin calc(14s / var(--spd)) linear infinite; opacity: .9; }
 #starter .ico { position: absolute; left: 50%; top: 40px; width: 124px; height: 124px; margin-left: -62px; animation: bobz calc(2.2s / var(--spd)) ease-in-out infinite; }
 #starter .lbl { position: absolute; left: 50%; top: 0; transform: translateX(-50%); z-index: 3; }
-#starter .st-time { position: absolute; left: 50%; top: 192px; transform: translateX(-50%); z-index: 6; white-space: nowrap; }
+#starter .st-time { position: absolute; right: -4px; top: 42px; transform: rotate(10deg); z-index: 6; white-space: nowrap; }
 #starter .price { position: absolute; left: 50%; top: 148px; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; z-index: 6; color: #7dff3a; font-size: 38px; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes bobz { 50% { transform: translateY(-9px); } }

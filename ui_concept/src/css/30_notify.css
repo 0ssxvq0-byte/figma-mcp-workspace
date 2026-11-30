@@ -123,3 +123,10 @@
 .toast.tns .srow1 > .icon, .toast.tns .srow1 > .pk { width: 34px !important; height: 34px !important; object-fit: contain; }
 .toast.tns .ttxt { flex-direction: row; align-items: baseline; gap: 10px; white-space: nowrap; }
 .toast.tns .tn-line { left: 22%; right: 22%; opacity: .85; }
+
+/* CHAT BANNER (admin global / server messages): a chat line with a gold name, verified badge and white text */
+.banner.cb .cb-band { pointer-events: auto; display: flex; align-items: center; gap: 12px; max-width: 1100px; padding: 8px 26px 8px 14px; border-radius: 8px; background: rgba(22,30,44,.82); box-shadow: 0 4px 12px rgba(0,0,0,.28); border-left: 6px solid #c070ff; }
+.banner.cb.server .cb-band { border-left-color: #2fb6ff; }
+.cb-tag { padding: 2px 8px; border-radius: 6px; background: rgba(255,255,255,.14); letter-spacing: .12em; flex: none; }
+.cb-m { white-space: normal; text-align: left; } .cb-n { white-space: nowrap; }
+.vbadge { flex: none; margin: 0 -2px; filter: drop-shadow(0 2px 0 rgba(0,0,0,.35)); }

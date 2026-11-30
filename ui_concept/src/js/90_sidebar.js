@@ -19,7 +19,7 @@ const Sidebar = {
       <h1>UI CONCEPT · TEST PANEL</h1><div class="sub">Click anything in the game, or use this panel to open screens and trigger states. <kbd>Esc</kbd> closes a panel, <kbd>E</kbd> uses the prompt.</div>
       <h2>Screens</h2><div class="grid" id="sb-screens">
         ${[['daily', 'Daily Rewards'], ['keeper', "Keeper's Shop"], ['store', 'Store (Robux)'], ['guide', 'Field Guide'], ['upgrades', 'Upgrades'], ['eggs', 'Egg Inventory'], ['hub', 'My Terrarium'], ['edit', 'Edit Terrarium'], ['settings', 'Settings + Codes'], ['rebirth', 'Rebirth'], ['admin', 'Admin Panel']].map(([id, l]) => `<button class="sb" data-screen="${id}">${l}</button>`).join('')}
-        <button class="sb" data-act="welcome">Welcome Back</button><button class="sb accent" data-screen="library">Component Library</button></div>
+        <button class="sb" data-act="welcome">Welcome Back</button><button class="sb accent" data-act="tutorial">First-time Tutorial</button><button class="sb accent" data-screen="library">Component Library</button></div>
       <h2>Hatch reveal (3D card)</h2>
       <div class="grid three">${RAR.map(r => `<button class="sb" data-hatch="${r}" style="border-left:4px solid ${RCOL[r]}">${RNAME[r]}</button>`).join('')}</div>
       <label class="row"><span>Brand-new species</span><input type="checkbox" id="sb-first" checked></label>
@@ -68,6 +68,7 @@ const Sidebar = {
     ({
       incubators: () => { if (Panels.cur) Panels.close(true); Incubators.show(); },
       welcome: () => (typeof Welcome !== 'undefined' && Welcome) && Welcome.show(),
+      tutorial: () => Tutorial.start(),
       'rel-common': () => Release.show('common'), 'rel-epic': () => Release.show('epic'), 'rel-leg': () => Release.show('legendary'), 'rel-bulk': () => Release.show('bulk'),
       h3: () => Hatch.start({ count: 3, rars: ['legendary', 'mythic'], first: true }), h5: () => Hatch.start({ count: 5, rars: ['mythic', 'legendary'], first: true }),
       'n-egg': () => Notify.toast({ kind: 'egg', title: 'Your Moss Egg is ready!', sub: 'Head to your incubator to hatch it', icon: 'voxel/Egg_Moss' }),

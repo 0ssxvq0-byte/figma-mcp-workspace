@@ -29,9 +29,11 @@ const Admin = {
     build() {
       const A2 = Admin, ev = [['luck2', 'voxel/Clover_Tier1', 'Server Luck x2'], ['luck3', 'voxel/Clover_Tier2', 'Server Luck x3'], ['snow', 'voxel/Event_Snowfall', 'Snowfall'],
         ['blossom', 'voxel/Event_Blossom', 'Blossom Bloom'], ['night', 'voxel/Event_NightTime', 'Night Time'], ['day', 'voxel/Event_ClearDay', 'Clear Day']];
-      const events = `<div class="agrid">${ev.map(([id, ic, nm]) => `<div class="achip">${IMG(ic, 'width:52px;height:52px', 'icon')}${T(nm, { fs: 22, cls: 'l' })}${A2.b('green', 'Start', 'ev:' + id, 22)}</div>`).join('')}</div>`;
+      const evGrid = (g) => `<div class="agrid">${ev.map(([id, ic, nm]) => `<div class="achip ${g ? 'glob' : ''}">${IMG(ic, 'width:52px;height:52px', 'icon')}${T(nm, { fs: 22, cls: 'l' })}${g ? A2.b('purple', 'Start', 'gev:' + id, 22) : A2.b('green', 'Start', 'ev:' + id, 22)}</div>`).join('')}</div>`;
+      const events = `<div class="aev-h glob">${PK('globe', 28)}${T('Global events', { fs: 22, cls: 'l' })}${T('every server', { fs: 17, tf: 'muted' })}</div>${evGrid(1)}<div class="aev-h">${PK('home', 28)}${T('Server events', { fs: 22, cls: 'l' })}${T('this server only', { fs: 17, tf: 'muted' })}</div>${evGrid(0)}`;
       const give = `${A2.tgt()}<div class="arow">${IMG('voxel/Shilling', 'width:40px;height:40px', 'icon')}${T('Shillings', { fs: 24, cls: 'l arl' })}
-          <div class="aseg" id="adm-amt">${['1K', '10K', '100K', '1M'].map((a, i) => `<button class="${i === 1 ? 'on' : ''}" data-amt="${a}">${T(a, { fs: 20 })}</button>`).join('')}</div>${A2.b('green', 'Give', 'give:cash')}</div>
+          <div class="aseg" id="adm-amt">${[1e3, 1e4, 1e5, 1e6].map((a, i) => `<button class="${i === 1 ? 'on' : ''}" data-amt="${a}">${T(commas(a), { fs: 19 })}</button>`).join('')}</div></div>
+        <div class="arow"><input class="ainput" id="adm-custom" inputmode="numeric" placeholder="Custom amount" spellcheck="false" autocomplete="off">${A2.b('green', 'Give', 'give:cash')}</div>
         <div class="arow">${IMG('voxel/Egg_Moss', 'width:40px;height:40px', 'icon')}${T('Egg', { fs: 24, cls: 'l arl' })}
           <div class="aseg" id="adm-egg">${EGGS.map((e, i) => `<button class="${i === 0 ? 'on' : ''}" data-egg="${e.id}" title="${e.name}">${IMG(e.icon, 'width:34px;height:34px', 'icon')}</button>`).join('')}</div>${A2.b('green', 'Give', 'give:egg')}</div>`;
       const mod = `${A2.tgt()}<input class="ainput" id="adm-reason" maxlength="60" placeholder="Reason (optional)" spellcheck="false" autocomplete="off">
@@ -45,7 +47,7 @@ const Admin = {
               <div class="aswitch" id="adm-scope"><i></i><button class="on" data-scope="global">${PK('globe', 26)}${T('Global', { fs: 20 })}</button><button data-scope="server">${PK('home', 26)}${T('This Server', { fs: 20 })}</button></div></div>
             <div class="abc-row"><input class="ainput" id="adm-msg" maxlength="120" placeholder="Message to every server..." spellcheck="false" autocomplete="off">${skin('green', `${PK('send', 30)}${T('Send', { fs: 26 })}`, { btn: 1, cls: 'asend', attrs: 'data-a="send"' })}</div></div>
           <div class="asecs scroll" id="adm-secs">
-            ${A2.sec('events', 'lightning', 'Events', '6 events', events)}${A2.sec('give', 'gift', 'Give', 'Shillings, eggs', give)}
+            ${A2.sec('events', 'lightning', 'Events', 'Global and server', events)}${A2.sec('give', 'gift', 'Give', 'Shillings, eggs', give)}
             ${A2.sec('mod', 'shield', 'Moderation', 'Mute, kick, ban', mod)}${A2.sec('tp', 'pin', 'Teleport', 'Players, areas', tp)}${A2.sec('other', 'settings', 'Other', 'Shop, daily, debug', other)}
           </div>
         </div>
@@ -59,11 +61,12 @@ const Admin = {
         const h = e.target.closest('.asec-h'); if (h) return A2.toggle(h.parentElement.dataset.sec);
         const sc = e.target.closest('[data-scope]'); if (sc) return A2.setScope(sc.dataset.scope);
         const pr = e.target.closest('.apr'); if (pr) return A2.select(pr.dataset.p);
-        const seg = e.target.closest('.aseg button'); if (seg) { Snd.tick(.5); seg.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === seg)); return; }
+        const seg = e.target.closest('.aseg button'); if (seg) { Snd.tick(.5); seg.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === seg)); if (seg.dataset.amt) { const c = n.querySelector('#adm-custom'); c.value = ''; } return; }
         const a = e.target.closest('[data-a]'); if (a) A2.act(a.dataset.a, a);
       });
       n.querySelector('#adm-msg').addEventListener('keydown', e => { if (e.key === 'Enter') A2.act('send', n.querySelector('.asend')); });
       n.querySelector('#adm-find').addEventListener('input', () => A2.renderPlayers());
+      n.querySelector('#adm-custom').addEventListener('input', e => { const v = e.target.value.replace(/[^\d]/g, ''); e.target.value = v ? Number(v).toLocaleString('en-US') : ''; n.querySelectorAll('#adm-amt button').forEach(b => b.classList.toggle('on', !v && b.dataset.amt === '10000')); });
     },
     onOpen(n) { Admin.renderPlayers(); Admin.setTarget(); $('#btn-admin')?.classList.add('sel'); },
     onClose() { $('#btn-admin')?.classList.remove('sel'); },
@@ -101,17 +104,20 @@ const Admin = {
       if (!msg) { Snd.error(); inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); inp.focus(); return; }
       pop(); Snd.buy(); inp.value = ''; const g = this.scope === 'global';
       this.status(g ? 'Sent to every server' : 'Sent to this server');
-      Notify.strip({ label: g ? 'GLOBAL ANNOUNCEMENT' : 'SERVER MESSAGE', title: msg, color: g ? 'purple' : 'blue', icon: PK('megaphone', 80), ms: 4200 });
+      Notify.chat({ name: '0ssxvq0YT', msg, scope: g ? 'global' : 'server' });
       return;
     }
-    if (k === 'ev') { pop(); Snd.click();
-      if (v === 'luck2' || v === 'luck3') return Notify.event({ icon: v === 'luck2' ? 'voxel/Clover_Tier1' : 'voxel/Clover_Tier2', title: `Server Luck x${v.slice(-1)}!`, sub: 'Started by an admin · 15 minutes', c: 'gold' });
-      return Theme.set(v);
+    if (k === 'ev' || k === 'gev') { pop(); Snd.click(); const gl = k === 'gev', meta = { luck2: ['voxel/Clover_Tier1', 'Server Luck x2!'], luck3: ['voxel/Clover_Tier2', 'Server Luck x3!'], snow: ['voxel/Event_Snowfall', 'Snowfall'], blossom: ['voxel/Event_Blossom', 'Blossom Bloom'], night: ['voxel/Event_NightTime', 'Night Time'], day: ['voxel/Event_ClearDay', 'Clear Day'] }[v];
+      this.status(gl ? 'Started on every server' : 'Started on this server');
+      Notify.event({ label: gl ? 'Global event' : 'Server event', icon: meta[0], title: meta[1], sub: gl ? 'Every server · started by an admin' : 'This server · started by an admin', c: gl ? 'purple' : (v.startsWith('luck') ? 'gold' : 'green') });
+      if (!v.startsWith('luck')) Theme.set(v); return;
     }
     if (k === 'give') { pop(); Snd.buy();
-      if (v === 'cash') { const amt = $('#adm-amt .on').dataset.amt, n = parseFloat(amt) * (amt.endsWith('M') ? 1e6 : 1e3); if (p.you) Cash.add(n); return Notify.toast({ kind: 'ok', title: `Gave ${amt} Shillings`, sub: 'to ' + p.name, icon: 'voxel/Shilling' }); }
+      if (v === 'cash') { const cu = Number(($('#adm-custom').value || '').replace(/\D/g, '')), n = cu || Number($('#adm-amt .on')?.dataset.amt || 0);
+        if (!n) { Snd.error(); const c = $('#adm-custom'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); c.focus(); return; }
+        if (p.you) Cash.add(n); return Notify.toast({ kind: 'ok', title: `Gave ${commas(n)} Shillings`, sub: 'to ' + p.name, icon: 'voxel/Shilling', key: 'give' + p.id + n }); }
       const eg = EGGS.find(e => e.id === $('#adm-egg .on').dataset.egg); if (p.you) { G.eggs[eg.id] = (G.eggs[eg.id] || 0) + 1; HUD.setEggs(eggCount()); }
-      return Notify.toast({ kind: 'egg', title: 'Gave a ' + eg.name, sub: 'to ' + p.name, icon: eg.icon });
+      return Notify.toast({ kind: 'egg', title: 'Gave a ' + eg.name, sub: 'to ' + p.name, icon: eg.icon, key: 'giveegg' + p.id + eg.id });
     }
     if (k === 'mod') {
       if (p.you) { Snd.error(); return this.status("You can't do that to yourself", false); }

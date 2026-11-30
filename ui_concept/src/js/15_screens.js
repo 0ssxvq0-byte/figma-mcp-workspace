@@ -90,6 +90,16 @@ Panels.register(Eggs.def);
 
 // ---------------------------------------------------------------- SETTINGS + CODES (layout kept from the game: AUDIO / CREATURES / WORLD / GAMEPLAY + a pinned CODES bar)
 const Settings = {
+  // a toggle flashes its row green for a beat; a few themed toggles also pop a small burst
+  react(tgl, k) {
+    const row = tgl.closest('.srw'), on = !!G.settings[k];
+    if (row) { row.classList.remove('flash', 'flash-off'); void row.offsetWidth; row.classList.add(on ? 'flash' : 'flash-off'); }
+    if (!on) return;
+    const [x, y] = centerOf(tgl);
+    if (k === 'cute') { FX.hearts(x - 20, y - 10, 10); Snd.pop(); }
+    else if (k === 'envAnim') FX.leaves(x - 20, y - 10, 9);
+    else if (k === 'pvp') FX.sparkle(x - 20, y - 6, 8, ['#ff6a7a', '#ffd0d6', '#ffffff']);
+  },
   def: {
     id: 'settings', color: 'purple', title: 'Settings', iconHTML: FI.gear(146, '#ffffff'), hud: 'btn-settings', h: 660, top: 190,
     build() {
@@ -121,7 +131,7 @@ const Settings = {
       Steps(n.querySelector('#st-gfx'), ['Low', 'Medium', 'High', 'Ultra'], 3, i => { G.settings.quality = ['Low', 'Medium', 'High', 'Ultra'][i]; });
       Steps(n.querySelector('#st-ara'), ['Off', 'Mild', 'Moderate', 'Full Safe'], 0, i => { G.settings.arachno = i; });
       n.addEventListener('click', e => {
-        const g = e.target.closest('[data-tg]'); if (g) { const k = g.dataset.tg; G.settings[k] = !G.settings[k]; g.classList.toggle('on', !!G.settings[k]); Snd.click(); if (k === 'vines') HUD.vines(); if (k === 'particles') S.quality = G.settings.particles ? .6 : .001; if (k === 'pvp') Notify.toast({ kind: G.settings.pvp ? 'pvp' : 'safe', title: G.settings.pvp ? 'PvP Enabled' : 'PvP Disabled', sub: G.settings.pvp ? 'Other players can fight you in the Wilds' : 'You are safe from other players', key: 'pvp', replace: true }); return; }
+        const g = e.target.closest('[data-tg]'); if (g) { const k = g.dataset.tg; G.settings[k] = !G.settings[k]; g.classList.toggle('on', !!G.settings[k]); Snd.click(); Settings.react(g, k); if (k === 'vines') HUD.vines(); if (k === 'particles') S.quality = G.settings.particles ? .6 : .001; if (k === 'pvp') Notify.toast({ kind: G.settings.pvp ? 'pvp' : 'safe', title: G.settings.pvp ? 'PvP Enabled' : 'PvP Disabled', sub: G.settings.pvp ? 'Other players can fight you in the Wilds' : 'You are safe from other players', key: 'pvp', replace: true }); return; }
         if (e.target.closest('[data-redeem]')) Settings.redeem();
       });
       n.querySelectorAll('.set-col').forEach((col, c) => [...col.children].forEach((r, j) => r.style.setProperty('--i', j + c * .5)));

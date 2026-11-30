@@ -25,7 +25,7 @@ const Shop = {
     return pool.map(it => ({ ...it, stock: it.bd ? 1 : rndi(1, 6) }));
   },
   def: {
-    id: 'keeper', color: 'red', title: "Keeper's Shop", icon: 'voxel/Decor_Fern', hud: 'tab-shop', cls: 'shopp', h: 740, top: 176,
+    id: 'keeper', color: 'red', title: "Keeper's Shop", titleSize: 50, icon: 'voxel/Decor_Fern', hud: 'tab-shop', cls: 'shopp', h: 740, top: 176,
     head: `<div class="shop-timer"><span id="sh-label">${T('New stock in', { fs: 26 })}</span><span id="sh-time">${T('3m 51s', { fs: 30, tf: 'gold' })}</span></div>`,
     build() { return Shop.html(); },
     init(n) { Shop.bind(n); },

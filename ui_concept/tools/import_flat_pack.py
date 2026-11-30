@@ -93,6 +93,7 @@ cl = load('Clover 1st')
 out['clover'] = (left(recolor(cl, shift=.03, sat=1.1, val=1.05)), 'Clover 1st, our green, leans left')
 out['clover2'] = (left(ramp(cl, [(.15, (150, 60, 0)), (.35, (232, 120, 12)), (.55, (255, 190, 30)), (.8, (255, 236, 120))])), 'Clover 1st, gold, leans left')
 out['clover3'] = (left(load('Purple Clover 1st')), 'Purple Clover 1st, leans left')
+out['gift_starter'] = (load('Purple Gift 1st'), 'Purple Gift 1st, as is')   # Starter Pack icon: the pack's original tilted gift
 for k, (im, _) in out.items(): im.resize((192, 192), Image.LANCZOS).save(f'assets/pk/{k}.png', optimize=True)
 # potions: the pack "1st" potions traced into editable SVG
 pots = {'potion': 'Green Potion 1st', 'potion_blue': 'Blue Potion 1st', 'potion_purple': 'Purple Potion 1st'}
