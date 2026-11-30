@@ -2315,15 +2315,16 @@ const GIFT3 = () => {
   g.raw(tail(-1) + tail(1) + loop(-1) + loop(1) + `<rect x="${n2(T[0] - 6.5)}" y="${n2(T[1] - 14)}" width="13" height="12.5" rx="4" fill="${PAL.orange[1]}"/><rect x="${n2(T[0] - 6.5)}" y="${n2(T[1] - 14)}" width="13" height="3.6" rx="1.8" fill="${PAL.orange[0]}"/>` + SPARK(T[0] + 33, T[1] - 14, 5) + `<path d="${IP.sliver([V3.P([-27, 38, 27]), V3.P([-20, 38, 27]), V3.P([-12, 38, 27]), V3.P([-6, 38, 27])], 2.4, V3.P([0, 26, 0]))}" fill="#fff"/><path d="${IP.sliver([V3.P([-24, 24, 24]), V3.P([-24, 17, 24]), V3.P([-24, 10, 24]), V3.P([-24, 5, 24])], 2.2, V3.P([0, 14, 0]))}" fill="#fff"/>`, [[T[0] - 36, T[1] - 28], [T[0] + 40, T[1] + 20]]);
   return fit3(g);
 };
-const BOOK3 = () => {
+const BOOK3 = (opt = {}) => {
   const g = scene3(), C = PAL.green, F = PAL.forest, Pa = PAL.paper;
   g.add(box(-24, 0, -9, 24, 58, 9, C, { r: 5,
     front: (w, h) => `<rect width="6" height="${h}" fill="${F[2]}"/><rect x="6" width="1.4" height="${h}" fill="${F[0]}"/><rect x="9" y="9" width="${w - 18}" height="23" rx="3" fill="${Pa[1]}"/><rect x="9" y="9" width="${w - 18}" height="2.4" rx="1.2" fill="${Pa[0]}"/>` +
       `<path d="M${w / 2 + 2},12C${w / 2 + 12},15 ${w / 2 + 13},25 ${w / 2 + 3},29C${w / 2 - 6},25 ${w / 2 - 6},16 ${w / 2 + 2},12Z" fill="${C[1]}"/><rect x="${w / 2 + 1.5}" y="16" width="1.4" height="11" fill="${C[0]}"/>` +
       `<rect x="14" y="40" width="${w - 24}" height="3.2" rx="1.6" fill="${PAL.gold[1]}"/><rect x="19" y="46" width="${w - 34}" height="3.2" rx="1.6" fill="${PAL.gold[2]}"/>` +
       `<path d="M${w - 12},0H${w}V12Z" fill="${PAL.gold[1]}"/><path d="M${w},${h - 12}V${h}H${w - 12}Z" fill="${PAL.gold[2]}"/>`,
-    right: (d, h) => `<rect x="2.4" y="1.8" width="${d - 4.8}" height="${h - 3.6}" fill="${Pa[1]}"/>` + Array.from({ length: Math.floor((d - 4.8) / 1.7) }, (_, i) => `<rect x="${n2(4.4 + i * 1.7)}" y="1.8" width=".6" height="${h - 3.6}" fill="${Pa[3]}"/>`).join(''),
+    right: (d, h) => `<rect x="2.4" y="1.8" width="${d - 4.8}" height="${h - 3.6}" fill="${Pa[1]}"/>` + Array.from({ length: Math.floor((d - 4.8) / 1.7) }, (_, i) => `<rect x="${n2(4.4 + i * 1.7)}" y="1.8" width=".6" height="${h - 3.6}" fill="${Pa[3]}"/>`).join('') + (opt.mark ? `<rect x="${d / 2 - 3.6}" y="${h * .3}" width="7.2" height="${h * .7}" fill="${PAL.red[1]}"/><rect x="${d / 2 - 3.6}" y="${h * .3}" width="1.6" height="${h * .6}" fill="${PAL.red[0]}"/>` : ''),
     top: (w, d) => `<rect x="6" y="2.4" width="${w - 7.5}" height="${d - 4.8}" fill="${Pa[0]}"/>` + Array.from({ length: Math.floor((d - 4.8) / 1.7) }, (_, i) => `<rect x="6" y="${n2(3.6 + i * 1.7)}" width="${w - 7.5}" height=".6" fill="${Pa[3]}"/>`).join('') }));
+  if (opt.mark) g.raw(`<path d="${PG.d([[24, 0, -3.6], [24, 0, 3.6], [24, -15, 3.6], [24, -10.5, 0], [24, -15, -3.6]].map(q => V3.P(q)))}" fill="${PAL.red[1]}"/>`, [[24, -15, 3.6]].map(q => V3.P(q)));
   return fit3(g);
 };
 const POT3 = liq => {
@@ -2339,13 +2340,14 @@ const POT3 = liq => {
   g.add(box(-6.6, 62, -6.6, 6.6, 73, 6.6, PAL.brown));
   return fit3(g, false);
 };
-const CAL3 = () => {
-  const g = scene3(), R = PAL.red, Pa = PAL.paper, ring = x => box(x - 3.4, 52, -3.4, x + 3.4, 68, 3.4, PAL.steel, { r: 2, front: (w, h) => `<rect x="1.6" y="4" width="${w - 3.2}" height="${h - 9}" rx="1.6" fill="${PAL.steel[4]}"/>` });
-  g.add(ring(-17)).add(ring(17));
+const CAL3 = (opt = {}) => {
+  const g = scene3(), R = PAL.red, Pa = PAL.paper, ring = x => box(x - 3.4, 52, opt.fix ? 2.5 : -3.4, x + 3.4, 68, opt.fix ? 9.3 : 3.4, PAL.steel, { r: 2, front: (w, h) => `<rect x="1.6" y="4" width="${w - 3.2}" height="${h - 9}" rx="1.6" fill="${PAL.steel[4]}"/>` });
+  if (!opt.fix) g.add(ring(-17)).add(ring(17));
   g.add(box(-30, 0, -6, 30, 58, 6, Pa, { r: 6.5, tone: { front: Pa[0], right: Pa[2] },
     front: (w, h) => `<rect width="${w}" height="18" fill="${R[1]}"/><rect width="${w}" height="2.4" fill="${R[0]}"/><rect y="18" width="${w}" height="1.6" fill="${R[3]}"/><text x="${w / 2}" y="${h - 8}" text-anchor="middle" font-family="Arial Black, Arial, Helvetica, sans-serif" font-weight="900" font-size="32" fill="${INK}">31</text><rect y="${h - 3}" width="${w}" height="3" fill="${Pa[2]}"/><path d="M0,0H${w * .5}L0,${h * .5}Z" fill="#ffffff" opacity=".18"/>`,
     right: (d, h) => `<rect width="${d}" height="18" fill="${R[3]}"/><rect y="24" width="${d}" height=".8" fill="${Pa[3]}"/><rect y="30" width="${d}" height=".8" fill="${Pa[3]}"/><rect y="36" width="${d}" height=".8" fill="${Pa[3]}"/>`,
     top: (w, d) => `<rect width="${w}" height="${d}" fill="${R[0]}"/>` }));
+  if (opt.fix) g.add(ring(-17)).add(ring(17));
   return fit3(g);
 };
 // round things: diagonal extrusion is built into the poly renderer (dx), these helpers make their outlines
@@ -2451,6 +2453,14 @@ const SMOOTH = { 'voxel/UI_Gift': 'gift', 'voxel/UI_Calendar': 'calendar', 'voxe
   'voxel/Shillings_Tier1': 'coins1', 'voxel/Shillings_Tier2': 'coins2', 'voxel/Shillings_Tier3': 'coins3', 'voxel/Shillings_Tier4': 'coins4',
   'voxel/PvP_Swords': 'sword', 'voxel/Safe_Shield': 'shield', 'voxel/VIP_Crown': 'crown', 'voxel/Gear': 'settings' };
 
+const withView = (a, p, fn) => { const o = [V3.a, V3.p]; V3.a = a * Math.PI / 180; V3.p = p * Math.PI / 180; try { return fn(); } finally { [V3.a, V3.p] = o; } };
+// round 13 proposals (shown beside the originals before anything in the UI changes)
+Object.assign(ICON_DEFS, {
+  settings_v2: [{ poly: PG.gear(60, 54, 8, 52, 40), p: 'grey', z: 6, inset: 5, holes: [PG.circ(60, 54, 13, 8, 22.5), ...[0, 1, 2, 3, 4, 5].map(i => PG.circ(60 + 27 * Math.cos(i * Math.PI / 3 - Math.PI / 2), 54 + 27 * Math.sin(i * Math.PI / 3 - Math.PI / 2), 5.2, 8, 22.5))], hd: 3.5, holeC: PAL.grey[2] }],
+  calendar_v2: () => CAL3({ fix: 1 }),
+  book_v2: () => withView(-36, 40, () => BOOK3({ mark: 1 })),
+  check_v2: BTN('green', { l: 'M32,61L43,72L91,24', w: 16, cap: 'butt', join: 'miter' }),
+});
 const ICON_SVG = {};
 function iconSVG(name) {
   if (ICON_SVG[name]) return ICON_SVG[name];
