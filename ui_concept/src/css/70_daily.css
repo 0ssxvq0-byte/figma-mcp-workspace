@@ -91,8 +91,8 @@
 /* ---- round 19: the bent calendar with a live day number ---- */
 .cal { position: relative; display: inline-block; flex: none; line-height: 0; }
 .cal > img { width: 100%; height: 100%; display: block; object-fit: contain; }
-.cal-n { position: absolute; left: 56.7%; top: 57.7%; transform: translate(-50%, -50%) rotate(-11deg) skewX(8deg); font: 900 .4em/1 "Arial Black", "CNA", sans-serif; letter-spacing: .01em; color: #111622; -webkit-text-stroke: .05em #111622; paint-order: stroke fill; white-space: nowrap; pointer-events: none; }
-.cal.flip .cal-n { left: 43.1%; top: 58%; transform: translate(-50%, -50%) rotate(11deg) skewX(-8deg); }
+.cal-n { position: absolute; left: 56.7%; top: 57.7%; transform: translate(-50%, -50%) rotate(-11deg) skewX(-8deg); font: 900 .42em/1 "CalNum", "Arial Black", sans-serif; letter-spacing: -.01em; color: #111622; white-space: nowrap; pointer-events: none; }
+.cal.flip .cal-n { left: 43.1%; top: 58%; transform: translate(-50%, -50%) rotate(11deg) skewX(8deg); }
 .cal-holly { display: none; }
 /* HUD Daily button: the calendar sits faded and tilted in the BACKGROUND */
 #btn-daily .dwmh { position: absolute; right: 2px; top: 50%; width: 128px; height: 128px; margin-top: -60px; z-index: 1; pointer-events: none; opacity: .55; transform: rotate(14deg); filter: saturate(.75) brightness(1.15); }

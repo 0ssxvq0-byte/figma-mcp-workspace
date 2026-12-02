@@ -5,7 +5,7 @@ const path = require('path');
 
 const root = __dirname;
 const read = (...p) => fs.readFileSync(path.join(root, ...p), 'utf8');
-const MIME = { png: 'image/png', svg: 'image/svg+xml', ttf: 'font/ttf', webp: 'image/webp' };
+const MIME = { otf: 'font/otf', png: 'image/png', svg: 'image/svg+xml', ttf: 'font/ttf', webp: 'image/webp' };
 const uri = file => `data:${MIME[path.extname(file).slice(1)]};base64,${fs.readFileSync(file).toString('base64')}`;
 
 // every file under assets/ becomes ASSETS["folder/name"] = data URI

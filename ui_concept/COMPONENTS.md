@@ -69,3 +69,5 @@ Open **Component Library** in the test sidebar to see all of them live.
 | Vine tips | Both ends of every vine stem fade out in steps, so no hard tips show through see-through areas | Gradient Transparency on the end segments |
 | Incubator card (round 19) | Rectangular: header strip in the state colour, warming chamber (lamp, heat glow, rays, hex mesh, straw nest, rising heat), progress bar, status, button | Same structure in a BillboardGui |
 | Affordability | Upgrades and Keeper's Shop upgrade buttons are green only when you can afford them and refresh when money changes (`Bus 'cash'`) | Re-evaluate on Shillings.Changed |
+| Calendar numbers | Cleaned-up numbered calendars baked in Inter Black (`assets/misc/cal31.png`, `cal31_flip.png`); the live day number uses the same embedded font (`assets/misc/calnum.otf`) with the same lean, so live and baked match | TextLabel with a bold font + Rotation |
+| Bug sweep (`qa/sweep.js`) | Opens every panel under every weather with Christmas on/off and runs the main flows; reports errors, clipped button text, out-of-sync calendar numbers, green-while-poor upgrades and Eggs centring | - |

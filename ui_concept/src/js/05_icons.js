@@ -600,6 +600,8 @@ function iconSVG(name) {
 // Daily calendar (round 19): the user's bent Figma calendar (assets/misc/cal*.png) with the day number as LIVE text on its face.
 // CAL(px, { flip, day, num:false }) -> flip = the mirrored version; day defaults to the player's streak day.
 ASSETS['pk/calendar'] = ASSETS['misc/cal31'];
+// the calendar number font (Inter Black, the same face as the baked misc/cal31 images)
+(() => { const f = document.createElement('style'); f.textContent = `@font-face{font-family:"CalNum";src:url(${ASSETS['misc/calnum']}) format("opentype");font-weight:900;font-display:block}`; document.head.appendChild(f); })();
 const CAL = (px, o = {}) => `<span class="cal${o.flip ? ' flip' : ''}${o.cls ? ' ' + o.cls : ''}" style="width:${px}px;height:${Math.round(px * 501 / 512)}px;font-size:${px}px"><img src="${A(o.flip ? 'misc/cal_flip' : 'misc/cal')}" draggable="false" alt="">` +
   (o.num === false ? '' : `<b class="cal-n">${o.day ?? calDay()}</b>`) + `<i class="cal-holly"></i></span>`;
 const calDay = () => (typeof G !== 'undefined' && G.daily ? Math.max(1, G.daily.streak) : 1);
