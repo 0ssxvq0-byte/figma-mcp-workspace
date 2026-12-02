@@ -1782,9 +1782,6 @@ body.demo-on #hud, body.demo-on #toasts, body.demo-on #banners { opacity: .1; po
 #tut .tut-say { overflow: visible; } #tut .tut-say .tut-head { border-radius: 10px 10px 0 0; } #tut .tut-say .tut-body { border-radius: 0 0 10px 10px; }
 #tut .tut-say { width: 560px; }
 /* step dots */
-.tut-prog { position: absolute; left: 50%; top: 24px; transform: translateX(-50%); display: flex; gap: 10px; padding: 8px 16px; border-radius: 20px; background: rgba(14,22,32,.85); border: 3px solid var(--ink); opacity: 0; transition: opacity calc(300ms / var(--spd)); }
-.tut-prog.show { opacity: 1; } .tut-prog i { width: 14px; height: 14px; border-radius: 50%; background: rgba(255,255,255,.25); border: 2px solid var(--ink); transition: transform calc(300ms / var(--spd)) var(--e-spring), background calc(200ms / var(--spd)); }
-.tut-prog i.done { background: #8ae712; } .tut-prog i.now { background: #fff; transform: scale(1.35); }
 .tut-skip { position: absolute; right: 24px; top: 20px; pointer-events: auto; padding: 6px 16px 8px; border-radius: 12px; border: 3px solid var(--ink); background: rgba(14,22,32,.88); cursor: pointer; opacity: 0; transition: opacity calc(300ms / var(--spd)), transform calc(240ms / var(--spd)) var(--e-spring); }
 #tut.dim .tut-skip, #tut.worldy .tut-skip { opacity: 1; } .tut-skip:hover { transform: translateY(-2px); } .tut-skip:active { transform: translateY(1px) scale(.96); }
 /* world step: the egg to grab, with the E key */
@@ -1841,22 +1838,47 @@ body.demo-on #hud, body.demo-on #toasts, body.demo-on #banners { opacity: .1; po
 #tut .tc-done.pop .tut-badge .tb-disc { background: radial-gradient(circle at 35% 30%, #fff8d0, #ffd54a 60%, #e0a020); }
 /* tail colour follows the new body */
 #tut .tut-say::after { background: #1a3022; }
-/* ---- the tour bar: bottom centre, above the Bioactivity bar ---- */
-.tut-prog { position: static; transform: none; padding: 0; border: 0; background: none; opacity: 1; display: flex; gap: 6px; }
-.tut-prog i { width: 74px; height: 14px; border-radius: 7px; background: rgba(255,255,255,.14); border: 2.5px solid var(--ink); overflow: hidden; position: relative; transform: none !important; }
-.tut-prog i b { position: absolute; inset: 0; width: 0; background: linear-gradient(180deg, #c8ff6a, #6ada12); transition: width calc(500ms / var(--spd)) var(--e-out); }
-.tut-prog i.done b { width: 100%; }
-.tut-prog i.now b { width: 45%; animation: tbnow calc(1.4s / var(--spd)) ease-in-out infinite; }
-@keyframes tbnow { 50% { width: 70%; } }
-.tut-bar { position: absolute; left: 50%; bottom: 96px; display: flex; align-items: center; gap: 14px; padding: 8px 10px 8px 18px; border-radius: 14px; pointer-events: auto;
-  background: linear-gradient(180deg, rgba(28,44,34,.96), rgba(16,28,20,.96)); border: 3.5px solid var(--ink); box-shadow: 0 6px 0 rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.08);
-  transform: translate(-50%, 140px); opacity: 0; transition: transform calc(500ms / var(--spd)) var(--e-spring), opacity calc(300ms / var(--spd)); }
-.tut-bar.show { transform: translate(-50%, 0); opacity: 1; }
-.tb-lbl { display: flex; align-items: center; gap: 6px; letter-spacing: 2px; }
-.tb-n { min-width: 52px; text-align: center; }
-.tut-bar .tut-skip { position: relative; right: auto; top: auto; width: 104px; height: 44px; padding: 0; border: 0; background: none; opacity: 1 !important; }
+/* ==================== TOUR BAR (round 22 redesign) ====================
+   EDIT HERE: --tb-bottom (distance from the screen bottom), --tb-rail (rail length), colours in the gradients below.
+   Pieces: .tb-medal (step icon), .tb-chip (TOUR · STEP x OF y), .tb-ttl (step title), .tb-rail/.tb-fill/.tb-node (progress), .tut-skip. */
+.tut-bar { --tb-bottom: 104px; --tb-rail: 300px;
+  position: absolute; left: 50%; bottom: var(--tb-bottom); display: flex; align-items: center; gap: 18px; padding: 10px 14px 12px 64px; border-radius: 22px; pointer-events: auto;
+  background: radial-gradient(ellipse 80% 120% at 30% 0, rgba(140,255,90,.14), transparent 60%), linear-gradient(180deg, #2c4a35, #1a2f22 55%, #13241a);
+  border: 4px solid var(--ink); box-shadow: 0 7px 0 rgba(0,0,0,.4), inset 0 3px 0 rgba(255,255,255,.1), inset 0 -4px 0 rgba(0,0,0,.25);
+  transform: translate(-50%, 160px) scale(.9); opacity: 0; transition: transform calc(560ms / var(--spd)) var(--e-spring), opacity calc(300ms / var(--spd)); }
+.tut-bar::before { content: ""; position: absolute; inset: 5px; border-radius: 16px; pointer-events: none; opacity: .5;
+  background: radial-gradient(circle 1.6px, rgba(255,255,255,.35) 90%, transparent) 0 0 / 14px 14px; -webkit-mask: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent); mask: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent); }
+.tut-bar.show { transform: translate(-50%, 0) scale(1); opacity: 1; }
+/* medal: the current step's icon, overhanging the left edge */
+.tb-medal { position: absolute; left: -34px; top: 50%; width: 92px; height: 92px; margin-top: -46px; rotate: -6deg; }
+.tb-medal-ring { position: absolute; inset: -4px; border-radius: 50%; border: 3px dashed rgba(255,240,160,.7); animation: spin calc(10s / var(--spd)) linear infinite; }
+.tb-medal-disc { position: absolute; inset: 4px; border-radius: 50%; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  background: radial-gradient(circle at 35% 28%, #fff8d0, #ffd54a 58%, #d9961a); border: 4px solid var(--ink); box-shadow: 0 5px 0 var(--ink), inset 0 -6px 0 rgba(0,0,0,.15), inset 0 4px 0 rgba(255,255,255,.5); }
+.tb-medal-disc .icon { width: 58px; height: 58px; object-fit: contain; filter: drop-shadow(0 3px 0 rgba(0,0,0,.25)); }
+.tb-medal-disc.pop .icon { animation: tbpop calc(520ms / var(--spd)) var(--e-spring) both; }
+@keyframes tbpop { 0% { transform: scale(.2) rotate(-30deg); } 100% { transform: none; } }
+/* text + rail */
+.tb-mid { display: flex; flex-direction: column; gap: 6px; }
+.tb-top { display: flex; align-items: baseline; gap: 12px; white-space: nowrap; }
+.tb-chip { padding: 2px 10px 3px; border-radius: 8px; background: rgba(0,0,0,.32); border: 2px solid rgba(16,21,31,.8); letter-spacing: 1px; }
+.tut-prog { position: relative; width: var(--tb-rail); height: 30px; display: block; opacity: 1; padding: 0; border: 0; background: none; transform: none; }
+.tb-rail { position: absolute; left: 0; right: 0; top: 50%; height: 16px; margin-top: -8px; border-radius: 8px; background: rgba(0,0,0,.4); border: 3px solid var(--ink); box-shadow: inset 0 3px 0 rgba(0,0,0,.3); overflow: hidden; }
+.tb-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 6px; transition: width calc(700ms / var(--spd)) var(--e-out);
+  background: repeating-linear-gradient(135deg, rgba(255,255,255,.22) 0 8px, transparent 8px 16px), linear-gradient(180deg, #d8ff7a, #8ae712 55%, #4fae10); background-size: 22px 22px, 100% 100%;
+  animation: tbstripe calc(1s / var(--spd)) linear infinite; box-shadow: inset 0 2px 0 rgba(255,255,255,.45); }
+@keyframes tbstripe { to { background-position: 22px 0, 0 0; } }
+.tb-nodes { position: absolute; inset: 0; }
+.tb-node { position: absolute; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -26px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 35% 30%, #4a5a52, #26332c); border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); transition: transform calc(300ms / var(--spd)) var(--e-spring); }
+.tb-node.done { background: radial-gradient(circle at 35% 30%, #d8ff7a, #6ada12 60%, #3f9a0e); }
+.tb-node.now { background: radial-gradient(circle at 35% 30%, #ffffff, #fff3a8 55%, #ffd54a); transform: scale(1.18); animation: tbnode calc(1.3s / var(--spd)) ease-in-out infinite; }
+.tb-node.now .t { --tf: var(--ink); color: var(--ink); }
+@keyframes tbnode { 50% { box-shadow: 0 3px 0 var(--ink), 0 0 0 6px rgba(255,240,160,.35), 0 0 18px rgba(255,240,160,.8); } }
+/* skip */
+.tb-skipw { align-self: stretch; display: flex; align-items: center; }
+.tut-bar .tut-skip { position: relative; right: auto; top: auto; width: 112px; height: 50px; padding: 0; border: 0; background: none; opacity: 1 !important; }
 .tut-bar .tut-skip .content { gap: 6px; }
-.tut-prog.show, .tut-skip { opacity: 1; }
+
 
 /* ---- css/99_polish.css ---- */
 /* ======================================================================
@@ -2182,6 +2204,51 @@ body.demo-on #hud, body.demo-on #toasts, body.demo-on #banners { opacity: .1; po
 /* centre with the translate property (applied after the tilt), so the 13deg tilt does not lift the book */
 #tile-guide .pk { transform: none; translate: -50% 0; }
 #tile-guide:hover .pk { transform: scale(1.07) translateY(-3px); }
+
+/* ==================== round 22 ==================== */
+/* ---- HUD snow caps: ONLY the user's snow border (misc/snowframe), its top edge. Variation per button: which stretch of the
+   top edge ends up at the ends (--cap-l / --cap-r = border-image slice in source px), mirrored or not, and the cap height.
+   EDIT HERE per button id. ---- */
+#stage.xmas .hbw { --cap-l: 60; --cap-r: 60; --cap-h: 36px; --cap-flip: 1; }
+#stage.xmas #tab-shop  { --cap-l: 150; --cap-r: 70;  --cap-h: 34px; }
+#stage.xmas #tab-base  { --cap-l: 260; --cap-r: 120; --cap-h: 38px; --cap-flip: -1; }
+#stage.xmas #tab-upg   { --cap-l: 90;  --cap-r: 230; --cap-h: 35px; }
+#stage.xmas #btn-daily { --cap-l: 330; --cap-r: 80;  --cap-h: 33px; --cap-flip: -1; }
+#stage.xmas .hbw::before { border-width: var(--cap-h) calc(var(--cap-r) * .6px) 0 calc(var(--cap-l) * .6px) !important;
+  border-image-slice: 60 var(--cap-r) 0 var(--cap-l) !important; border-image-width: var(--cap-h) calc(var(--cap-r) * .6px) 0 calc(var(--cap-l) * .6px) !important; transform: scaleX(var(--cap-flip)); }
+
+/* ---- Christmas lights: soft twinkle on the bright core (colour cycling is generated from XMAS_TUNE) ---- */
+.xbl .xcore { animation: xcore calc(1.6s / var(--spd)) ease-in-out infinite; }
+.xbl.t1 .xcore { animation-delay: -.4s; } .xbl.t2 .xcore { animation-delay: -.8s; } .xbl.t3 .xcore { animation-delay: -1.2s; }
+@keyframes xcore { 50% { opacity: .15; } }
+.xbl.t2 path { animation: none; }
+
+/* ---- HUD Daily / Advent button: background calendar. EDIT HERE: --dwmh-x (distance from the right edge), --dwmh-rot (tilt) ---- */
+#btn-daily { --dwmh-x: 60px; --dwmh-rot: 20deg; --dwmh-size: 200px; }
+#btn-daily .dwmh { right: var(--dwmh-x); width: var(--dwmh-size); height: var(--dwmh-size); margin-top: calc(var(--dwmh-size) * -.46); transform: rotate(var(--dwmh-rot)); }
+
+/* ---- Advent Calendar: special tiles, banners, snow dusting, bows with tails ---- */
+.adv.wide { grid-column: span 2; }
+.adv-ban { position: absolute; z-index: 3; left: 50%; top: 66%; translate: -50% -50%; display: flex; align-items: center; gap: 8px; padding: 6px 26px 8px; white-space: nowrap;
+  background: linear-gradient(180deg, #ff6a78, #d81e30 60%, #a8101c); border: 3px solid #10151f; border-radius: 6px; box-shadow: 0 4px 0 rgba(16,21,31,.45), inset 0 2px 0 rgba(255,255,255,.35);
+  border-radius: 12px; }
+.adv.big .adv-ban { top: 64%; padding: 8px 40px 10px; background: linear-gradient(180deg, #7fe68a, #2fb04a 60%, #187a2c); }
+.adv.wide .adv-hint, .adv.big .adv-hint { display: none; }
+.adv-snow { position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 26px; pointer-events: none;
+  background: radial-gradient(ellipse 16px 13px at 8% 6px, #fff 96%, transparent), radial-gradient(ellipse 24px 15px at 30% 5px, #fff 96%, transparent), radial-gradient(ellipse 15px 11px at 52% 6px, #fff 96%, transparent), radial-gradient(ellipse 22px 14px at 74% 5px, #fff 96%, transparent), radial-gradient(ellipse 14px 12px at 95% 6px, #fff 96%, transparent), linear-gradient(#fff, #eaf4ff) top / 100% 8px no-repeat;
+  filter: drop-shadow(0 2px 0 rgba(90,130,170,.5)); }
+.adv:nth-child(3n) .adv-snow { transform: scaleX(-1); } .adv:nth-child(4n+1) .adv-snow { height: 26px; }
+.adv-bow { scale: 1.25; } .adv.big .adv-bow { scale: 1.9; } .adv.wide .adv-bow { scale: 1.5; }
+.adv-bow s { position: absolute; top: 6px; width: 14px; height: 30px; background: linear-gradient(90deg, var(--r2), var(--r1)); border: 2.5px solid #10151f; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
+.adv-bow s:nth-of-type(1) { right: 0; rotate: 22deg; transform-origin: 50% 0; } .adv-bow s:nth-of-type(2) { left: 0; rotate: -22deg; transform-origin: 50% 0; }
+.adv-bow b, .adv-bow::after { z-index: 1; }
+.adv.ready .adv-door::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.35) 50%, transparent 65%) -200% 0 / 200% 100% no-repeat; animation: advshine calc(3.2s / var(--spd)) ease-in-out infinite; }
+@keyframes advshine { 0%, 60% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+.adv-in:not(.hid) { background: radial-gradient(circle at 50% 38%, #fffbe8, #f3dea6 60%, #dcb870); }
+.adv-in:not(.hid)::before { content: ""; position: absolute; inset: 0; border-radius: 13px; pointer-events: none; opacity: .5;
+  background: radial-gradient(circle 3px, #ff5a6a 90%, transparent) 10px 14px / 46px 40px, radial-gradient(circle 3px, #3fbf5a 90%, transparent) 30px 30px / 52px 44px, radial-gradient(circle 2.5px, #ffbf2a 90%, transparent) 22px 6px / 38px 50px; }
+.adv-in > * { position: relative; }
+.adv.big .adv-in .icon { width: 150px; height: 150px; }
 
 </style>
 </head>
@@ -5652,11 +5719,10 @@ const Tutorial = {
     if (Panels.cur) Panels.close(true);
     const root = html(`<div id="tut"><div class="tut-b t"></div><div class="tut-b b"></div><div class="tut-b l"></div><div class="tut-b r"></div>
       <div class="tut-hole"></div><div class="tut-ptr">${this.POINTER}</div>
-      <div class="tut-bar"><div class="tb-lbl">${T('TOUR', { fs: 22, tf: 'yellow' })}</div><div class="tut-prog"></div><div class="tb-n"></div>
-        ${skin('gray', T('Skip', { fs: 22 }) + T('\u2715', { fs: 18 }), { btn: 1, cls: 'tut-skip', attrs: 'data-tut="skip"' })}</div></div>`);
+      ${this.BAR}</div>`);
     $('#stage').appendChild(root); this.el = root;
     // every badge icon is centred on its VISUAL mass (2.5D icons carry their shading to one side, so box-centring looks off)
-    new MutationObserver(() => root.querySelectorAll('.tb-disc img:not([data-c])').forEach(i => Tutorial.centreIcon(i))).observe(root, { childList: true, subtree: true }); requestAnimationFrame(() => root.classList.add('on'));
+    new MutationObserver(() => root.querySelectorAll('.tb-disc img:not([data-c]), .tb-medal-disc img:not([data-c])').forEach(i => Tutorial.centreIcon(i))).observe(root, { childList: true, subtree: true }); requestAnimationFrame(() => root.classList.add('on'));
     root.addEventListener('click', e => { const b = e.target.closest('[data-tut]'); if (!b) return; const a = b.dataset.tut; Snd.click(); if (a === 'next') this.go(this.i + 1); else if (a === 'skip') this.skip(); else if (a === 'finish') this.finish(); });
     const key = e => { const s = this.cur; if (s && s.kind === 'world' && (e.key === 'e' || e.key === 'E')) this.grab(); };
     const cap = e => { const s = this.cur; if (!s || s.kind !== 'ui') return; const t = $(s.target); if (t && t.contains(e.target)) this.next(); };
@@ -5723,11 +5789,22 @@ const Tutorial = {
     if (!this.dimmed) { void this.el.offsetWidth; this.setDim(true); Snd.whoosh(); requestAnimationFrame(() => this.el && this.el.classList.remove('snap')); }
   },
   setDim(on) { this.dimmed = on; this.el && this.el.classList.toggle('dim', on); },
-  // the tour bar only counts the real tasks (not the welcome / finish cards)
-  progress() { const p = $('.tut-prog', this.el); if (!p) return; const n = this.steps.length, k = this.i, tasks = n - 2;
-    p.innerHTML = Array.from({ length: tasks }, (_, j) => `<i class="${j + 1 < k ? 'done' : j + 1 === k ? 'now' : ''}"><b></b></i>`).join('');
-    setT($('.tb-n .t', this.el) || ($('.tb-n', this.el).innerHTML = T('', { fs: 22 }), $('.tb-n .t', this.el)), `${Math.min(Math.max(k, 1), tasks)} / ${tasks}`);
-    $('.tut-bar', this.el).classList.toggle('show', k > 0 && k < n - 1); },
+  // ---- the TOUR BAR (bottom centre). Round 22 redesign: a themed plate with the current step's icon in a medal on the left,
+  // "TOUR · STEP 2 OF 4" + the step title, a rail with one checkpoint per task (ticks when done, pulses on the current one),
+  // and a red Skip button. EDIT: markup is BAR below, styles are the "TOUR BAR" block at the end of 98_tutorial.css.
+  // Only real tasks are counted (not the welcome / finish cards).
+  BAR: `<div class="tut-bar"><div class="tb-medal"><i class="tb-medal-ring"></i><div class="tb-medal-disc"></div></div>
+      <div class="tb-mid"><div class="tb-top"><span class="tb-chip"></span><span class="tb-ttl"></span></div><div class="tut-prog"><div class="tb-rail"><i class="tb-fill"></i></div><div class="tb-nodes"></div></div></div>
+      <div class="tb-skipw" data-tut="skip"></div></div>`,
+  progress() {
+    const bar = $('.tut-bar', this.el); if (!bar) return; const n = this.steps.length, k = this.i, tasks = n - 2, s = this.cur || {}, at = Math.min(Math.max(k, 1), tasks);
+    $('.tb-nodes', bar).innerHTML = Array.from({ length: tasks }, (_, j) => `<i class="tb-node ${j + 1 < k ? 'done' : j + 1 === k ? 'now' : ''}" style="left:${((j + 1) / tasks * 100).toFixed(2)}%">${j + 1 < k ? PK('check', 22) : T(String(j + 1), { fs: 15 })}</i>`).join('');
+    $('.tb-fill', bar).style.width = (((at - 1) + (k >= 1 && k <= tasks ? .5 : 1)) / tasks * 100).toFixed(1) + '%';
+    $('.tb-chip', bar).innerHTML = T(`TOUR \u00b7 STEP ${at} OF ${tasks}`, { fs: 16, tf: 'yellow' });
+    $('.tb-ttl', bar).innerHTML = T(s.title || '', { fs: 26 });
+    const disc = $('.tb-medal-disc', bar); if (s.icon && disc.dataset.icon !== s.icon) { disc.dataset.icon = s.icon; disc.innerHTML = IMG(s.icon, '', 'icon'); disc.classList.remove('pop'); void disc.offsetWidth; disc.classList.add('pop'); }
+    const sk = $('.tb-skipw', bar); if (!sk.firstChild) sk.innerHTML = skin('red', T('Skip', { fs: 22 }) + T('\u2715', { fs: 18 }), { btn: 1, cls: 'tut-skip', attrs: 'data-tut="skip"' });
+    bar.classList.toggle('show', k > 0 && k < n - 1); },
   clearStage() { [].concat(this.stage || []).forEach(n => { if (!n) return; n.classList.remove('pop'); n.classList.add('bye'); setTimeout(() => n.parentNode && n.parentNode.removeChild(n), 300 / S.speed); }); this.stage = null; this.marker = null; this.dimmed = false; if (this.el) { this.el.classList.remove('dim', 'worldy'); } },
   finish() { clearInterval(this.timer); if (Panels.cur) Panels.close(true); Snd.pop(); this.end(); },
   skip() { Snd.close(); this.end(); },
@@ -5761,14 +5838,13 @@ const Tutorial = {
 // ====================================================================================================
 
 // ---- Christmas: one switch. Adds .xmas to the stage; CSS (99_polish.css "CHRISTMAS") does the theming:
-// Daily Rewards becomes a Christmas calendar (red binding, holly, snow cap, red/green day cards), every window header gets a
-// twinkling light string, a garland with bulbs hangs across the top of the HUD, HUD buttons get snow caps.
+// Daily Rewards becomes a Christmas calendar (red binding, holly, snow cap, red/green day cards), every window gets a colour-
+// cycling light string + holly along its top edge, the top HUD buttons get a snow cap cut from the snow border
+// (each button shows a different stretch of the border's top edge; see 99_polish.css "HUD snow caps").
 const Xmas = {
   on: false,
   set(on) {
     this.on = !!on; G.xmas = this.on; $('#stage').classList.toggle('xmas', this.on);
-    let g = $('#xgarland');
-    if (g) g.classList.toggle('on', this.on);
     if (this.on) { FX.confetti(960, 120, ['#ff3b4e', '#3fbf5a', '#ffffff', '#ffd54a'], 40, 200, .8); Notify.toast({ kind: 'gift', title: 'Merry Christmas!', sub: 'Festive theme is on', icon: 'misc/cal31', key: 'xmas' }); }
     else Notify.toast({ kind: 'info', title: 'Festive theme off', sub: 'Back to the usual look', key: 'xmas' });
     Advent.retitle(); if (Panels.cur) Panels.newVines(Panels.node(Panels.cur), Panels.defs[Panels.cur]);
@@ -5798,75 +5874,86 @@ const UISnow = {
 };
 setTimeout(() => { UISnow.init(); try { localStorage.removeItem('bt-angle'); } catch (e) { } }, 0);   // drop any angle saved by the old tester
 
-// ---- Christmas light strings and holly (round 21 redesign) ----
-// Lights: the wire hangs in smooth swags between hooks along the TOP edge of a window; every bulb hangs straight down
-// (gravity) with a small swing. Bulb = ridged socket + glossy glass with a soft halo and a curved highlight, outlined like the icons.
-// Holly: two smooth scalloped leaves, light/dark halves split on the midrib, three glossy berries.
+// ---- Christmas light strings, holly and HUD snow caps (round 22) ----
+// EDIT HERE: everything you might want to tweak is in XMAS_TUNE. Colours, spacing, cycle speed, sizes.
+// Round 22 fix: every SVG gets its OWN gradient ids (prefix x1_, x2_...). Before, all windows shared one set of ids, so
+// when the window that defined them closed, the other lights/holly lost their fills and showed as bare outlines.
+// Colour cycling: each bulb's gradient stops are animated with CSS (stop-color keyframes in 99_polish.css "round 22"),
+// yellow -> red -> green -> blue -> yellow, each bulb a quarter-cycle behind its neighbour so the colour chases along the wire.
+// Roblox: one ImageLabel per bulb (white glass art) and TweenService on ImageColor3 through XMAS_TUNE.cycle.
+const XMAS_TUNE = {
+  cycle: ['yellow', 'red', 'green', 'blue'],         // order the bulbs cycle through (keys of colours below)
+  colours: { yellow: ['#fff4c2', '#ffd54a', '#e0951a'], red: ['#ffd0d0', '#ff5a5f', '#d11a2a'], green: ['#d6ffd8', '#5ee070', '#1f9a3a'], blue: ['#d8f0ff', '#5cb8ff', '#1c63d6'] },   // [highlight, body, edge]
+  cycleSec: 6,         // seconds for one bulb to go through the whole cycle
+  bulbGap: 66,          // px between bulbs along a window's top edge
+  bulbScale: 1.3,
+  hollyScale: 1.05,
+};
 const XL = {
-  cols: [['#ff5a5f', '#d11a2a', '#ffd0d0'], ['#ffd54a', '#e0951a', '#fff4c2'], ['#5ee070', '#1f9a3a', '#d6ffd8'], ['#5cb8ff', '#1c63d6', '#d8f0ff']],
-  uid: 0,
-  defs() {   // shared gradients, one set per svg
-    const g = this.cols.map(([c, d, l], k) => `<radialGradient id="xbG${k}" cx=".38" cy=".35" r=".75"><stop offset="0" stop-color="${l}"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></radialGradient>
-      <radialGradient id="xbH${k}"><stop offset="0" stop-color="${c}" stop-opacity=".55"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('');
-    return `<defs>${g}<linearGradient id="xbS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1d5a26"/><stop offset=".45" stop-color="#4fa458"/><stop offset="1" stop-color="#1d5a26"/></linearGradient>
-      <linearGradient id="xhL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fdc6a"/><stop offset=".5" stop-color="#4cc24f"/><stop offset=".5" stop-color="#2a9a3c"/><stop offset="1" stop-color="#1f7f31"/></linearGradient>
-      <radialGradient id="xhB" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff8a8f"/><stop offset=".45" stop-color="#e8202f"/><stop offset="1" stop-color="#9a0a18"/></radialGradient></defs>`;
+  uid: 0, p: 'x0_',
+  // one gradient set per svg, ids prefixed so they never collide with another window's
+  defs() {
+    this.p = 'x' + (++this.uid) + '_'; const p = this.p, C = XMAS_TUNE.colours[XMAS_TUNE.cycle[0]];
+    const g = [0, 1, 2, 3].map(k => `<radialGradient id="${p}G${k}" cx=".38" cy=".32" r=".78"><stop class="xs-l ph${k}" offset="0" stop-color="${C[0]}"/><stop class="xs-c ph${k}" offset=".38" stop-color="${C[1]}"/><stop class="xs-d ph${k}" offset="1" stop-color="${C[2]}"/></radialGradient>
+      <radialGradient id="${p}H${k}"><stop class="xs-c ph${k}" offset="0" stop-color="${C[1]}" stop-opacity=".6"/><stop class="xs-c ph${k}" offset="1" stop-color="${C[1]}" stop-opacity="0"/></radialGradient>`).join('');
+    return `<defs>${g}<linearGradient id="${p}S" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1d5a26"/><stop offset=".45" stop-color="#5cb865"/><stop offset="1" stop-color="#1d5a26"/></linearGradient>
+      <linearGradient id="${p}L" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7be676"/><stop offset=".5" stop-color="#4cc24f"/><stop offset=".5" stop-color="#2a9a3c"/><stop offset="1" stop-color="#1c772d"/></linearGradient>
+      <linearGradient id="${p}L2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4bb44c"/><stop offset=".5" stop-color="#2f9a3a"/><stop offset=".5" stop-color="#1f7f31"/><stop offset="1" stop-color="#155f24"/></linearGradient>
+      <radialGradient id="${p}B" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff9aa0"/><stop offset=".45" stop-color="#e8202f"/><stop offset="1" stop-color="#8a0814"/></radialGradient></defs>`;
   },
   bulb(x, y, k, swing) {
-    const c = k % this.cols.length;
-    return `<g class="xbl t${k % 4}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${swing.toFixed(1)}) scale(1.3)">
-      <circle class="xglow" cx="0" cy="22" r="26" fill="url(#xbH${c})"/>
-      <path d="M-8.5 9 C-11 17 -8 26 0 33 C8 26 11 17 8.5 9 Z" fill="url(#xbG${c})" stroke="#10151f" stroke-width="2.6" stroke-linejoin="round"/>
-      <path d="M-4.6 13 C-6 18 -4.6 23 -1.8 27" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".85"/><circle cx="3.6" cy="14.5" r="1.3" fill="#fff" opacity=".7"/>
-      <rect x="-6.5" y="-1" width="13" height="11" rx="2.5" fill="url(#xbS)" stroke="#10151f" stroke-width="2.4"/>
-      <path d="M-5 3 H5 M-5 6.5 H5" stroke="#163f1c" stroke-width="1.3" opacity=".8"/></g>`;
+    const p = this.p, c = k % 4;
+    return `<g class="xbl t${c}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${swing.toFixed(1)}) scale(${XMAS_TUNE.bulbScale})">
+      <circle class="xglow" cx="0" cy="22" r="27" fill="url(#${p}H${c})"/>
+      <path d="M-8.5 9 C-11.5 17 -8.5 26.5 0 33.5 C8.5 26.5 11.5 17 8.5 9 Z" fill="url(#${p}G${c})" stroke="#10151f" stroke-width="2.6" stroke-linejoin="round"/>
+      <ellipse class="xcore" cx="0" cy="20" rx="3.4" ry="6" fill="#fff" opacity=".55"/>
+      <path d="M-4.8 13 C-6.3 18 -4.8 23 -2 27" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".9"/><circle cx="3.8" cy="14.2" r="1.4" fill="#fff" opacity=".75"/>
+      <path d="M3.5 27.5 C5.5 25.5 6.6 23 7 20.5" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".35"/>
+      <rect x="-6.5" y="-1" width="13" height="11" rx="2.5" fill="url(#${p}S)" stroke="#10151f" stroke-width="2.4"/>
+      <path d="M-5 3 H5 M-5 6.5 H5" stroke="#163f1c" stroke-width="1.3" opacity=".8"/><path d="M-4 0.8 H2" stroke="#b9f0bd" stroke-width="1.1" stroke-linecap="round" opacity=".8"/></g>`;
   },
-  // swags along a straight run from (x0,y) to (x1,y): hooks every ~span px, the wire sags `sag` px between them, bulbs hang from the sag
-  swags(x0, x1, y, span = 150, sag = 20, perSwag = 2, k0 = 0) {
-    const n = Math.max(1, Math.round((x1 - x0) / span)), w = (x1 - x0) / n; let d = `M${x0} ${y}`, bulbs = '', hooks = '', k = k0;
-    for (let i = 0; i < n; i++) {
-      const a = x0 + i * w, b = a + w, m = (a + b) / 2;
-      d += ` C${(a + w * .3).toFixed(1)} ${y + sag * 1.33} ${(b - w * .3).toFixed(1)} ${y + sag * 1.33} ${b.toFixed(1)} ${y}`;
-      for (let j = 0; j < perSwag; j++) { const t = (j + 1) / (perSwag + 1), u = 1 - t;
-        const bx = u * u * u * a + 3 * u * u * t * (a + w * .3) + 3 * u * t * t * (b - w * .3) + t * t * t * b, by = y + 3 * u * t * (sag * 1.33);
-        bulbs += this.bulb(bx, by - 1, k++, (t - .5) * -16 + (k % 2 ? 4 : -4)); }
-      if (i > 0) hooks += `<circle cx="${a.toFixed(1)}" cy="${y}" r="3.6" fill="#2f7d3a" stroke="#10151f" stroke-width="2"/>`;
-    }
-    const wire = `<path d="${d}" fill="none" stroke="#10151f" stroke-width="6.5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#2f7d3a" stroke-width="3.6" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#86d88e" stroke-width="1.1" stroke-linecap="round" transform="translate(0 -1)" opacity=".8"/>`;
-    return wire + hooks + bulbs;
-  },
-  holly(x, y, sc = 1, rot = 0) {
-    const leaf = (ang, L = 44, W = 15) => {   // smooth scalloped leaf along +x, three spikes per side
-      const top = [], bot = [], sp = [.2, .45, .7];
-      let dT = `M0 0`, dB = '';
-      const pts = [[0, 0]]; sp.forEach(t => pts.push([t * L, -W * (t < .5 ? .9 + t * .2 : 1.05 - (t - .5))]));
-      pts.push([L, 0]);
-      for (let i = 1; i < pts.length; i++) { const [px, py] = pts[i - 1], [qx, qy] = pts[i]; dT += ` Q${((px + qx) / 2).toFixed(1)} ${((py + qy) / 2 + W * .32).toFixed(1)} ${qx.toFixed(1)} ${qy.toFixed(1)}`; }
-      const back = pts.slice().reverse().map(([px, py]) => [px, -py]);
-      for (let i = 1; i < back.length; i++) { const [px, py] = back[i - 1], [qx, qy] = back[i]; dB += ` Q${((px + qx) / 2).toFixed(1)} ${((py + qy) / 2 - W * .32).toFixed(1)} ${qx.toFixed(1)} ${qy.toFixed(1)}`; }
-      return `<g transform="rotate(${ang})"><path d="${dT}${dB}Z" fill="url(#xhL)" stroke="#10151f" stroke-width="2.8" stroke-linejoin="round"/>
-        <path d="M2 0 Q${L * .5} ${-W * .12} ${L - 4} 0" fill="none" stroke="#17602a" stroke-width="2.2" stroke-linecap="round"/>
-        <path d="M${L * .18} ${-W * .45} Q${L * .4} ${-W * .7} ${L * .62} ${-W * .55}" fill="none" stroke="#c4f7a8" stroke-width="1.8" stroke-linecap="round" opacity=".7"/></g>`; };
-    const berry = (bx, by, r = 7.5) => `<circle cx="${bx}" cy="${by}" r="${r}" fill="url(#xhB)" stroke="#10151f" stroke-width="2.4"/><ellipse cx="${bx - r * .35}" cy="${by - r * .38}" rx="${r * .32}" ry="${r * .22}" fill="#fff" opacity=".85" transform="rotate(-30 ${bx - r * .35} ${by - r * .38})"/>`;
-    return `<g class="xholly" transform="translate(${x} ${y}) rotate(${rot}) scale(${sc})">${leaf(-160)}${leaf(-20)}${berry(-7, -3)}${berry(6, -5)}${berry(-1, 7, 7)}</g>`;
-  },
-  // lights clipped along the TOP edge of a window, bulbs standing up off the frame (they never cover the title);
-  // the wire dips a little between clips, bulbs lean slightly left/right in turn
-  edge(x0, x1, y, gap = 64, k0 = 0) {
+  // lights clipped along the TOP edge of a window, bulbs standing up off the frame (they never cover the title)
+  edge(x0, x1, y, gap = XMAS_TUNE.bulbGap, k0 = 0) {
     const n = Math.max(2, Math.round((x1 - x0) / gap)), w = (x1 - x0) / n; let d = `M${x0} ${y}`, bulbs = '';
     for (let i = 0; i < n; i++) { const a = x0 + i * w, b = a + w; d += ` Q${((a + b) / 2).toFixed(1)} ${y + 7} ${b.toFixed(1)} ${y}`; }
     for (let i = 0; i <= n; i++) { const x = x0 + i * w; bulbs += this.bulb(x, y + 2, k0 + i, 180 + (i % 2 ? 10 : -10)); }
     const wire = `<path d="${d}" fill="none" stroke="#10151f" stroke-width="6.5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#2f7d3a" stroke-width="3.6" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#86d88e" stroke-width="1.1" stroke-linecap="round" transform="translate(0 -1)" opacity=".8"/>`;
     return wire + bulbs;
   },
+  holly(x, y, sc = 1, rot = 0) {
+    const p = this.p;
+    const leaf = (ang, L = 44, W = 15, fill = 'L') => {   // smooth scalloped leaf along +x, three spikes per side
+      const sp = [.2, .45, .7]; let dT = `M0 0`, dB = '';
+      const pts = [[0, 0]]; sp.forEach(t => pts.push([t * L, -W * (t < .5 ? .9 + t * .2 : 1.05 - (t - .5))])); pts.push([L, 0]);
+      for (let i = 1; i < pts.length; i++) { const [px, py] = pts[i - 1], [qx, qy] = pts[i]; dT += ` Q${((px + qx) / 2).toFixed(1)} ${((py + qy) / 2 + W * .32).toFixed(1)} ${qx.toFixed(1)} ${qy.toFixed(1)}`; }
+      const back = pts.slice().reverse().map(([px, py]) => [px, -py]);
+      for (let i = 1; i < back.length; i++) { const [px, py] = back[i - 1], [qx, qy] = back[i]; dB += ` Q${((px + qx) / 2).toFixed(1)} ${((py + qy) / 2 - W * .32).toFixed(1)} ${qx.toFixed(1)} ${qy.toFixed(1)}`; }
+      const veins = [.3, .55].map(t => `<path d="M${t * L} ${-W * .05} L${t * L + 7} ${-W * .55} M${t * L} ${W * .05} L${t * L + 7} ${W * .55}" stroke="#17602a" stroke-width="1.4" stroke-linecap="round" opacity=".55"/>`).join('');
+      return `<g transform="rotate(${ang})"><path d="${dT}${dB}Z" fill="url(#${p}${fill})" stroke="#10151f" stroke-width="2.8" stroke-linejoin="round"/>
+        <path d="M2 0 Q${L * .5} ${-W * .12} ${L - 4} 0" fill="none" stroke="#17602a" stroke-width="2.2" stroke-linecap="round"/>${veins}
+        <path d="M${L * .18} ${-W * .45} Q${L * .4} ${-W * .7} ${L * .62} ${-W * .55}" fill="none" stroke="#d4ffb8" stroke-width="1.8" stroke-linecap="round" opacity=".75"/></g>`; };
+    const berry = (bx, by, r = 7.5) => `<circle cx="${bx}" cy="${by}" r="${r}" fill="url(#${p}B)" stroke="#10151f" stroke-width="2.4"/>
+      <ellipse cx="${bx - r * .35}" cy="${by - r * .38}" rx="${r * .32}" ry="${r * .22}" fill="#fff" opacity=".9" transform="rotate(-30 ${bx - r * .35} ${by - r * .38})"/><circle cx="${bx + r * .35}" cy="${by + r * .35}" r="${r * .12}" fill="#5a0610" opacity=".7"/>`;
+    return `<g class="xholly" transform="translate(${x} ${y}) rotate(${rot}) scale(${sc})">
+      <ellipse cx="0" cy="12" rx="40" ry="7" fill="#000" opacity=".16"/>
+      ${leaf(-90, 34, 12, 'L2')}${leaf(-160)}${leaf(-20)}${berry(-7, -3)}${berry(6, -5)}${berry(-1, 7, 7)}</g>`;
+  },
   forPanel(w, h) {
-    const svg = this.defs() + this.edge(70, w - 70, -2, 66, 0) + this.holly(38, -4, 1.05, 0) + this.holly(w - 38, -4, 1.05, 0);
+    const svg = this.defs() + this.edge(70, w - 70, -2) + this.holly(38, -4, XMAS_TUNE.hollyScale, 0) + this.holly(w - 38, -4, XMAS_TUNE.hollyScale, 0);
     return `<svg class="wv xlts" style="left:0;top:0;overflow:visible" width="${w}" height="${h}">${svg}</svg>`;
   },
-  garland() { return `<svg viewBox="0 0 1920 80" width="1920" height="80" style="overflow:visible">${this.defs()}${this.swags(-40, 1960, 4, 200, 24, 2, 1)}</svg>`; },
-  hollyURI() { return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-56 -34 112 68">${this.defs()}${this.holly(0, 0, 1.1, 0)}</svg>`); },
+  hollyURI() { return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-56 -40 112 74">${this.defs()}${this.holly(0, 0, 1.1, 0)}</svg>`); },
 };
 document.documentElement.style.setProperty('--holly', `url("${XL.hollyURI()}")`);
+// colour-cycle keyframes are generated from XMAS_TUNE, so editing the list above is all it takes
+(() => {
+  const T = XMAS_TUNE, cyc = T.cycle.map(k => T.colours[k]), n = cyc.length;
+  const kf = j => cyc.map((c, i) => `${(i * 100 / n).toFixed(1)}%,${((i + .7) * 100 / n).toFixed(1)}%{stop-color:${c[j]}}`).join('') + `100%{stop-color:${cyc[0][j]}}`;
+  const css = ['l', 'c', 'd'].map((t, j) => `@keyframes xc${t}{${kf(j)}} .xs-${t}{animation:xc${t} calc(${T.cycleSec}s / var(--spd,1)) ease-in-out infinite}`).join('\n')
+    + [0, 1, 2, 3].map(k => `.xs-l.ph${k},.xs-c.ph${k},.xs-d.ph${k}{animation-delay:calc(${(-k * T.cycleSec / 4).toFixed(2)}s / var(--spd,1))}`).join('\n');
+  document.head.appendChild(Object.assign(document.createElement('style'), { id: 'xmas-cycle', textContent: css }));
+})();
+
 
 /* ---- js/22_advent.js ---- */
 'use strict';
@@ -5886,6 +5973,11 @@ const ADVENT = [
   advEgg('primordial'),
 ].map((r, i) => ({ ...r, n: i + 1 }));
 
+// EDIT HERE: special tiles. 'wide' spans 2 columns, 'big' spans the whole row; label = the banner across the tile.
+// Layout maths (4 columns): 22 normal tiles + one wide (2) + one big (4) = 28 cells = 7 full rows, so no gaps.
+// If you change which days are special, keep (normal + 2 x wide + 4 x big) a multiple of 4 and put a wide tile where a row has 2 free cells.
+const ADVENT_SPECIAL = { 7: { size: 'wide', label: 'Week one bonus!' }, 24: { size: 'big', label: 'Christmas Eve!' } };
+
 const Advent = {
   claimed: new Set(), offset: 0,
   today() { return Math.max(1, Math.min(24, new Date().getDate() + this.offset)); },
@@ -5896,16 +5988,17 @@ const Advent = {
   WRAP: { papers: ['red', 'green', 'blue', 'cream', 'purple', 'gold'], pats: ['dots', 'stripes', 'stars', 'plaid', 'snow', 'zig'], ribbons: ['gold', 'red', 'white', 'green', 'silver'] },
   teaser(d) { return d.n === 24 ? 'The big one!' : d.kind === 'egg' ? 'Something round…' : d.kind === 'cash' ? 'Jingles a bit' : d.kind === 'potion' ? 'Sloshes when shaken' : d.kind === 'luck' ? 'Feels lucky' : 'A mystery!'; },
   door(d) {
-    const st = this.state(d.n), big = d.n === 24, W = this.WRAP, n = d.n - 1;
+    const st = this.state(d.n), sp = ADVENT_SPECIAL[d.n], big = sp && sp.size === 'big', wide = sp && sp.size === 'wide', W = this.WRAP, n = d.n - 1;
     const paper = big ? 'gold' : W.papers[(n * 5 + 1) % W.papers.length], pat = W.pats[(n * 7 + 2) % W.pats.length], rib = big ? 'red' : W.ribbons[(n * 3) % W.ribbons.length];
     const inside = st === 'open' ? `<div class="adv-in">${IMG(d.icon, '', 'icon')}${T(d.name, { fs: 20, cls: 'adv-nm' })}<div class="adv-got">${PK('check', 22)}${T('Opened', { fs: 15, tf: 'green' })}</div></div>`
       : `<div class="adv-in hid">${T('?', { fs: 64, tf: 'muted' })}</div>`;
     const foot = st === 'ready' ? `<div class="adv-foot go">${T('Tap to open!', { fs: 19, tf: 'yellow' })}</div>`
       : st === 'shut' ? `<div class="adv-foot">${PK('lock', 20)}${T(`Opens Dec ${d.n}`, { fs: 17, tf: 'cream' })}</div>` : '';
-    const hint = st === 'open' ? '' : `<div class="adv-hint">${T(this.teaser(d), { fs: 16, tf: 'cream' })}</div>`;
-    return `<div class="adv ${st} ${big ? 'big' : ''} wp-${paper} pt-${pat} rb-${rib} stg" data-n="${d.n}" style="--i:${Math.min(n, 11)};--tilt:${((n * 37) % 7 - 3) * .5}deg" ${st === 'ready' ? `data-adv="${d.n}"` : ''}>
+    const hint = st === 'open' ? '' : `<div class="adv-hint">${T(this.teaser(d), { fs: 18, tf: 'cream' })}</div>`;
+    const banner = sp ? `<div class="adv-ban">${big ? PK('star', 34) : ''}${T(sp.label, { fs: big ? 26 : 20, tf: 'white' })}${big ? PK('star', 34) : ''}</div>` : '';
+    return `<div class="adv ${st} ${sp ? sp.size : ''} wp-${paper} pt-${pat} rb-${rib} stg" data-n="${d.n}" style="--i:${Math.min(n, 11)};--tilt:${((n * 37) % 7 - 3) * .5}deg" ${st === 'ready' ? `data-adv="${d.n}"` : ''}>
       ${inside}
-      <div class="adv-door"><i class="adv-pat"></i><i class="adv-rib v"></i><i class="adv-rib h"></i><i class="adv-bow"><b></b><b></b></i>
+      <div class="adv-door"><i class="adv-pat"></i><i class="adv-rib v"></i><i class="adv-rib h"></i><i class="adv-snow"></i><i class="adv-bow"><b></b><b></b><s></s><s></s></i>${banner}
         <div class="adv-tag"><span class="adv-day">${T('DEC', { fs: 14, tf: 'ink' })}${T(String(d.n), { fs: big ? 40 : 34, tf: 'ink' })}</span></div>${hint}${foot}</div></div>`;
   },
   render(animate) {

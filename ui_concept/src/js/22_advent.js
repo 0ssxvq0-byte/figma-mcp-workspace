@@ -15,6 +15,11 @@ const ADVENT = [
   advEgg('primordial'),
 ].map((r, i) => ({ ...r, n: i + 1 }));
 
+// EDIT HERE: special tiles. 'wide' spans 2 columns, 'big' spans the whole row; label = the banner across the tile.
+// Layout maths (4 columns): 22 normal tiles + one wide (2) + one big (4) = 28 cells = 7 full rows, so no gaps.
+// If you change which days are special, keep (normal + 2 x wide + 4 x big) a multiple of 4 and put a wide tile where a row has 2 free cells.
+const ADVENT_SPECIAL = { 7: { size: 'wide', label: 'Week one bonus!' }, 24: { size: 'big', label: 'Christmas Eve!' } };
+
 const Advent = {
   claimed: new Set(), offset: 0,
   today() { return Math.max(1, Math.min(24, new Date().getDate() + this.offset)); },
@@ -25,16 +30,17 @@ const Advent = {
   WRAP: { papers: ['red', 'green', 'blue', 'cream', 'purple', 'gold'], pats: ['dots', 'stripes', 'stars', 'plaid', 'snow', 'zig'], ribbons: ['gold', 'red', 'white', 'green', 'silver'] },
   teaser(d) { return d.n === 24 ? 'The big one!' : d.kind === 'egg' ? 'Something round…' : d.kind === 'cash' ? 'Jingles a bit' : d.kind === 'potion' ? 'Sloshes when shaken' : d.kind === 'luck' ? 'Feels lucky' : 'A mystery!'; },
   door(d) {
-    const st = this.state(d.n), big = d.n === 24, W = this.WRAP, n = d.n - 1;
+    const st = this.state(d.n), sp = ADVENT_SPECIAL[d.n], big = sp && sp.size === 'big', wide = sp && sp.size === 'wide', W = this.WRAP, n = d.n - 1;
     const paper = big ? 'gold' : W.papers[(n * 5 + 1) % W.papers.length], pat = W.pats[(n * 7 + 2) % W.pats.length], rib = big ? 'red' : W.ribbons[(n * 3) % W.ribbons.length];
     const inside = st === 'open' ? `<div class="adv-in">${IMG(d.icon, '', 'icon')}${T(d.name, { fs: 20, cls: 'adv-nm' })}<div class="adv-got">${PK('check', 22)}${T('Opened', { fs: 15, tf: 'green' })}</div></div>`
       : `<div class="adv-in hid">${T('?', { fs: 64, tf: 'muted' })}</div>`;
     const foot = st === 'ready' ? `<div class="adv-foot go">${T('Tap to open!', { fs: 19, tf: 'yellow' })}</div>`
       : st === 'shut' ? `<div class="adv-foot">${PK('lock', 20)}${T(`Opens Dec ${d.n}`, { fs: 17, tf: 'cream' })}</div>` : '';
-    const hint = st === 'open' ? '' : `<div class="adv-hint">${T(this.teaser(d), { fs: 16, tf: 'cream' })}</div>`;
-    return `<div class="adv ${st} ${big ? 'big' : ''} wp-${paper} pt-${pat} rb-${rib} stg" data-n="${d.n}" style="--i:${Math.min(n, 11)};--tilt:${((n * 37) % 7 - 3) * .5}deg" ${st === 'ready' ? `data-adv="${d.n}"` : ''}>
+    const hint = st === 'open' ? '' : `<div class="adv-hint">${T(this.teaser(d), { fs: 18, tf: 'cream' })}</div>`;
+    const banner = sp ? `<div class="adv-ban">${big ? PK('star', 34) : ''}${T(sp.label, { fs: big ? 26 : 20, tf: 'white' })}${big ? PK('star', 34) : ''}</div>` : '';
+    return `<div class="adv ${st} ${sp ? sp.size : ''} wp-${paper} pt-${pat} rb-${rib} stg" data-n="${d.n}" style="--i:${Math.min(n, 11)};--tilt:${((n * 37) % 7 - 3) * .5}deg" ${st === 'ready' ? `data-adv="${d.n}"` : ''}>
       ${inside}
-      <div class="adv-door"><i class="adv-pat"></i><i class="adv-rib v"></i><i class="adv-rib h"></i><i class="adv-bow"><b></b><b></b></i>
+      <div class="adv-door"><i class="adv-pat"></i><i class="adv-rib v"></i><i class="adv-rib h"></i><i class="adv-snow"></i><i class="adv-bow"><b></b><b></b><s></s><s></s></i>${banner}
         <div class="adv-tag"><span class="adv-day">${T('DEC', { fs: 14, tf: 'ink' })}${T(String(d.n), { fs: big ? 40 : 34, tf: 'ink' })}</span></div>${hint}${foot}</div></div>`;
   },
   render(animate) {

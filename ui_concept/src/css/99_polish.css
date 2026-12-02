@@ -321,3 +321,48 @@
 /* centre with the translate property (applied after the tilt), so the 13deg tilt does not lift the book */
 #tile-guide .pk { transform: none; translate: -50% 0; }
 #tile-guide:hover .pk { transform: scale(1.07) translateY(-3px); }
+
+/* ==================== round 22 ==================== */
+/* ---- HUD snow caps: ONLY the user's snow border (misc/snowframe), its top edge. Variation per button: which stretch of the
+   top edge ends up at the ends (--cap-l / --cap-r = border-image slice in source px), mirrored or not, and the cap height.
+   EDIT HERE per button id. ---- */
+#stage.xmas .hbw { --cap-l: 60; --cap-r: 60; --cap-h: 36px; --cap-flip: 1; }
+#stage.xmas #tab-shop  { --cap-l: 150; --cap-r: 70;  --cap-h: 34px; }
+#stage.xmas #tab-base  { --cap-l: 260; --cap-r: 120; --cap-h: 38px; --cap-flip: -1; }
+#stage.xmas #tab-upg   { --cap-l: 90;  --cap-r: 230; --cap-h: 35px; }
+#stage.xmas #btn-daily { --cap-l: 330; --cap-r: 80;  --cap-h: 33px; --cap-flip: -1; }
+#stage.xmas .hbw::before { border-width: var(--cap-h) calc(var(--cap-r) * .6px) 0 calc(var(--cap-l) * .6px) !important;
+  border-image-slice: 60 var(--cap-r) 0 var(--cap-l) !important; border-image-width: var(--cap-h) calc(var(--cap-r) * .6px) 0 calc(var(--cap-l) * .6px) !important; transform: scaleX(var(--cap-flip)); }
+
+/* ---- Christmas lights: soft twinkle on the bright core (colour cycling is generated from XMAS_TUNE) ---- */
+.xbl .xcore { animation: xcore calc(1.6s / var(--spd)) ease-in-out infinite; }
+.xbl.t1 .xcore { animation-delay: -.4s; } .xbl.t2 .xcore { animation-delay: -.8s; } .xbl.t3 .xcore { animation-delay: -1.2s; }
+@keyframes xcore { 50% { opacity: .15; } }
+.xbl.t2 path { animation: none; }
+
+/* ---- HUD Daily / Advent button: background calendar. EDIT HERE: --dwmh-x (distance from the right edge), --dwmh-rot (tilt) ---- */
+#btn-daily { --dwmh-x: 60px; --dwmh-rot: 20deg; --dwmh-size: 200px; }
+#btn-daily .dwmh { right: var(--dwmh-x); width: var(--dwmh-size); height: var(--dwmh-size); margin-top: calc(var(--dwmh-size) * -.46); transform: rotate(var(--dwmh-rot)); }
+
+/* ---- Advent Calendar: special tiles, banners, snow dusting, bows with tails ---- */
+.adv.wide { grid-column: span 2; }
+.adv-ban { position: absolute; z-index: 3; left: 50%; top: 66%; translate: -50% -50%; display: flex; align-items: center; gap: 8px; padding: 6px 26px 8px; white-space: nowrap;
+  background: linear-gradient(180deg, #ff6a78, #d81e30 60%, #a8101c); border: 3px solid #10151f; border-radius: 6px; box-shadow: 0 4px 0 rgba(16,21,31,.45), inset 0 2px 0 rgba(255,255,255,.35);
+  border-radius: 12px; }
+.adv.big .adv-ban { top: 64%; padding: 8px 40px 10px; background: linear-gradient(180deg, #7fe68a, #2fb04a 60%, #187a2c); }
+.adv.wide .adv-hint, .adv.big .adv-hint { display: none; }
+.adv-snow { position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 26px; pointer-events: none;
+  background: radial-gradient(ellipse 16px 13px at 8% 6px, #fff 96%, transparent), radial-gradient(ellipse 24px 15px at 30% 5px, #fff 96%, transparent), radial-gradient(ellipse 15px 11px at 52% 6px, #fff 96%, transparent), radial-gradient(ellipse 22px 14px at 74% 5px, #fff 96%, transparent), radial-gradient(ellipse 14px 12px at 95% 6px, #fff 96%, transparent), linear-gradient(#fff, #eaf4ff) top / 100% 8px no-repeat;
+  filter: drop-shadow(0 2px 0 rgba(90,130,170,.5)); }
+.adv:nth-child(3n) .adv-snow { transform: scaleX(-1); } .adv:nth-child(4n+1) .adv-snow { height: 26px; }
+.adv-bow { scale: 1.25; } .adv.big .adv-bow { scale: 1.9; } .adv.wide .adv-bow { scale: 1.5; }
+.adv-bow s { position: absolute; top: 6px; width: 14px; height: 30px; background: linear-gradient(90deg, var(--r2), var(--r1)); border: 2.5px solid #10151f; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
+.adv-bow s:nth-of-type(1) { right: 0; rotate: 22deg; transform-origin: 50% 0; } .adv-bow s:nth-of-type(2) { left: 0; rotate: -22deg; transform-origin: 50% 0; }
+.adv-bow b, .adv-bow::after { z-index: 1; }
+.adv.ready .adv-door::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.35) 50%, transparent 65%) -200% 0 / 200% 100% no-repeat; animation: advshine calc(3.2s / var(--spd)) ease-in-out infinite; }
+@keyframes advshine { 0%, 60% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+.adv-in:not(.hid) { background: radial-gradient(circle at 50% 38%, #fffbe8, #f3dea6 60%, #dcb870); }
+.adv-in:not(.hid)::before { content: ""; position: absolute; inset: 0; border-radius: 13px; pointer-events: none; opacity: .5;
+  background: radial-gradient(circle 3px, #ff5a6a 90%, transparent) 10px 14px / 46px 40px, radial-gradient(circle 3px, #3fbf5a 90%, transparent) 30px 30px / 52px 44px, radial-gradient(circle 2.5px, #ffbf2a 90%, transparent) 22px 6px / 38px 50px; }
+.adv-in > * { position: relative; }
+.adv.big .adv-in .icon { width: 150px; height: 150px; }

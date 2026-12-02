@@ -80,3 +80,13 @@ Open **Component Library** in the test sidebar to see all of them live.
 | Christmas lights (round 21) | Redesigned: one row of glossy C9 bulbs (ridged socket, radial-gradient glass, halo, curved highlight, outlined) clipped along the TOP edge of each window, standing up off the frame so they never cover the title; holly clusters (smooth scalloped leaves split light/dark on the midrib, three glossy berries) on the top corners. No HUD garland | ImageLabels along the frame top |
 | Advent grid (round 21) | Scrollable, 4 columns, 232px-tall doors: each has its own wrapping (6 papers x 6 prints x 5 ribbons, fixed per day), a gift tag with the date, a vague teaser ("Jingles a bit"), and "Tap to open" / "Opens Dec N"; Day 24 spans the whole last row. Opens scrolled to the first available door | ScrollingFrame + UIGridLayout (4 columns) |
 | Tutorial badge centring | Each step icon is centred on a blend of its visual mass and its bounding box, measured from its pixels, so shaded 2.5D icons sit centred | Pre-offset each ImageLabel once |
+
+## Round 22 (easy-edit spots)
+| Thing | Where to edit |
+|---|---|
+| Christmas lights: colours, cycle order/speed, bulb gap/size, holly size | `XMAS_TUNE` at the top of the lights block in `src/js/21_extras.js` (keyframes are generated from it) |
+| Lights/holly gradient ids | unique per window (`XL.defs()` prefixes `x1_`, `x2_`...). This fixed the "bare outline" bug |
+| HUD snow caps (the user's snow border only) | `#stage.xmas #tab-shop / #tab-base / #tab-upg / #btn-daily` vars `--cap-l --cap-r --cap-h --cap-flip` in `99_polish.css` |
+| HUD Daily/Advent background calendar | `#btn-daily { --dwmh-x --dwmh-rot --dwmh-size }` in `99_polish.css` |
+| Advent special tiles (wide / big + banner text) | `ADVENT_SPECIAL` in `src/js/22_advent.js` (Day 7 wide, Day 24 full row = 7 full rows, no gaps) |
+| Tutorial tour bar | markup `Tutorial.BAR`, logic `Tutorial.progress()` in `20_tutorial.js`, styles "TOUR BAR" in `98_tutorial.css` (`--tb-bottom`, `--tb-rail`) |

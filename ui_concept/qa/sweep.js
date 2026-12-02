@@ -37,7 +37,7 @@ const { chromium } = require('/opt/node22/lib/node_modules/playwright');
       const t2 = await p.evaluate(() => document.querySelector('#btn-daily .content > .t').textContent.trim()); if (!/Daily/.test(t2)) errs.push('title not restored ' + t2); },
     fineTune: async () => { await p.evaluate(() => Sidebar.screen('edit')); await W(900); await p.evaluate(() => [...document.querySelectorAll('#p-edit [data-etab]')].find(x => x.dataset.etab === 'tune').click()); await W(60);
       const n = await p.evaluate(() => document.querySelectorAll('#edit-body .rin').length); if (!n) errs.push('fine-tune has no entrance animation'); await W(600); await p.evaluate(() => Panels.close(true)); },
-    starterEnd: async () => { await p.evaluate(() => Starter.takeAway('expired')); await W(700); const top = await p.evaluate(() => getComputedStyle(document.querySelector('#tile-eggs')).top); if (top !== '461px') errs.push('eggs not centred: ' + top); },
+    starterEnd: async () => { await p.evaluate(() => Starter.takeAway('expired')); await W(1400); const top = await p.evaluate(() => getComputedStyle(document.querySelector('#tile-eggs')).top); if (top !== '461px') errs.push('eggs not centred: ' + top); },
   };
   for (const [n, f] of Object.entries(flows)) { const before = errs.length; try { await f(); } catch (e) { errs.push(n + ' THREW ' + e.message); } console.log(n.padEnd(16), errs.length > before ? 'ERRORS' : 'ok'); }
   console.log('\npanels x themes x xmas:', panels.length * 10, 'opens');

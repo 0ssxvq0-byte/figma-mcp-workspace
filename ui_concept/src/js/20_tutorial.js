@@ -51,11 +51,10 @@ const Tutorial = {
     if (Panels.cur) Panels.close(true);
     const root = html(`<div id="tut"><div class="tut-b t"></div><div class="tut-b b"></div><div class="tut-b l"></div><div class="tut-b r"></div>
       <div class="tut-hole"></div><div class="tut-ptr">${this.POINTER}</div>
-      <div class="tut-bar"><div class="tb-lbl">${T('TOUR', { fs: 22, tf: 'yellow' })}</div><div class="tut-prog"></div><div class="tb-n"></div>
-        ${skin('gray', T('Skip', { fs: 22 }) + T('\u2715', { fs: 18 }), { btn: 1, cls: 'tut-skip', attrs: 'data-tut="skip"' })}</div></div>`);
+      ${this.BAR}</div>`);
     $('#stage').appendChild(root); this.el = root;
     // every badge icon is centred on its VISUAL mass (2.5D icons carry their shading to one side, so box-centring looks off)
-    new MutationObserver(() => root.querySelectorAll('.tb-disc img:not([data-c])').forEach(i => Tutorial.centreIcon(i))).observe(root, { childList: true, subtree: true }); requestAnimationFrame(() => root.classList.add('on'));
+    new MutationObserver(() => root.querySelectorAll('.tb-disc img:not([data-c]), .tb-medal-disc img:not([data-c])').forEach(i => Tutorial.centreIcon(i))).observe(root, { childList: true, subtree: true }); requestAnimationFrame(() => root.classList.add('on'));
     root.addEventListener('click', e => { const b = e.target.closest('[data-tut]'); if (!b) return; const a = b.dataset.tut; Snd.click(); if (a === 'next') this.go(this.i + 1); else if (a === 'skip') this.skip(); else if (a === 'finish') this.finish(); });
     const key = e => { const s = this.cur; if (s && s.kind === 'world' && (e.key === 'e' || e.key === 'E')) this.grab(); };
     const cap = e => { const s = this.cur; if (!s || s.kind !== 'ui') return; const t = $(s.target); if (t && t.contains(e.target)) this.next(); };
@@ -122,11 +121,22 @@ const Tutorial = {
     if (!this.dimmed) { void this.el.offsetWidth; this.setDim(true); Snd.whoosh(); requestAnimationFrame(() => this.el && this.el.classList.remove('snap')); }
   },
   setDim(on) { this.dimmed = on; this.el && this.el.classList.toggle('dim', on); },
-  // the tour bar only counts the real tasks (not the welcome / finish cards)
-  progress() { const p = $('.tut-prog', this.el); if (!p) return; const n = this.steps.length, k = this.i, tasks = n - 2;
-    p.innerHTML = Array.from({ length: tasks }, (_, j) => `<i class="${j + 1 < k ? 'done' : j + 1 === k ? 'now' : ''}"><b></b></i>`).join('');
-    setT($('.tb-n .t', this.el) || ($('.tb-n', this.el).innerHTML = T('', { fs: 22 }), $('.tb-n .t', this.el)), `${Math.min(Math.max(k, 1), tasks)} / ${tasks}`);
-    $('.tut-bar', this.el).classList.toggle('show', k > 0 && k < n - 1); },
+  // ---- the TOUR BAR (bottom centre). Round 22 redesign: a themed plate with the current step's icon in a medal on the left,
+  // "TOUR · STEP 2 OF 4" + the step title, a rail with one checkpoint per task (ticks when done, pulses on the current one),
+  // and a red Skip button. EDIT: markup is BAR below, styles are the "TOUR BAR" block at the end of 98_tutorial.css.
+  // Only real tasks are counted (not the welcome / finish cards).
+  BAR: `<div class="tut-bar"><div class="tb-medal"><i class="tb-medal-ring"></i><div class="tb-medal-disc"></div></div>
+      <div class="tb-mid"><div class="tb-top"><span class="tb-chip"></span><span class="tb-ttl"></span></div><div class="tut-prog"><div class="tb-rail"><i class="tb-fill"></i></div><div class="tb-nodes"></div></div></div>
+      <div class="tb-skipw" data-tut="skip"></div></div>`,
+  progress() {
+    const bar = $('.tut-bar', this.el); if (!bar) return; const n = this.steps.length, k = this.i, tasks = n - 2, s = this.cur || {}, at = Math.min(Math.max(k, 1), tasks);
+    $('.tb-nodes', bar).innerHTML = Array.from({ length: tasks }, (_, j) => `<i class="tb-node ${j + 1 < k ? 'done' : j + 1 === k ? 'now' : ''}" style="left:${((j + 1) / tasks * 100).toFixed(2)}%">${j + 1 < k ? PK('check', 22) : T(String(j + 1), { fs: 15 })}</i>`).join('');
+    $('.tb-fill', bar).style.width = (((at - 1) + (k >= 1 && k <= tasks ? .5 : 1)) / tasks * 100).toFixed(1) + '%';
+    $('.tb-chip', bar).innerHTML = T(`TOUR \u00b7 STEP ${at} OF ${tasks}`, { fs: 16, tf: 'yellow' });
+    $('.tb-ttl', bar).innerHTML = T(s.title || '', { fs: 26 });
+    const disc = $('.tb-medal-disc', bar); if (s.icon && disc.dataset.icon !== s.icon) { disc.dataset.icon = s.icon; disc.innerHTML = IMG(s.icon, '', 'icon'); disc.classList.remove('pop'); void disc.offsetWidth; disc.classList.add('pop'); }
+    const sk = $('.tb-skipw', bar); if (!sk.firstChild) sk.innerHTML = skin('red', T('Skip', { fs: 22 }) + T('\u2715', { fs: 18 }), { btn: 1, cls: 'tut-skip', attrs: 'data-tut="skip"' });
+    bar.classList.toggle('show', k > 0 && k < n - 1); },
   clearStage() { [].concat(this.stage || []).forEach(n => { if (!n) return; n.classList.remove('pop'); n.classList.add('bye'); setTimeout(() => n.parentNode && n.parentNode.removeChild(n), 300 / S.speed); }); this.stage = null; this.marker = null; this.dimmed = false; if (this.el) { this.el.classList.remove('dim', 'worldy'); } },
   finish() { clearInterval(this.timer); if (Panels.cur) Panels.close(true); Snd.pop(); this.end(); },
   skip() { Snd.close(); this.end(); },

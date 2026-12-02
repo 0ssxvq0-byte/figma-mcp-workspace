@@ -34,9 +34,6 @@
 #tut .tut-say { overflow: visible; } #tut .tut-say .tut-head { border-radius: 10px 10px 0 0; } #tut .tut-say .tut-body { border-radius: 0 0 10px 10px; }
 #tut .tut-say { width: 560px; }
 /* step dots */
-.tut-prog { position: absolute; left: 50%; top: 24px; transform: translateX(-50%); display: flex; gap: 10px; padding: 8px 16px; border-radius: 20px; background: rgba(14,22,32,.85); border: 3px solid var(--ink); opacity: 0; transition: opacity calc(300ms / var(--spd)); }
-.tut-prog.show { opacity: 1; } .tut-prog i { width: 14px; height: 14px; border-radius: 50%; background: rgba(255,255,255,.25); border: 2px solid var(--ink); transition: transform calc(300ms / var(--spd)) var(--e-spring), background calc(200ms / var(--spd)); }
-.tut-prog i.done { background: #8ae712; } .tut-prog i.now { background: #fff; transform: scale(1.35); }
 .tut-skip { position: absolute; right: 24px; top: 20px; pointer-events: auto; padding: 6px 16px 8px; border-radius: 12px; border: 3px solid var(--ink); background: rgba(14,22,32,.88); cursor: pointer; opacity: 0; transition: opacity calc(300ms / var(--spd)), transform calc(240ms / var(--spd)) var(--e-spring); }
 #tut.dim .tut-skip, #tut.worldy .tut-skip { opacity: 1; } .tut-skip:hover { transform: translateY(-2px); } .tut-skip:active { transform: translateY(1px) scale(.96); }
 /* world step: the egg to grab, with the E key */
@@ -93,19 +90,44 @@
 #tut .tc-done.pop .tut-badge .tb-disc { background: radial-gradient(circle at 35% 30%, #fff8d0, #ffd54a 60%, #e0a020); }
 /* tail colour follows the new body */
 #tut .tut-say::after { background: #1a3022; }
-/* ---- the tour bar: bottom centre, above the Bioactivity bar ---- */
-.tut-prog { position: static; transform: none; padding: 0; border: 0; background: none; opacity: 1; display: flex; gap: 6px; }
-.tut-prog i { width: 74px; height: 14px; border-radius: 7px; background: rgba(255,255,255,.14); border: 2.5px solid var(--ink); overflow: hidden; position: relative; transform: none !important; }
-.tut-prog i b { position: absolute; inset: 0; width: 0; background: linear-gradient(180deg, #c8ff6a, #6ada12); transition: width calc(500ms / var(--spd)) var(--e-out); }
-.tut-prog i.done b { width: 100%; }
-.tut-prog i.now b { width: 45%; animation: tbnow calc(1.4s / var(--spd)) ease-in-out infinite; }
-@keyframes tbnow { 50% { width: 70%; } }
-.tut-bar { position: absolute; left: 50%; bottom: 96px; display: flex; align-items: center; gap: 14px; padding: 8px 10px 8px 18px; border-radius: 14px; pointer-events: auto;
-  background: linear-gradient(180deg, rgba(28,44,34,.96), rgba(16,28,20,.96)); border: 3.5px solid var(--ink); box-shadow: 0 6px 0 rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.08);
-  transform: translate(-50%, 140px); opacity: 0; transition: transform calc(500ms / var(--spd)) var(--e-spring), opacity calc(300ms / var(--spd)); }
-.tut-bar.show { transform: translate(-50%, 0); opacity: 1; }
-.tb-lbl { display: flex; align-items: center; gap: 6px; letter-spacing: 2px; }
-.tb-n { min-width: 52px; text-align: center; }
-.tut-bar .tut-skip { position: relative; right: auto; top: auto; width: 104px; height: 44px; padding: 0; border: 0; background: none; opacity: 1 !important; }
+/* ==================== TOUR BAR (round 22 redesign) ====================
+   EDIT HERE: --tb-bottom (distance from the screen bottom), --tb-rail (rail length), colours in the gradients below.
+   Pieces: .tb-medal (step icon), .tb-chip (TOUR · STEP x OF y), .tb-ttl (step title), .tb-rail/.tb-fill/.tb-node (progress), .tut-skip. */
+.tut-bar { --tb-bottom: 104px; --tb-rail: 300px;
+  position: absolute; left: 50%; bottom: var(--tb-bottom); display: flex; align-items: center; gap: 18px; padding: 10px 14px 12px 64px; border-radius: 22px; pointer-events: auto;
+  background: radial-gradient(ellipse 80% 120% at 30% 0, rgba(140,255,90,.14), transparent 60%), linear-gradient(180deg, #2c4a35, #1a2f22 55%, #13241a);
+  border: 4px solid var(--ink); box-shadow: 0 7px 0 rgba(0,0,0,.4), inset 0 3px 0 rgba(255,255,255,.1), inset 0 -4px 0 rgba(0,0,0,.25);
+  transform: translate(-50%, 160px) scale(.9); opacity: 0; transition: transform calc(560ms / var(--spd)) var(--e-spring), opacity calc(300ms / var(--spd)); }
+.tut-bar::before { content: ""; position: absolute; inset: 5px; border-radius: 16px; pointer-events: none; opacity: .5;
+  background: radial-gradient(circle 1.6px, rgba(255,255,255,.35) 90%, transparent) 0 0 / 14px 14px; -webkit-mask: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent); mask: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent); }
+.tut-bar.show { transform: translate(-50%, 0) scale(1); opacity: 1; }
+/* medal: the current step's icon, overhanging the left edge */
+.tb-medal { position: absolute; left: -34px; top: 50%; width: 92px; height: 92px; margin-top: -46px; rotate: -6deg; }
+.tb-medal-ring { position: absolute; inset: -4px; border-radius: 50%; border: 3px dashed rgba(255,240,160,.7); animation: spin calc(10s / var(--spd)) linear infinite; }
+.tb-medal-disc { position: absolute; inset: 4px; border-radius: 50%; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  background: radial-gradient(circle at 35% 28%, #fff8d0, #ffd54a 58%, #d9961a); border: 4px solid var(--ink); box-shadow: 0 5px 0 var(--ink), inset 0 -6px 0 rgba(0,0,0,.15), inset 0 4px 0 rgba(255,255,255,.5); }
+.tb-medal-disc .icon { width: 58px; height: 58px; object-fit: contain; filter: drop-shadow(0 3px 0 rgba(0,0,0,.25)); }
+.tb-medal-disc.pop .icon { animation: tbpop calc(520ms / var(--spd)) var(--e-spring) both; }
+@keyframes tbpop { 0% { transform: scale(.2) rotate(-30deg); } 100% { transform: none; } }
+/* text + rail */
+.tb-mid { display: flex; flex-direction: column; gap: 6px; }
+.tb-top { display: flex; align-items: baseline; gap: 12px; white-space: nowrap; }
+.tb-chip { padding: 2px 10px 3px; border-radius: 8px; background: rgba(0,0,0,.32); border: 2px solid rgba(16,21,31,.8); letter-spacing: 1px; }
+.tut-prog { position: relative; width: var(--tb-rail); height: 30px; display: block; opacity: 1; padding: 0; border: 0; background: none; transform: none; }
+.tb-rail { position: absolute; left: 0; right: 0; top: 50%; height: 16px; margin-top: -8px; border-radius: 8px; background: rgba(0,0,0,.4); border: 3px solid var(--ink); box-shadow: inset 0 3px 0 rgba(0,0,0,.3); overflow: hidden; }
+.tb-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 6px; transition: width calc(700ms / var(--spd)) var(--e-out);
+  background: repeating-linear-gradient(135deg, rgba(255,255,255,.22) 0 8px, transparent 8px 16px), linear-gradient(180deg, #d8ff7a, #8ae712 55%, #4fae10); background-size: 22px 22px, 100% 100%;
+  animation: tbstripe calc(1s / var(--spd)) linear infinite; box-shadow: inset 0 2px 0 rgba(255,255,255,.45); }
+@keyframes tbstripe { to { background-position: 22px 0, 0 0; } }
+.tb-nodes { position: absolute; inset: 0; }
+.tb-node { position: absolute; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -26px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 35% 30%, #4a5a52, #26332c); border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); transition: transform calc(300ms / var(--spd)) var(--e-spring); }
+.tb-node.done { background: radial-gradient(circle at 35% 30%, #d8ff7a, #6ada12 60%, #3f9a0e); }
+.tb-node.now { background: radial-gradient(circle at 35% 30%, #ffffff, #fff3a8 55%, #ffd54a); transform: scale(1.18); animation: tbnode calc(1.3s / var(--spd)) ease-in-out infinite; }
+.tb-node.now .t { --tf: var(--ink); color: var(--ink); }
+@keyframes tbnode { 50% { box-shadow: 0 3px 0 var(--ink), 0 0 0 6px rgba(255,240,160,.35), 0 0 18px rgba(255,240,160,.8); } }
+/* skip */
+.tb-skipw { align-self: stretch; display: flex; align-items: center; }
+.tut-bar .tut-skip { position: relative; right: auto; top: auto; width: 112px; height: 50px; padding: 0; border: 0; background: none; opacity: 1 !important; }
 .tut-bar .tut-skip .content { gap: 6px; }
-.tut-prog.show, .tut-skip { opacity: 1; }
+
