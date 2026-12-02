@@ -50,7 +50,6 @@ const Admin = {
             ${A2.sec('events', 'lightning', 'Events', 'Follows the switch above', events)}${A2.sec('give', 'gift', 'Give', 'Shillings, eggs', give)}
             ${A2.sec('mod', 'shield', 'Moderation', 'Mute, kick, ban', mod)}${A2.sec('tp', 'pin', 'Teleport', 'Players, areas', tp)}${A2.sec('other', 'settings', 'Other', 'Shop, daily, debug', other)}
             ${A2.sec('season', 'star', 'Seasonal', 'Christmas theme', `<div class="arow">${IMG('misc/cal31', 'width:44px;height:44px', 'icon')}${T('Christmas theme', { fs: 24, cls: 'l arl' })}${A2.b('green', G.xmas ? 'Turn off' : 'Turn on', 'xmas', 22)}</div>`)}
-            ${A2.sec('tester', 'rotate', '3D Tester (temp)', 'Field Guide book angle', BookTest.html())}
           </div>
         </div>
         <div class="adm-r stg"><div class="apl-h">${PK('person', 36)}${T('Players', { fs: 28, cls: 'l' })}<span class="apl-n" id="adm-n"></span></div>
@@ -59,7 +58,6 @@ const Admin = {
     },
     init(n) {
       const A2 = Admin;
-      n.addEventListener('input', e => { const r = e.target.closest('[data-bt]'); if (r) BookTest.set(r.dataset.bt, r.value); });
       n.addEventListener('click', e => {
         const h = e.target.closest('.asec-h'); if (h) return A2.toggle(h.parentElement.dataset.sec);
         const sc = e.target.closest('[data-scope]'); if (sc) return A2.setScope(sc.dataset.scope);
@@ -135,7 +133,6 @@ const Admin = {
     if (k === 'tp') { if (p.you) { Snd.error(); return this.status('Pick another player first', false); } pop(); Snd.whoosh(); return Notify.toast({ kind: 'info', title: v === 'to' ? 'Teleported to ' + p.name : p.name + ' was brought to you', icon: 'pk/pin' }); }
     if (k === 'area') { Panels.close(true); return Teleport.go(v); }
     if (k === 'xmas') { pop(); Xmas.set(!Xmas.on); return; }
-    if (k === 'bt') { pop(); if (v === 'show') BookTest.show(!(BookTest.el && BookTest.el.classList.contains('on'))); if (v === 'reset') BookTest.reset(); if (v === 'copy') BookTest.copy(); if (v === 'save') BookTest.save(); return; }
     if (k === 'o') { pop(); Snd.click();
       if (v === 'restock') G.keeperEnds = Date.now() + 600;
       if (v === 'day') Daily.nextDay();

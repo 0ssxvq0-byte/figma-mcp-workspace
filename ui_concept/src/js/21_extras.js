@@ -24,43 +24,7 @@ const Xmas = {
   },
 };
 
-// ---- 3D book rotation tester (TEMPORARY, remove before shipping) ----
-// A thin CSS-3D book sits on the HUD Field Guide tile; X / Y / Z sliders rotate it (Blender-style: X = pitch, Y = spin, Z = tilt).
-// "Copy" puts the values on the clipboard so they can be sent back and baked into the real icon.
-const BookTest = {
-  rx: 32, ry: -32, rz: 13, el: null,
-  html() {
-    const s = (ax, v) => `<div class="bt-row"><b class="bt-ax ${ax}">${ax.toUpperCase()}</b><input type="range" min="-180" max="180" step="1" value="${v}" data-bt="${ax}"><span class="bt-v" id="bt-${ax}">${v}°</span></div>`;
-    return `<div class="bt">${s('x', this.rx)}${s('y', this.ry)}${s('z', this.rz)}
-      <div class="arow even">${Admin.b('green', 'Save angle', 'bt:save', 20)}${Admin.b('blue', 'Thin book', 'bt:show', 20)}${Admin.b('dark', 'Reset', 'bt:reset', 20)}${Admin.b('gold', 'Copy', 'bt:copy', 20)}</div>
-      ${T('The real Field Guide icon on the HUD follows the sliders live. Save angle keeps it; Copy gives you the numbers.', { fs: 16, tf: 'muted', cls: 'l wrap', st: 'white-space:normal' })}</div>`;
-  },
-  book() {
-    const f = (c, extra = '') => `<i class="bk-f ${c}"${extra}></i>`;
-    return `<div id="bt-book"><div class="bk">${f('front')}${f('back')}${f('spine')}${f('pages')}${f('top')}${f('bottom')}</div><div class="bt-tag"></div></div>`;
-  },
-  show(on = true) {
-    if (on && !this.el) { this.el = html(this.book()); $('#hud').appendChild(this.el); }
-    if (this.el) this.el.classList.toggle('on', on); $('#tile-guide')?.classList.toggle('bt-hide', on); this.apply();
-  },
-  apply() {
-    if (!this.el) return;
-    this.el.querySelector('.bk').style.transform = `rotateX(${this.rx}deg) rotateY(${this.ry}deg) rotateZ(${this.rz}deg)`;
-    this.el.querySelector('.bt-tag').textContent = `X ${this.rx}°  Y ${this.ry}°  Z ${this.rz}°`;
-  },
-  set(ax, v) { this['r' + ax] = +v; const o = $('#bt-' + ax); if (o) o.textContent = v + '°'; this.apply(); this.applyIcon(); },
-  // the REAL HUD icon follows the sliders live: Y = spin, X = pitch (re-renders the 3D book), Z = tilt. "Save angle" keeps it.
-  applyIcon() {
-    const svg = withView(this.ry, this.rx, () => BOOK3({})), src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-    ASSETS['pk/book_guide'] = src; const img = $('#tile-guide .pk'); if (img) { img.src = src; img.style.rotate = this.rz + 'deg'; }
-  },
-  save() { try { localStorage.setItem('bt-angle', JSON.stringify([this.rx, this.ry, this.rz])); } catch (e) { }
-    Notify.toast({ kind: 'ok', title: 'Book angle saved', sub: `X ${this.rx}  Y ${this.ry}  Z ${this.rz}`, key: 'btsave' }); },
-  load() { try { const v = JSON.parse(localStorage.getItem('bt-angle') || 'null'); if (Array.isArray(v) && v.length === 3) { [this.rx, this.ry, this.rz] = v.map(Number); this.applyIcon(); const w = () => $('#tile-guide .pk') ? this.applyIcon() : setTimeout(w, 200); w(); } } catch (e) { } },
-  reset() { this.rx = 32; this.ry = -32; this.rz = 13; this.applyIcon(); try { localStorage.removeItem('bt-angle'); } catch (e) { } $$('[data-bt]').forEach(i => { i.value = this['r' + i.dataset.bt]; $('#bt-' + i.dataset.bt).textContent = i.value + '°'; }); this.apply(); },
-  copy() { const t = `Field Guide book angle: X ${this.rx}, Y ${this.ry}, Z ${this.rz}`; try { navigator.clipboard.writeText(t); } catch (e) { }
-    Notify.toast({ kind: 'ok', title: 'Values copied', sub: t, key: 'btcopy' }); },
-};
+// (The temporary 3D book tester was removed in round 20: the final angle X 32 / Y -32 / Z 13 is baked into ICON_DEFS.book_guide + #tile-guide .pk.)
 
 // ---- Snowfall over every open menu (the Keeper's Shop has its own weather, so it is skipped) ----
 const UISnow = {
@@ -80,7 +44,7 @@ const UISnow = {
       speed: [26, 52], ang: [80, 100], size: [8, 16], life: [h / 55, h / 40], g: 6, sway: 30, swayF: 1.1, vr: 1.4, fade: 'inout' }) });
   },
 };
-setTimeout(() => { UISnow.init(); BookTest.load(); }, 0);
+setTimeout(() => { UISnow.init(); try { localStorage.removeItem('bt-angle'); } catch (e) { } }, 0);   // drop any angle saved by the old tester
 
 // ---- Christmas light strings (replace the vines while Christmas is on) and holly ----
 const XL = {

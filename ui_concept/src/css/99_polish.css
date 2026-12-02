@@ -230,26 +230,6 @@
   -webkit-mask: radial-gradient(circle 7px at 20% 100%, #000 98%, transparent) , linear-gradient(#000 0 0) top / 100% 60% no-repeat, radial-gradient(circle 6px at 62% 100%, #000 98%, transparent);
   mask: radial-gradient(circle 7px at 20% 100%, #000 98%, transparent), linear-gradient(#000 0 0) top / 100% 60% no-repeat, radial-gradient(circle 6px at 62% 100%, #000 98%, transparent); }
 
-/* ==================== round 19: 3D book tester (TEMPORARY) ==================== */
-.bt { display: flex; flex-direction: column; gap: 8px; }
-.bt-row { display: flex; align-items: center; gap: 12px; }
-.bt-ax { width: 34px; height: 34px; border-radius: 8px; border: 3px solid var(--ink); display: flex; align-items: center; justify-content: center; font: 700 20px "CNA", sans-serif; color: #fff; }
-.bt-ax.x { background: #e84a5f; } .bt-ax.y { background: #6ada12; } .bt-ax.z { background: #3d8bff; }
-.bt-row input[type=range] { flex: 1; accent-color: #b46cff; height: 22px; cursor: pointer; }
-.bt-v { width: 64px; text-align: right; font: 700 20px "CNA", sans-serif; color: #fff; }
-#bt-book { position: absolute; left: 191px; top: 430px; width: 158px; height: 158px; z-index: 30; pointer-events: none; perspective: 700px; display: none; }
-#bt-book.on { display: block; }
-#tile-guide.bt-hide .pk { opacity: .15; }
-#bt-book .bk { position: absolute; left: 44px; top: 26px; width: 70px; height: 96px; transform-style: preserve-3d; transition: transform .08s linear; }
-.bk-f { position: absolute; display: block; border: 2.5px solid #10151f; box-sizing: border-box; }
-.bk-f.front, .bk-f.back { width: 70px; height: 96px; left: 0; top: 0; border-radius: 4px; background: linear-gradient(160deg, #6ada12, #2ea60c); }
-.bk-f.front { transform: translateZ(9px); } .bk-f.front::after { content: ""; position: absolute; left: 14px; top: 16px; width: 40px; height: 30px; border-radius: 4px; background: #f4ecd6; }
-.bk-f.back { transform: rotateY(180deg) translateZ(9px); background: #2a8a10; }
-.bk-f.spine { width: 18px; height: 96px; left: 26px; top: 0; transform: rotateY(-90deg) translateZ(35px); background: #1f7a0c; }
-.bk-f.pages { width: 18px; height: 92px; left: 26px; top: 2px; transform: rotateY(90deg) translateZ(33px); background: repeating-linear-gradient(90deg, #f6f0de 0 2px, #d9cfb4 2px 3px); }
-.bk-f.top { width: 66px; height: 18px; left: 2px; top: 39px; transform: rotateX(90deg) translateZ(46px); background: repeating-linear-gradient(0deg, #f6f0de 0 2px, #d9cfb4 2px 3px); }
-.bk-f.bottom { width: 66px; height: 18px; left: 2px; top: 39px; transform: rotateX(-90deg) translateZ(46px); background: #d9cfb4; }
-.bt-tag { position: absolute; left: 50%; top: -30px; transform: translateX(-50%); white-space: nowrap; padding: 2px 10px; border-radius: 8px; background: rgba(10,15,25,.85); color: #fff; font: 700 16px "CNA", sans-serif; }
 #uisnow { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 40; pointer-events: none; }
 
 /* ---- round 19: HUD ---- */
