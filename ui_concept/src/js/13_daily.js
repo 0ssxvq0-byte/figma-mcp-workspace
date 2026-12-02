@@ -103,6 +103,9 @@ const Daily = {
     if (!ready.length) { Snd.error(); const b = $('.claimall'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); Notify.toast({ kind: 'info', title: 'Nothing to claim', sub: 'Come back tomorrow for your next reward', key: 'nodaily' }); return; }
     ready.forEach((d, i) => setTimeout(() => this.claim(d.n, true), i * 420 / S.speed));
   },
-  nextDay() { if (G.xmas) { Advent.offset++; Advent.render(false); Notify.toast({ kind: 'gift', title: 'A new door is ready!', sub: 'Advent Calendar \u00b7 Day ' + Advent.today(), key: 'newday' }); return; } G.daily.day = Math.min(7, G.daily.day + 1); G.daily.streak++; setTimeout(() => Cal.sync(), 0); if (Panels.cur === 'daily') this.render(false); this.badge(); Notify.toast({ kind: 'gift', title: 'A new reward is ready!', sub: 'Day ' + G.daily.day + ' of your streak', key: 'newday' }); { const t = $('#d-streak .t'); if (t) setT(t, G.daily.streak + ' day streak'); } },
+  nextDay() { if (G.xmas) {   // round 23: really advances (HUD + header calendar numbers follow), one toast per day, stops at Dec 24
+      if (Advent.today() >= 24) { Notify.toast({ kind: 'info', title: 'Every door is unlocked', sub: 'Advent Calendar \u00b7 Day 24', key: 'advmax' }); return; }
+      Advent.offset++; const d = Advent.today(); Cal.sync(); if (Panels.cur === 'daily') Advent.render(false); else Advent.badge();
+      Notify.toast({ kind: 'gift', title: 'A new door is ready!', sub: 'Advent Calendar \u00b7 Day ' + d, key: 'newday' + d }); return; } G.daily.day = Math.min(7, G.daily.day + 1); G.daily.streak++; setTimeout(() => Cal.sync(), 0); if (Panels.cur === 'daily') this.render(false); this.badge(); Notify.toast({ kind: 'gift', title: 'A new reward is ready!', sub: 'Day ' + G.daily.day + ' of your streak', key: 'newday' }); { const t = $('#d-streak .t'); if (t) setT(t, G.daily.streak + ' day streak'); } },
 };
 Panels.register(Daily.def);

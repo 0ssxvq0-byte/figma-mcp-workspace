@@ -366,3 +366,37 @@
   background: radial-gradient(circle 3px, #ff5a6a 90%, transparent) 10px 14px / 46px 40px, radial-gradient(circle 3px, #3fbf5a 90%, transparent) 30px 30px / 52px 44px, radial-gradient(circle 2.5px, #ffbf2a 90%, transparent) 22px 6px / 38px 50px; }
 .adv-in > * { position: relative; }
 .adv.big .adv-in .icon { width: 150px; height: 150px; }
+
+/* ==================== round 23: Advent doors = the user's present art, a real 3D swing, scroll pop-in ==================== */
+/* EDIT HERE: swing length --adv-swing, how far the door opens --adv-open, tile perspective on .adv */
+.adv-grid { overscroll-behavior: contain; scroll-behavior: auto; }
+.adv { --adv-swing: 1050ms; --adv-open: -118deg; rotate: none; perspective: 1100px; perspective-origin: 30% 50%; }
+.adv.opening { z-index: 5; }
+.adv-door { transform-style: preserve-3d; transform-origin: 0 50%; background: none !important; border: 0 !important; box-shadow: none !important; overflow: visible !important; animation: none !important;
+  transition: transform calc(420ms / var(--spd)) var(--e-out); }
+.adv-face { position: absolute; inset: 0; border-radius: 16px; overflow: hidden; border: 3.5px solid var(--ink); backface-visibility: hidden; transform: translateZ(1px);
+  background-color: #f3e2b8; background-size: auto 100%, 100% 100%; background-position: center, 0 0; background-repeat: no-repeat, no-repeat;
+  box-shadow: 0 5px 0 var(--ink), inset 0 3px 0 rgba(255,255,255,.25), inset 0 -6px 0 rgba(0,0,0,.18); }
+.adv-face::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(0,0,0,0), rgba(0,0,0,.55)); opacity: 0; z-index: 4; }
+/* inside of the door: plain card stock */
+.adv-back { position: absolute; inset: 0; border-radius: 16px; border: 3.5px solid var(--ink); backface-visibility: hidden; transform: rotateY(180deg) translateZ(1px);
+  background: repeating-linear-gradient(90deg, rgba(120,80,30,.08) 0 3px, transparent 3px 14px), linear-gradient(90deg, #c9a46a, #ecd3a0 60%, #f6e4bd); }
+.adv-hint { bottom: 50px; } .adv-hint .t { padding: 2px 10px; border-radius: 8px; background: rgba(16,21,31,.55); }
+.adv-ban { top: 70%; } .adv.big .adv-ban { top: 64%; }
+/* no idle wiggle any more; a small peek on hover */
+.adv.ready .adv-door { box-shadow: none !important; } .adv.ready .adv-face { box-shadow: 0 5px 0 var(--ink), 0 0 0 4px #fff3a0, 0 0 22px rgba(255,240,160,.85); }
+.adv.ready:hover .adv-door { transform: rotateY(-14deg); }
+.adv.ready .adv-face::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.35) 50%, transparent 65%) -200% 0 / 200% 100% no-repeat; animation: advshine calc(3.2s / var(--spd)) ease-in-out infinite; }
+.adv.ready .adv-door::after { display: none; }
+/* the swing: a small push in, then the door swings out on its left hinge toward you, shading as it turns, then lets go */
+.adv.open .adv-door { transform: none; opacity: 1; animation: advswing calc(var(--adv-swing) / var(--spd)) cubic-bezier(.35,0,.2,1) forwards !important; pointer-events: none; }
+.adv.open .adv-face::before { animation: advshade calc(var(--adv-swing) / var(--spd)) ease-in forwards; }
+@keyframes advswing { 0% { transform: rotateY(0); } 14% { transform: rotateY(7deg) scale(.985); } 70% { transform: rotateY(var(--adv-open)); opacity: 1; } 100% { transform: rotateY(var(--adv-open)) translateZ(10px); opacity: 0; } }
+@keyframes advshade { 0%, 14% { opacity: 0; } 70%, 100% { opacity: 1; } }
+.adv.opening .adv-in { animation: advlight calc(var(--adv-swing) / var(--spd)) ease-out both; }
+@keyframes advlight { 0%, 20% { filter: brightness(.55); } 60% { filter: brightness(1.35); } 100% { filter: none; } }
+/* pop-in as you scroll (same feel as the Store cards) */
+.adv.rv { transition: transform calc(520ms / var(--spd)) var(--e-spring), opacity calc(320ms / var(--spd)); }
+.adv.rv:not(.rv-in) { opacity: 0; transform: translateY(46px) scale(.9) rotate(-1.2deg); pointer-events: none; }
+.adv.rv:not(.rv-in).rv-up { transform: translateY(-40px) scale(.92); }
+#btn-daily { --dwmh-rot: 8deg; }

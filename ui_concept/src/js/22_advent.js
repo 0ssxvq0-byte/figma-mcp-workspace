@@ -25,30 +25,47 @@ const Advent = {
   today() { return Math.max(1, Math.min(24, new Date().getDate() + this.offset)); },
   state(n) { return this.claimed.has(n) ? 'open' : n <= this.today() ? 'ready' : 'shut'; },
   anyReady() { return ADVENT.some(d => this.state(d.n) === 'ready'); },
-  // round 21: bigger tiles in a scrollable 4-column grid. Each door has its own wrapping (paper colour x pattern x ribbon)
-  // picked from a fixed table, so neighbours never look the same; the reward stays hidden, only a vague teaser shows.
-  WRAP: { papers: ['red', 'green', 'blue', 'cream', 'purple', 'gold'], pats: ['dots', 'stripes', 'stars', 'plaid', 'snow', 'zig'], ribbons: ['gold', 'red', 'white', 'green', 'silver'] },
+  // round 23: every door is one of the user's 9 present paintings (assets/advent/present_N_*.png, cut from their sprite sheet).
+  // EDIT HERE: PRESENTS = the art list; pick() = which present a day gets (special days fixed in PRESENT_FOR).
+  // Wide/big tiles: the present is drawn at full height in the middle and its left edge strip (strip_N) is repeated sideways.
+  PRESENTS: ['present_1_gold_dots', 'present_2_purple_zigzag', 'present_3_cream_confetti', 'present_4_blue_stripes', 'present_5_red_snowflakes', 'present_6_green_holly', 'present_7_plaid', 'present_8_teal_candycane', 'present_9_gold_grand'],
+  PRESENT_FOR: { 7: 6, 24: 9 },
+  pick(n) { return this.PRESENT_FOR[n] || [5, 1, 4, 2, 8, 3, 7, 6][(n * 3) % 8]; },
   teaser(d) { return d.n === 24 ? 'The big one!' : d.kind === 'egg' ? 'Something round…' : d.kind === 'cash' ? 'Jingles a bit' : d.kind === 'potion' ? 'Sloshes when shaken' : d.kind === 'luck' ? 'Feels lucky' : 'A mystery!'; },
   door(d) {
     const st = this.state(d.n), sp = ADVENT_SPECIAL[d.n], big = sp && sp.size === 'big', wide = sp && sp.size === 'wide', W = this.WRAP, n = d.n - 1;
-    const paper = big ? 'gold' : W.papers[(n * 5 + 1) % W.papers.length], pat = W.pats[(n * 7 + 2) % W.pats.length], rib = big ? 'red' : W.ribbons[(n * 3) % W.ribbons.length];
+    const k = this.pick(d.n), art = `background-image:url(${A('advent/' + this.PRESENTS[k - 1])}),url(${A('advent/strip_' + k)})`;
     const inside = st === 'open' ? `<div class="adv-in">${IMG(d.icon, '', 'icon')}${T(d.name, { fs: 20, cls: 'adv-nm' })}<div class="adv-got">${PK('check', 22)}${T('Opened', { fs: 15, tf: 'green' })}</div></div>`
       : `<div class="adv-in hid">${T('?', { fs: 64, tf: 'muted' })}</div>`;
     const foot = st === 'ready' ? `<div class="adv-foot go">${T('Tap to open!', { fs: 19, tf: 'yellow' })}</div>`
       : st === 'shut' ? `<div class="adv-foot">${PK('lock', 20)}${T(`Opens Dec ${d.n}`, { fs: 17, tf: 'cream' })}</div>` : '';
     const hint = st === 'open' ? '' : `<div class="adv-hint">${T(this.teaser(d), { fs: 18, tf: 'cream' })}</div>`;
     const banner = sp ? `<div class="adv-ban">${big ? PK('star', 34) : ''}${T(sp.label, { fs: big ? 26 : 20, tf: 'white' })}${big ? PK('star', 34) : ''}</div>` : '';
-    return `<div class="adv ${st} ${sp ? sp.size : ''} wp-${paper} pt-${pat} rb-${rib} stg" data-n="${d.n}" style="--i:${Math.min(n, 11)};--tilt:${((n * 37) % 7 - 3) * .5}deg" ${st === 'ready' ? `data-adv="${d.n}"` : ''}>
+    return `<div class="adv ${st} ${sp ? sp.size : ''} rv" data-n="${d.n}" ${st === 'ready' ? `data-adv="${d.n}"` : ''}>
       ${inside}
-      <div class="adv-door"><i class="adv-pat"></i><i class="adv-rib v"></i><i class="adv-rib h"></i><i class="adv-snow"></i><i class="adv-bow"><b></b><b></b><s></s><s></s></i>${banner}
-        <div class="adv-tag"><span class="adv-day">${T('DEC', { fs: 14, tf: 'ink' })}${T(String(d.n), { fs: big ? 40 : 34, tf: 'ink' })}</span></div>${hint}${foot}</div></div>`;
+      ${st === 'open' ? '' : `<div class="adv-door"><i class="adv-back"></i><div class="adv-face" style="${art}">${banner}
+        <div class="adv-tag"><span class="adv-day">${T('DEC', { fs: 14, tf: 'ink' })}${T(String(d.n), { fs: big ? 40 : 34, tf: 'ink' })}</span></div>${hint}${foot}</div></div>`}</div>`;
+  },
+  // pop the tiles in as they scroll into view, same as the Store (Store.reveal, 18_store.js)
+  reveal(g) {
+    const sc = g.querySelector('.adv-grid'); if (!sc) return; if (this._io) this._io.disconnect();
+    let batch = 0, t0 = 0;
+    this._io = new IntersectionObserver(es => {
+      const now = performance.now(); if (now - t0 > 140) batch = 0; t0 = now;
+      es.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left).forEach(e => {
+        const c = e.target, root = e.rootBounds, above = !!root && e.boundingClientRect.top < root.top;
+        if (e.isIntersecting) { c.style.transitionDelay = (batch++ * 70 / S.speed) + 'ms'; c.classList.toggle('rv-up', above); c.classList.add('rv-in'); }
+        else { c.style.transitionDelay = '0ms'; c.classList.toggle('rv-up', above); c.classList.remove('rv-in'); }
+      });
+    }, { root: sc, threshold: .08 });
+    sc.querySelectorAll('.adv.rv').forEach(c => this._io.observe(c));
   },
   render(animate) {
     const g = $('#dgrid'); if (!g) return;
     g.classList.add('advent'); g.innerHTML = `<div class="adv-grid scroll">${ADVENT.map(d => this.door(d)).join('')}</div>`;
     // scroll to the first door you can open
     requestAnimationFrame(() => { const f = g.querySelector('.adv.ready') || g.querySelector('.adv.shut'); const sc = g.querySelector('.adv-grid'); if (f && sc) sc.scrollTop = Math.max(0, f.offsetTop - 20); });
-    if (!animate) g.querySelectorAll('.stg').forEach(e => { e.style.transition = 'none'; e.style.opacity = 1; e.style.transform = 'none'; });
+    requestAnimationFrame(() => requestAnimationFrame(() => this.reveal(g)));
     { const t = $('#d-streak .t'); if (t) setT(t, `Day ${this.today()} of 24`); }
     this.badge();
   },
@@ -60,7 +77,7 @@ const Advent = {
     el.querySelector('.adv-in').outerHTML = `<div class="adv-in">${IMG(d.icon, '', 'icon')}${T(d.name, { fs: 20, cls: 'adv-nm' })}<div class="adv-got">${PK('check', 22)}${T('Opened', { fs: 15, tf: 'green' })}</div></div>`;
     el.querySelector('.adv-foot')?.remove(); Snd.claim();
     const [x, y] = centerOf(el);
-    setTimeout(() => { el.classList.add('open'); FX.sparkle(x, y, 10, ['#ffffff', '#ffd54a', '#ff6a78', '#6fe07a']); FX.ring(x, y, '#fff3a0', 120);
+    setTimeout(() => { const dr = el.querySelector('.adv-door'); setTimeout(() => dr && dr.remove(), 1100 / S.speed); el.classList.add('open'); FX.sparkle(x, y, 10, ['#ffffff', '#ffd54a', '#ff6a78', '#6fe07a']); FX.ring(x, y, '#fff3a0', 120);
       if (n === 24) { FX.confetti(x, y, ['#ff3b4e', '#3fbf5a', '#ffd54a', '#ffffff'], 60, 360, 1.1); if (G.settings.shake) Notify.shakeScreen(6, 360); }
       const target = d.kind === 'cash' ? $('#money') : d.kind === 'egg' ? $('#tile-eggs') : $('#events');
       if (!quiet || n === 24) Fly.to(d.kind === 'cash' ? 'coin' : d.icon, x, y, target, { n: d.kind === 'cash' ? 5 : 1, size: 70, onArrive: (i) => { if (d.kind !== 'cash' || i === 4) this.apply(d); } });
@@ -80,7 +97,7 @@ const Advent = {
   },
   // Christmas on/off: rename Daily Rewards <-> Advent Calendar everywhere and redraw if it is open
   retitle() {
-    const on = G.xmas, title = on ? 'Advent Calendar' : 'Daily Rewards';
+    const on = G.xmas, title = on ? 'Advent Calendar' : 'Daily Rewards'; Cal.sync();
     const ht = $('#p-daily .phead .ttl .t'); if (ht) setT(ht, title);
     const hb = $('#btn-daily .content > .t'); if (hb) setT(hb, title);
     Panels.defs.daily.title = title;

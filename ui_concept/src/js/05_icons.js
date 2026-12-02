@@ -604,7 +604,7 @@ ASSETS['pk/calendar'] = ASSETS['misc/cal31'];
 (() => { const f = document.createElement('style'); f.textContent = `@font-face{font-family:"CalNum";src:url(${ASSETS['misc/calnum']}) format("opentype");font-weight:900;font-display:block}`; document.head.appendChild(f); })();
 const CAL = (px, o = {}) => `<span class="cal${o.flip ? ' flip' : ''}${o.cls ? ' ' + o.cls : ''}" style="width:${px}px;height:${Math.round(px * 501 / 512)}px;font-size:${px}px"><img src="${A(o.flip ? 'misc/cal_flip' : 'misc/cal')}" draggable="false" alt="">` +
   (o.num === false ? '' : `<b class="cal-n">${o.day ?? calDay()}</b>`) + `<i class="cal-holly"></i></span>`;
-const calDay = () => new Date().getDate();   // the calendar shows today's date (Dec 2 -> 2)
+const calDay = () => (G.xmas && typeof Advent !== 'undefined') ? Advent.today() : new Date().getDate();   // the calendar shows today's date (Dec 2 -> 2)
 const Cal = { sync() { document.querySelectorAll('.cal-n').forEach(n => { if (!n.closest('[data-fixday]')) n.textContent = calDay(); }); } };
 // every icon is also an asset key "pk/<name>", so IMG('pk/lock') and PK('lock') both work
 // the true flat PNGs imported from the icon pack (tools/import_flat_pack.py) win; anything without one falls back to our drawn version
