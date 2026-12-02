@@ -769,6 +769,30 @@ body.edit-open #starter, body.edit-open #tile-eggs, body.edit-open #eggs-cnt, bo
 .inc2 .incbtn { width: 232px !important; }
 .inc2 .inc-tail { background: #122219; }
 
+/* ---- round 20: landscape incubator cards (egg + circular timer on the left, info on the right) ---- */
+.inc.inc3 { width: 360px; }
+.inc3 .inc-card { height: 158px; padding: 0 14px 0 12px; flex-direction: row; align-items: center; gap: 14px; border-radius: 14px; overflow: hidden;
+  background: linear-gradient(180deg, #22392a, #132219); }
+.i3-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(circle at 76px 50%, color-mix(in srgb, var(--rc) 45%, #ffb24a) 0, transparent 95px), linear-gradient(100deg, rgba(255,190,90,.10), transparent 45%); }
+.inc3.ready .i3-bg { background: radial-gradient(circle at 76px 50%, rgba(190,255,90,.55) 0, transparent 100px), linear-gradient(100deg, rgba(184,248,46,.12), transparent 45%); }
+.inc3.empty .i3-bg { background: radial-gradient(circle at 76px 50%, rgba(255,255,255,.08) 0, transparent 95px); }
+.i3-mesh { position: absolute; inset: 0; z-index: 0; opacity: .08; pointer-events: none; background: radial-gradient(circle at 50% 50%, transparent 6px, #fff 6.5px, transparent 7.5px) 0 0 / 18px 16px, radial-gradient(circle at 50% 50%, transparent 6px, #fff 6.5px, transparent 7.5px) 9px 8px / 18px 16px; }
+.i3-shine { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(180deg, rgba(255,255,255,.10), transparent 30%), linear-gradient(0deg, rgba(0,0,0,.25), transparent 35%); }
+.inc3 .inc-ring { width: 132px; height: 132px; margin: 0; z-index: 1; }
+.inc3 .i3-glow { position: absolute; inset: 14px; border-radius: 50%; background: radial-gradient(circle, rgba(255,240,200,.28), transparent 70%); animation: ichg calc(2.4s / var(--spd)) ease-in-out infinite; }
+.inc3 .inc-art { position: absolute; inset: 12px; z-index: 2; }
+.inc3 .inc-art .icon { width: 96px !important; height: 96px !important; filter: drop-shadow(0 5px 0 rgba(0,0,0,.3)); }
+.i3-r { position: relative; z-index: 1; flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.i3-r .t { max-width: 100%; }
+.inc3 .inc-st { height: 26px; }
+.inc3 .incbtn { width: 100% !important; height: 50px; margin-top: 0; }
+.inc3 .inc-tail { background: #142419; }
+.inc.inc3 .inc-card { width: 360px; box-sizing: border-box; }
+.i3-r { overflow: hidden; padding: 4px 2px; }
+.i3-r > .t { white-space: nowrap; }
+.inc3 .incbtn .content { gap: 6px; padding: 0 6px; }
+
 /* ---- css/50_release.css ---- */
 /* ======================================================================
    RELEASE DIALOGS + HOLD BUTTON
@@ -1127,17 +1151,19 @@ path.tw { animation: twk calc(2.4s / var(--spd)) ease-in-out infinite; animation
 .lk-art { isolation: isolate; } .lk-art .sc-rays { z-index: 0; opacity: .7; }
 
 /* ---- round 19: richer cards: twinkling glints, a glare sweep, soft bubbles, a lit top edge and a pedestal under the art ---- */
-.sc-deco, .sc-shn, .sc-bub { position: absolute; inset: 0; pointer-events: none; z-index: 1; border-radius: inherit; overflow: hidden; }
+.sc-deco, .sc-shn { position: absolute; inset: 0; pointer-events: none; z-index: 1; border-radius: inherit; overflow: hidden; }
 .sc-deco b { position: absolute; left: var(--x); top: var(--y); width: 18px; height: 18px; background: #fff; opacity: 0;
   clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); animation: sctw calc(2.8s / var(--spd)) ease-in-out infinite; animation-delay: var(--d); }
 @keyframes sctw { 0%, 100% { opacity: 0; transform: scale(.4) rotate(0); } 45% { opacity: .85; transform: scale(1) rotate(45deg); } }
 .sc-shn { background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.22) 48%, transparent 58%) 0 0 / 300% 100% no-repeat; animation: scshn calc(6.5s / var(--spd)) ease-in-out infinite; }
 .sc:nth-child(2n) .sc-shn { animation-delay: -2.2s; } .sc:nth-child(3n) .sc-shn { animation-delay: -4.1s; }
 @keyframes scshn { 0%, 55% { background-position: 120% 0; } 85%, 100% { background-position: -20% 0; } }
-.sc-bub { background: radial-gradient(circle at 92% 82%, rgba(255,255,255,.14) 0 34px, transparent 35px), radial-gradient(circle at 80% 96%, rgba(255,255,255,.10) 0 22px, transparent 23px),
-  radial-gradient(circle at 6% 92%, rgba(255,255,255,.08) 0 26px, transparent 27px), linear-gradient(180deg, rgba(255,255,255,.16), transparent 22%, transparent 75%, rgba(0,0,0,.16)); }
-.sc .sc-art { position: relative; z-index: 2; }
-.sc .sc-art::after { content: ""; position: absolute; left: 50%; bottom: -4px; width: 64%; height: 14px; margin-left: -32%; border-radius: 50%; background: radial-gradient(ellipse, rgba(0,0,0,.28), transparent 70%); z-index: -1; }
+
+/* ---- round 20: perk chips fill the middle of the wide cards ---- */
+.sc-perks { position: absolute; left: 41%; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 6px; z-index: 3; pointer-events: none; }
+.sc-perk { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px 0 6px; border-radius: 10px; background: rgba(0,0,0,.22); border: 2px solid rgba(255,255,255,.18); box-shadow: inset 0 2px 0 rgba(255,255,255,.08); }
+.sc.wide.luck .sc-perks, .sc.wide.starter .sc-perks { animation: perkin calc(500ms / var(--spd)) var(--e-out) both; }
+@keyframes perkin { from { opacity: 0; transform: translate(-12px, -50%); } }
 
 /* ---- css/62_admin.css ---- */
 /* ======================================================================
@@ -1331,7 +1357,7 @@ path.tw { animation: twk calc(2.4s / var(--spd)) ease-in-out infinite; animation
 .cal.flip .cal-n { left: 43.1%; top: 58%; transform: translate(-50%, -50%) rotate(11deg) skewX(8deg); }
 .cal-holly { display: none; }
 /* HUD Daily button: the calendar sits faded and tilted in the BACKGROUND */
-#btn-daily .dwmh { position: absolute; right: 2px; top: 50%; width: 128px; height: 128px; margin-top: -60px; z-index: 1; pointer-events: none; opacity: .55; transform: rotate(14deg); filter: saturate(.75) brightness(1.15); }
+#btn-daily .dwmh { position: absolute; right: -34px; top: 50%; width: 200px; height: 200px; margin-top: -92px; z-index: 1; pointer-events: none; opacity: .55; transform: rotate(14deg); filter: saturate(.75) brightness(1.15); }
 #btn-daily .content { justify-content: center !important; padding-left: 0 !important; }
 #btn-daily .content > .t { position: relative; z-index: 3; }
 .phead-icon .cal { filter: drop-shadow(0 6px 0 rgba(0,0,0,.25)); }
@@ -1513,6 +1539,7 @@ body.demo-on #hud, body.demo-on #toasts, body.demo-on #banners { opacity: .1; po
   transition: top calc(180ms / var(--spd)) var(--e-out), opacity calc(140ms / var(--spd)), transform calc(180ms / var(--spd)) var(--e-out); box-shadow: 0 0 14px rgba(184,248,46,.6); }
 .yt-ph.on { opacity: .92; transform: none; }
 .yt-stack.dragging { box-shadow: 0 0 0 3px rgba(184,248,46,.55); }
+.ft-panel .rin, .ft-empty.rin, .ft-chips .rin { animation: rin calc(340ms / var(--spd)) var(--e-back) both; }
 
 /* ---- css/80_screens.css ---- */
 /* ======================================================================
@@ -2099,6 +2126,59 @@ body.demo-on #hud, body.demo-on #toasts, body.demo-on #banners { opacity: .1; po
 .rqs2 { width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 3px 0 rgba(0,0,0,.25)); }
 .rq:not(:has(.rqs2 img[src*="check"])) .rqs2 { opacity: .7; }
 .rb-act .rb-btn .content { gap: 6px; padding: 0 10px; }
+
+/* ---- round 20: the Field Guide book at the user's angle (X 32, Y -32 baked into the icon; Z 13 here), full size ---- */
+#tile-guide .pk { rotate: 13deg; transform-origin: 50% 60%; }
+
+/* ==================== round 20: Christmas, cleaner ==================== */
+#stage.xmas .xlights { display: none !important; }
+/* snow: the Snowfall ice border is cut out and laid over every window frame */
+#stage.xmas .snowframe { content: ""; display: block; position: absolute; inset: -26px; z-index: 8; pointer-events: none; border: 60px solid transparent; border-image: var(--snowframe) 60 / 60px stretch; filter: drop-shadow(0 6px 6px rgba(20,50,90,.35)); animation: snowin calc(500ms / var(--spd)) var(--e-out) both; }
+/* HUD buttons: just the TOP strip of the same ice border, as a snow cap */
+#stage.xmas .hbw::before { content: ""; position: absolute; left: -12px; right: -12px; top: -16px; height: 0; z-index: 6; pointer-events: none; background: none; box-shadow: none; border-radius: 0;
+  -webkit-mask: none; mask: none; border-style: solid; border-color: transparent; border-width: 36px 44px 0 44px; border-image: var(--snowframe) 60 60 0 60 / 36px 44px 0 44px stretch; filter: drop-shadow(0 3px 2px rgba(20,50,90,.3)); }
+/* holly on the calendar uses the new drawn cluster */
+#stage.xmas .cal-holly { background: var(--holly) center / contain no-repeat !important; width: 36%; height: 30%; left: -2%; top: 18%; }
+#stage.xmas .cal.flip .cal-holly { left: auto; right: -2%; }
+/* light strings and garland: bulbs twinkle out of step */
+.xlts { position: absolute; pointer-events: none; }
+.xbl .xglow { animation: xglow calc(1.8s / var(--spd)) ease-in-out infinite; }
+.xbl.t1 .xglow { animation-delay: -.45s; } .xbl.t2 .xglow { animation-delay: -.9s; } .xbl.t3 .xglow { animation-delay: -1.35s; }
+@keyframes xglow { 0%, 100% { opacity: .45; } 50% { opacity: .12; } }
+.xbl.t2 path { animation: xbri calc(2.4s / var(--spd)) ease-in-out infinite; } @keyframes xbri { 50% { filter: brightness(.75); } }
+#stage.xmas #xgarland.on { top: -4px; height: 70px; }
+#xgarland .xb { display: none; }
+
+/* ==================== round 20: Advent Calendar doors ==================== */
+#dgrid.advent { display: block; }
+.adv-grid { position: absolute; inset: 14px 18px 16px; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(3, 1fr); gap: 12px; }
+.adv { position: relative; border-radius: 12px; perspective: 700px; }
+.adv-in { position: absolute; inset: 0; border-radius: 12px; border: 3px solid var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px;
+  background: radial-gradient(circle at 50% 40%, #fff6d6, #f1d79a 60%, #d9b46a); box-shadow: inset 0 0 18px rgba(120,70,10,.35); }
+.adv-in .icon { width: 70%; height: 56%; object-fit: contain; filter: drop-shadow(0 4px 0 rgba(0,0,0,.2)); }
+.adv-in .adv-nm { text-align: center; white-space: normal; line-height: 1.05; }
+.adv-in.hid { background: linear-gradient(180deg, #2a1a14, #120b08); }
+.adv-door { position: absolute; inset: 0; border-radius: 12px; border: 3px solid var(--ink); transform-origin: 0 50%; transition: transform calc(620ms / var(--spd)) cubic-bezier(.3,1.3,.5,1), opacity calc(300ms / var(--spd)) ease calc(380ms / var(--spd));
+  display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 0 var(--ink), inset 0 3px 0 rgba(255,255,255,.25), inset 0 -6px 0 rgba(0,0,0,.18); overflow: hidden; }
+.adv.r .adv-door { background: radial-gradient(circle at 30% 20%, #ff7a86, #e0283a 55%, #a3121e); }
+.adv.g .adv-door { background: radial-gradient(circle at 30% 20%, #7fe68a, #2fb04a 55%, #187a2c); }
+.adv.big .adv-door { background: radial-gradient(circle at 30% 20%, #fff3a8, #ffd54a 55%, #d99a18); }
+.adv-door::before { content: ""; position: absolute; inset: 0; opacity: .22; background: radial-gradient(circle, #fff 1.6px, transparent 2px) 0 0 / 18px 18px, radial-gradient(circle, #fff 1.2px, transparent 1.6px) 9px 9px / 18px 18px; }
+.adv-rib { position: absolute; background: linear-gradient(90deg, #ffe58a, #f0b42a); box-shadow: 0 0 0 2px rgba(16,21,31,.55); }
+.adv-rib.v { top: 0; bottom: 0; left: 50%; width: 12px; margin-left: -6px; } .adv-rib.h { left: 0; right: 0; top: 50%; height: 12px; margin-top: -6px; }
+.adv.big .adv-rib { background: linear-gradient(90deg, #ff6a78, #d81a2b); }
+.adv-bow { position: absolute; left: 50%; top: 50%; width: 34px; height: 22px; margin: -11px 0 0 -17px; border-radius: 50%; border: 6px solid #f6c23a; border-left-color: #ffe58a; box-shadow: 0 0 0 2px rgba(16,21,31,.55); }
+.adv-num { position: relative; z-index: 2; padding: 0 10px 2px; border-radius: 10px; background: rgba(16,21,31,.55); margin-top: -2px; }
+.adv-tap { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; z-index: 2; animation: advtap calc(1.1s / var(--spd)) ease-in-out infinite; }
+@keyframes advtap { 50% { transform: translateY(-3px) scale(1.08); } }
+.adv-lock { position: absolute; right: 6px; top: 6px; z-index: 2; opacity: .85; }
+.adv.ready { cursor: pointer; } .adv.ready .adv-door { animation: advwig calc(2.2s / var(--spd)) ease-in-out infinite; box-shadow: 0 4px 0 var(--ink), 0 0 0 3px #fff3a0, 0 0 18px rgba(255,240,160,.8), inset 0 3px 0 rgba(255,255,255,.25); }
+@keyframes advwig { 0%, 80%, 100% { transform: none; } 85% { transform: rotate(-2deg); } 90% { transform: rotate(2deg); } 95% { transform: rotate(-1deg); } }
+.adv.ready:hover .adv-door { transform: perspective(700px) rotateY(-18deg); }
+.adv.shut .adv-door { filter: saturate(.75) brightness(.85); }
+.adv.open .adv-door, .adv.opening.open .adv-door { transform: perspective(700px) rotateY(-112deg); opacity: 0; pointer-events: none; animation: none; }
+.adv.open:not(.opening) .adv-door { transition: none; }
+#stage.xmas #p-daily .streak { display: none; }
 
 </style>
 </head>
@@ -3176,7 +3256,7 @@ const withView = (a, p, fn) => { const o = [V3.a, V3.p]; V3.a = a * Math.PI / 18
 // flat 2D Robux mark with a clean outline (Store): white ring, dark gap, white centre with a square hole
 ICON_DEFS.robux_flat = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 131"><path d="${IP.hex(60, 65.5, 60, 9)}" fill="#ffffff" stroke="#1b1f2a" stroke-width="6" stroke-linejoin="round"/><path d="${IP.hex(60, 65.5, 45, 7)}" fill="#1b1f2a"/><path d="${IP.hex(60, 65.5, 38, 6)}" fill="#ffffff"/><rect x="48" y="53.5" width="24" height="24" fill="#1b1f2a"/></svg>`;
 // Field Guide tile: the book pitched up at a slight 3D angle (front large, top and right side showing)
-ICON_DEFS.book_guide = () => withView(-26, 26, () => BOOK3({}));   // matches the Blender cube: front face upright, top and right side showing
+ICON_DEFS.book_guide = () => withView(-32, 32, () => BOOK3({}));   // the user's tester values: X 32 (pitch), Y -32 (spin); Z 13 (tilt) is the CSS rotate on #tile-guide .pk   // matches the Blender cube: front face upright, top and right side showing
 const ICON_SVG = {};
 function iconSVG(name) {
   if (ICON_SVG[name]) return ICON_SVG[name];
@@ -3184,13 +3264,13 @@ function iconSVG(name) {
   return (ICON_SVG[name] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(typeof def === 'function' ? def() : iconSVG2(def)));
 }
 // Daily calendar (round 19): the user's bent Figma calendar (assets/misc/cal*.png) with the day number as LIVE text on its face.
-// CAL(px, { flip, day, num:false }) -> flip = the mirrored version; day defaults to the player's streak day.
+// CAL(px, { flip, day, num:false }) -> flip = the mirrored version; day defaults to today's date.
 ASSETS['pk/calendar'] = ASSETS['misc/cal31'];
 // the calendar number font (Inter Black, the same face as the baked misc/cal31 images)
 (() => { const f = document.createElement('style'); f.textContent = `@font-face{font-family:"CalNum";src:url(${ASSETS['misc/calnum']}) format("opentype");font-weight:900;font-display:block}`; document.head.appendChild(f); })();
 const CAL = (px, o = {}) => `<span class="cal${o.flip ? ' flip' : ''}${o.cls ? ' ' + o.cls : ''}" style="width:${px}px;height:${Math.round(px * 501 / 512)}px;font-size:${px}px"><img src="${A(o.flip ? 'misc/cal_flip' : 'misc/cal')}" draggable="false" alt="">` +
   (o.num === false ? '' : `<b class="cal-n">${o.day ?? calDay()}</b>`) + `<i class="cal-holly"></i></span>`;
-const calDay = () => (typeof G !== 'undefined' && G.daily ? Math.max(1, G.daily.streak) : 1);
+const calDay = () => new Date().getDate();   // the calendar shows today's date (Dec 2 -> 2)
 const Cal = { sync() { document.querySelectorAll('.cal-n').forEach(n => { if (!n.closest('[data-fixday]')) n.textContent = calDay(); }); } };
 // every icon is also an asset key "pk/<name>", so IMG('pk/lock') and PK('lock') both work
 // the true flat PNGs imported from the icon pack (tools/import_flat_pack.py) win; anything without one falls back to our drawn version
@@ -3339,6 +3419,7 @@ const Panels = {
   },
   newVines(n, d) {
     if (!d.vines || !G.settings.vines) { n.querySelector('.vback').innerHTML = ''; n.querySelector('.vfront').innerHTML = ''; return; }
+    if (G.xmas && typeof XL !== 'undefined') { n.querySelector('.vback').innerHTML = ''; n.querySelector('.vfront').innerHTML = XL.forPanel(d.w, d.h); return; }   // Christmas: light strings instead of vines
     const v = vinesFor(d.w, d.h);
     n.querySelector('.vback').innerHTML = v.back; n.querySelector('.vfront').innerHTML = v.front;
   },
@@ -3598,9 +3679,9 @@ const HUD = {
       ${tab('tab-base', 'blue', 'My Terrarium', 50, 'house', 'plot')}
       ${tab('tab-upg', 'green', 'Upgrades', 52, '', 'upgrades')}
 
-      ${hbtn('green', `<span class="dwmh">${CAL(128, { flip: 1 })}</span>` + T('Daily Rewards', { fs: 37 }), '', { cls: 'wide', id: 'btn-daily', attrs: 'data-open="daily"' })}
+      ${hbtn('green', `<span class="dwmh">${CAL(200)}</span>` + T('Daily Rewards', { fs: 37 }), '', { cls: 'wide', id: 'btn-daily', attrs: 'data-open="daily"' })}
       <div class="badge" id="badge-daily">${T('!', { fs: 34 })}</div>
-      ${skin('red', `<span class="wm rbxwm"></span>${IMG('pk/basket3d', 'width:128px;height:128px;margin:-14px 0 -10px', 'icon outl')}${T('Store', { fs: 40 })}`, { btn: 1, cls: 'hb tile', id: 'tile-store', attrs: 'data-open="store"' }).replace('<span class="wm rbxwm"></span>', '')}
+      ${skin('red', `<span class="wm rbxwm"></span>${IMG('pk/basket3d', 'width:128px;height:128px;margin:-4px 0 -20px', 'icon outl')}${T('Store', { fs: 40 })}`, { btn: 1, cls: 'hb tile', id: 'tile-store', attrs: 'data-open="store"' }).replace('<span class="wm rbxwm"></span>', '')}
       ${skin('blue', `${PK('book_guide', 150)}${T('Field\nGuide', { fs: 30, st: 'line-height:.98' })}`, { btn: 1, cls: 'hb tile', id: 'tile-guide', attrs: 'data-open="guide"' })}
       ${skin('purple', `${FI.rebirth(64)}${T('Rebirth', { fs: 42 })}`, { btn: 1, cls: 'hb wide', id: 'tile-reb', attrs: 'data-open="rebirth"' })}
 
@@ -4097,17 +4178,15 @@ const Incubators = {
     const rar = c.egg ? c.egg.rar : 'common', p = c.state === 'ready' ? 1 : c.state === 'incubating' ? 1 - c.left / c.total : 0;
     const art = c.state === 'empty' ? `<div class="inc-plus">${T('+', { fs: 64, tf: 'muted' })}</div>` : IMG(c.egg.icon, 'width:104px;height:104px', `icon lg ${c.state === 'ready' ? 'egg-ready' : 'egg-wob'}`);
     const name = c.state === 'empty' ? 'Empty Incubator' : c.egg.name;
-    const status = c.state === 'ready' ? T('Ready to hatch!', { fs: 21, tf: 'green' }) : c.state === 'incubating' ? T(Timers.fmtMS(c.left), { fs: 22, tf: 'cream', cls: 'inc-time' }) : T('Place an egg to start', { fs: 19, tf: 'muted' });
+    const status = c.state === 'ready' ? T('Ready to hatch!', { fs: 21, tf: 'green' }) : c.state === 'incubating' ? T(Timers.fmtMS(c.left), { fs: 22, tf: 'cream', cls: 'inc-time' }) : T('Ready for an egg', { fs: 19, tf: 'muted' });
     const btn = c.state === 'ready' ? skin('green', T('Hatch!', { fs: 34 }), { btn: 1, cls: 'incbtn pulse', attrs: `data-i="${i}"` })
       : c.state === 'incubating' ? skin('gold', `${rbxIcon(28)}${T('Skip  49', { fs: 28 })}`, { btn: 1, cls: 'incbtn', attrs: `data-i="${i}"` })
       : skin('blue', T('Add Egg', { fs: 30 }), { btn: 1, cls: 'incbtn', attrs: `data-i="${i}"` });
-    // round 19: a rectangular incubator card. Header strip (state colour) > warming chamber (heat glow, lamp rays, hex mesh, straw nest) > progress bar > button
-    const head = c.state === 'ready' ? 'green' : c.state === 'incubating' ? 'blue' : 'dark';
-    return `<div class="inc inc2 ${c.state}" data-slot="${i}" style="left:${552 + i * 285}px;--rc:${RCOL[rar]};--p:${p}"><div class="inc-card">
-      ${skin(head, `<div class="ih-dots"></div>${T(name, { fs: 24 })}`, { cls: 'inc-head' })}
-      <div class="inc-ch"><i class="ich-mesh"></i><i class="ich-glow"></i><i class="ich-rays"></i><i class="ich-lamp"></i><i class="ich-nest"></i><div class="inc-art">${art}</div><i class="ich-glass"></i>
-        ${c.state === 'incubating' ? '<i class="ich-heat"><b></b><b></b><b></b></i>' : ''}</div>
-      <div class="inc-bar"><i></i></div><div class="inc-st">${status}</div>${btn}</div><div class="inc-tail"></div></div>`;
+    // round 20: a landscape incubator card. Left: the egg inside the circular progress ring on a warm nest glow. Right: name, status, button.
+    return `<div class="inc inc3 ${c.state}" data-slot="${i}" style="left:${390 + i * 380}px;--rc:${RCOL[rar]};--p:${p}"><div class="inc-card">
+      <i class="i3-bg"></i><i class="i3-mesh"></i><i class="i3-shine"></i>
+      <div class="inc-ring"><i></i><b class="i3-glow"></b><div class="inc-art">${art}</div></div>
+      <div class="i3-r">${T(name, { fs: name.length > 12 ? 21 : 24, cls: 'l' })}<div class="inc-st">${status}</div>${btn}</div></div><div class="inc-tail"></div></div>`;
   },
   tick() {
     if (!this.node) return; let ch = false;
@@ -4423,20 +4502,22 @@ const DAYS = [
 const Daily = {
   state(d) { return G.daily.claimed.includes(d.n) ? 'claimed' : d.n <= G.daily.day ? 'ready' : 'locked'; },
   def: {
-    id: 'daily', color: 'blue', title: 'Daily Rewards', iconHTML: CAL(146), hud: 'btn-daily', headBg: `<span class="dwm2">${CAL(260, { flip: 1 })}</span>`,
+    id: 'daily', color: 'blue', title: 'Daily Rewards', iconHTML: CAL(146), hud: 'btn-daily',
     head: `<div class="streak">${IMG('voxel/Decor_Fern', 'width:46px;height:46px')}<span id="d-streak">${T('3 day streak', { fs: 28 })}</span></div>
            <div class="skin gold btn claimall" data-claimall="1"><i class="shine"></i><div class="content">${T('CLAIM ALL', { fs: 34 })}</div></div>`,
     build() { return '<div id="dgrid"></div>'; },
     init(n) {
       n.addEventListener('click', e => {
+        const ad = e.target.closest('[data-adv]'); if (ad) return Advent.claim(+ad.dataset.adv);
         const b = e.target.closest('[data-claim]'); if (b) return Daily.claim(+b.dataset.claim);
-        if (e.target.closest('[data-claimall]')) return Daily.claimAll();
+        if (e.target.closest('[data-claimall]')) return G.xmas ? Advent.claimAll() : Daily.claimAll();
       });
     },
     onOpen() { Daily.render(true); },
   },
   render(animate) {
-    const g = $('#dgrid'); if (!g) return;
+    if (G.xmas) return Advent.render(animate);   // Christmas: the 24-day Advent Calendar
+    const g = $('#dgrid'); if (!g) return; g.classList.toggle('advent', false);
     g.innerHTML = DAYS.map((d, i) => {
       const st = this.state(d), big = d.n === 7;
       const btn = st === 'claimed' ? skin('gray', T('CLAIMED', { fs: 32 }), { cls: 'dstat' }) : st === 'ready' ? skin('green', T('CLAIM', { fs: big ? 38 : 34 }), { btn: 1, cls: 'dstat pulse', attrs: `data-claim="${d.n}"` }) : skin('dark', `${IMG('pk/lock', 'width:30px;height:30px', 'icon plain')}${T(d.n === G.daily.day + 1 ? 'Tomorrow' : 'Day ' + d.n, { fs: 28, tf: d.n === G.daily.day + 1 ? 'gold' : 'cream' })}`, { cls: 'dstat dlock' });
@@ -4452,7 +4533,7 @@ const Daily = {
     if (!animate) g.querySelectorAll('.stg').forEach(e => { e.style.transition = 'none'; e.style.opacity = 1; e.style.transform = 'none'; });
     this.badge();
   },
-  badge() { const any = DAYS.some(d => this.state(d) === 'ready'); $('#badge-daily').classList.toggle('gone', !any); const g = $('#dgrid'); if (g) g.classList.toggle('has-ready', any); },
+  badge() { if (G.xmas) return Advent.badge(); const any = DAYS.some(d => this.state(d) === 'ready'); $('#badge-daily').classList.toggle('gone', !any); const g = $('#dgrid'); if (g) g.classList.toggle('has-ready', any); },
   claim(n, quiet) {
     const d = DAYS[n - 1]; if (this.state(d) !== 'ready') return;
     G.daily.claimed.push(n);
@@ -4509,7 +4590,7 @@ const Daily = {
     if (!ready.length) { Snd.error(); const b = $('.claimall'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); Notify.toast({ kind: 'info', title: 'Nothing to claim', sub: 'Come back tomorrow for your next reward', key: 'nodaily' }); return; }
     ready.forEach((d, i) => setTimeout(() => this.claim(d.n, true), i * 420 / S.speed));
   },
-  nextDay() { G.daily.day = Math.min(7, G.daily.day + 1); G.daily.streak++; setTimeout(() => Cal.sync(), 0); if (Panels.cur === 'daily') this.render(false); this.badge(); Notify.toast({ kind: 'gift', title: 'A new reward is ready!', sub: 'Day ' + G.daily.day + ' of your streak', key: 'newday' }); setT($('#d-streak .t') || document.createElement('i'), G.daily.streak + ' day streak'); },
+  nextDay() { if (G.xmas) { Advent.offset++; Advent.render(false); Notify.toast({ kind: 'gift', title: 'A new door is ready!', sub: 'Advent Calendar \u00b7 Day ' + Advent.today(), key: 'newday' }); return; } G.daily.day = Math.min(7, G.daily.day + 1); G.daily.streak++; setTimeout(() => Cal.sync(), 0); if (Panels.cur === 'daily') this.render(false); this.badge(); Notify.toast({ kind: 'gift', title: 'A new reward is ready!', sub: 'Day ' + G.daily.day + ' of your streak', key: 'newday' }); { const t = $('#d-streak .t'); if (t) setT(t, G.daily.streak + ' day streak'); } },
 };
 Panels.register(Daily.def);
 
@@ -4698,7 +4779,10 @@ const Edit = {
     if (this.tab === 'layers') {
       b.innerHTML = `<div class="yt"><div class="yt-h">${T('YOUR TANK', { fs: 22, tf: 'cream' })}${T('drag to reorder  \u00b7  top \u2191', { fs: 17, tf: 'muted' })}</div><div class="yt-stack">${Tank.layers.slice().reverse().map(id => { const it = TANK_ITEMS.layers.find(x => x[0] === id); return `<div class="yt-row" style="${LAYER_CSS[id]}" data-lr="${id}"><span class="yt-grip"></span>${T(it[1], { fs: 22 })}<span class="yt-x" data-rm="${id}">${T('\u2715', { fs: 18 })}</span></div>`; }).join('') || `<div class="yt-empty">${T('Drag a layer here', { fs: 22, tf: 'muted' })}</div>`}<div class="yt-ph"></div></div></div>
         <div class="egrid scroll">${TANK_ITEMS.layers.map(it => this.card(it, Tank.layers.includes(it[0]))).join('')}</div>`;
-    } else if (this.tab === 'tune') { FineTune.render(b); this.bindDrag(); return;
+    } else if (this.tab === 'tune') { FineTune.render(b);
+      // same entrance as the other tabs: each block of the Fine-Tune panel springs in, one after another
+      if (animate) b.querySelectorAll('.ft-panel > *, .ft-empty, .ft-chips > *').forEach((e, i) => { e.classList.add('rin'); e.style.animationDelay = (i * 45 / S.speed + 60 / S.speed) + 'ms'; });
+      this.bindDrag(); return;
     } else if (this.tab === 'backdrops') {
       b.innerHTML = `<div class="bdnow"><div class="bdnow-img">${sceneSVG(bdById(Tank.bd).pal)}</div><div class="bdn-t">${T('Equipped', { fs: 18, tf: 'muted', cls: 'l' })}${T(bdById(Tank.bd).name.replace(' Backdrop', ''), { fs: 28, cls: 'l' })}</div></div>
         <div class="egrid scroll bd">${BACKDROPS.map(bd => { const own = Tank.owned.has(bd.id), eq = Tank.bd === bd.id;
@@ -5222,21 +5306,22 @@ const Store = {
   luckItem(sparks) {
     const t = this.tierNow(), top = STORE.luck[STORE.luck.length - 1], cur = t || { from: top.to, to: top.to, price: 0, icon: top.icon, c1: top.c1, c2: top.c2 };
     const ladder = [1, ...STORE.luck.map(x => x.to)];
-    return { id: 'luck', title: t ? 'Server Luck!' : `Server Luck x${G.luck}!`, desc: t ? 'Everyone on the server gets it.' : 'The whole server is at full luck.', c1: cur.c1, c2: cur.c2, price: cur.price, fx: sparks || '<div class="sc-sparks"></div>', noGift: 1, maxed: !t,
+    return { perks: [['pk/person', 'Every player on the server'], ['pk/potion', 'Stacks with Luck Potions'], ['pk/star', 'Rarer hatches for everyone']], id: 'luck', title: t ? 'Server Luck!' : `Server Luck x${G.luck}!`, desc: t ? 'Everyone on the server gets it.' : 'The whole server is at full luck.', c1: cur.c1, c2: cur.c2, price: cur.price, fx: sparks || '<div class="sc-sparks"></div>', noGift: 1, maxed: !t,
       art: () => `<div class="sc-luck"><span class="lk-art"><i class="sc-rays"></i>${IMG(cur.icon, 'width:140px;height:140px', 'icon lg sc-spin')}</span><div class="sc-luck-t">${T(t ? `${t.from}x > ${t.to}x` : `x${G.luck}`, { fs: 46, tf: 'gold' })}${T('Lasts 15 minutes', { fs: 24, tf: 'cream' })}</div></div>` };
 
   },
   div: (label, id) => `<div class="sdiv stg" id="ssec-${id}"><i></i>${T(label, { fs: 30, tf: "cream" })}<i></i></div>`,
   wide(o, kind) {
     const old = o.old ? `<div class="sc-old">${rbxIcon(24)}${T(fmt(o.old), { fs: 26, tf: 'cream' })}</div>` : '';
-    return `<div class="sc wide rv ${kind || ''}" data-item="${o.id}" style="--c1:${o.c1};--c2:${o.c2}"><div class="sc-pat"></div><i class="sc-deco"><b style="--x:8%;--y:18%;--d:0s"></b><b style="--x:88%;--y:14%;--d:.7s"></b><b style="--x:72%;--y:72%;--d:1.4s"></b><b style="--x:22%;--y:78%;--d:2.1s"></b></i><i class="sc-shn"></i><i class="sc-bub"></i><div class="sc-glow"></div>${o.rays ? '<i class="sc-rays"></i>' : ''}${o.fx || ''}
+    return `<div class="sc wide rv ${kind || ''}" data-item="${o.id}" style="--c1:${o.c1};--c2:${o.c2}"><div class="sc-pat"></div><i class="sc-deco"><b style="--x:8%;--y:18%;--d:0s"></b><b style="--x:88%;--y:14%;--d:.7s"></b><b style="--x:72%;--y:72%;--d:1.4s"></b><b style="--x:22%;--y:78%;--d:2.1s"></b></i><i class="sc-shn"></i><div class="sc-glow"></div>${o.rays ? '<i class="sc-rays"></i>' : ''}${o.fx || ''}
       <div class="sc-l">${T(o.title, { fs: 44, cls: 'l' })}${o.timer ? stTimer(24) : ''}${T(o.desc, { fs: 20, tf: 'cream', cls: 'l' })}<div class="sc-art">${o.art()}</div>${o.mid ? `<div class="sc-mid">${o.mid()}</div>` : ''}</div>
+      ${o.perks ? `<div class="sc-perks">${o.perks.map(([ic, t]) => `<div class="sc-perk">${IMG(ic, 'width:30px;height:30px', 'icon')}${T(t, { fs: 19, cls: 'l' })}</div>`).join('')}</div>` : ''}
       <div class="sc-r">${o.tag ? `<div class="sc-tag">${T(o.tag, { fs: 26, tf: 'gold' })}</div>` : ''}${old}${this.buyRow(o.id, o.price, true, o.noGift, o.maxed)}</div><i class="shine"></i></div>`;
   },
   tile(o) {
     // potions: the liquid bubbles; Shillings: the stack floats
     const art = o.pk ? `<div class="sc-pot" style="--liq:${o.liq}">${IMG(POTV[o.pk], 'width:132px;height:132px', 'icon lg')}<b></b><b></b><b></b></div>` : IMG(o.art, 'width:132px;height:132px', 'icon lg sc-img');
-    return `<div class="sc sct rv" data-item="${o.id}" style="--c1:${o.c1};--c2:${o.c2}"><div class="sc-pat"></div><i class="sc-deco"><b style="--x:8%;--y:18%;--d:0s"></b><b style="--x:88%;--y:14%;--d:.7s"></b><b style="--x:72%;--y:72%;--d:1.4s"></b><b style="--x:22%;--y:78%;--d:2.1s"></b></i><i class="sc-shn"></i><i class="sc-bub"></i>
+    return `<div class="sc sct rv" data-item="${o.id}" style="--c1:${o.c1};--c2:${o.c2}"><div class="sc-pat"></div><i class="sc-deco"><b style="--x:8%;--y:18%;--d:0s"></b><b style="--x:88%;--y:14%;--d:.7s"></b><b style="--x:72%;--y:72%;--d:1.4s"></b><b style="--x:22%;--y:78%;--d:2.1s"></b></i><i class="sc-shn"></i>
       <div class="sc-top">${T(o.title, { fs: 32 })}${T(o.desc, { fs: 17, tf: 'cream' })}</div>
       <div class="sc-art"><div class="sc-glow"></div>${art}${o.badge ? `<div class="sc-badge">${T(o.badge, { fs: 30, tf: 'gold' })}</div>` : ''}</div>
       ${this.buyRow(o.id, o.price)}<i class="shine"></i></div>`;
@@ -5251,7 +5336,7 @@ const Store = {
       const bundle = { id: 'potpack', title: 'Potion Pack', desc: 'One of every potion.', tag: `SAVE ${Math.round((1 - bprice / sum) * 100)}%`, old: sum, price: bprice, c1: '#7fd8ff', c2: '#3a5ae8',
         art: () => `<div class="sc-trio">${STORE.potions.map(p => `<div class="sc-pot sm" style="--liq:${p.liq}">${IMG(POTV[p.pk], 'width:110px;height:110px', 'icon lg')}<b></b><b></b></div>`).join('')}</div>`,
         mid: () => `<div class="pk-list">${STORE.potions.map(p => `<div class="pk-row"><i style="background:${p.liq}"></i>${T('1x ' + p.title, { fs: 22, cls: 'l' })}<span>${rbxIcon(18)}${T(String(p.price), { fs: 20, tf: 'muted' })}</span></div>`).join('')}</div>` };
-      const starter = { id: 'starter', title: 'Starter Pack!', desc: '5 Fern Eggs, 50K Shillings and x2 Server Luck.', tag: 'BEST DEAL!', old: 99, price: 19, c1: '#c070ff', c2: '#5a22c8', timer: 1, fx: sparks,
+      const starter = { perks: [['voxel/Egg_Fern', 'x5 Fern Eggs'], ['pk/coin', '50K Shillings'], ['pk/clover', 'x2 Server Luck, 30 min']], id: 'starter', title: 'Starter Pack!', desc: '5 Fern Eggs, 50K Shillings and x2 Server Luck.', tag: 'BEST DEAL!', old: 99, price: 19, c1: '#c070ff', c2: '#5a22c8', timer: 1, fx: sparks,
         art: () => `<div class="sc-plus">${IMG('voxel/Egg_Fern', 'width:104px;height:104px', 'icon lg sc-bob')}${T('+', { fs: 54 })}${IMG('voxel/Shillings_Tier2', 'width:104px;height:104px', 'icon lg sc-bob')}${T('+', { fs: 54 })}${IMG('voxel/Clover_Tier1', 'width:96px;height:96px', 'icon lg sc-bob')}</div>` };
       const cash = D.cash.map(o => ({ id: 'cash' + o.amt, title: o.amt + ' Shillings', desc: o.bonus ? 'Bonus Shillings included' : 'A little head start', c1: '#ffe07a', c2: '#e8a01a', art: o.art, price: o.price, badge: o.bonus }));
       [luck, bundle, starter, ...D.potions, ...cash].forEach(o => S2.items[o.id] = o);
@@ -5669,14 +5754,14 @@ const Xmas = {
     this.on = !!on; G.xmas = this.on; $('#stage').classList.toggle('xmas', this.on);
     let g = $('#xgarland');
     if (this.on && !g) {
-      const bulbs = Array.from({ length: 22 }, (_, i) => { const x = 40 + i * 84, y = 22 + Math.sin(i * .9) * 6 + (i % 2) * 6;
-        return `<g class="xb" style="--d:${(i % 5) * .3}s"><rect x="${x - 3}" y="${y - 2}" width="6" height="6" rx="1" fill="#2f3b2f"/><ellipse cx="${x}" cy="${y + 10}" rx="7" ry="10" fill="${['#ff3b4e', '#ffd54a', '#4cd964', '#4cc9ff', '#ff7ae0'][i % 5]}"/><ellipse cx="${x - 2}" cy="${y + 6}" rx="2" ry="3.4" fill="#fff" opacity=".7"/></g>`; }).join('');
-      g = html(`<div id="xgarland"><svg viewBox="0 0 1920 60" width="1920" height="60"><path d="M0 14 ${Array.from({ length: 24 }, (_, i) => `Q${i * 84 + 42} ${36 + (i % 2) * 6} ${i * 84 + 84} 18`).join(' ')}" fill="none" stroke="#1f6b2e" stroke-width="7" stroke-linecap="round"/><path d="M0 14 ${Array.from({ length: 24 }, (_, i) => `Q${i * 84 + 42} ${36 + (i % 2) * 6} ${i * 84 + 84} 18`).join(' ')}" fill="none" stroke="#3fa64a" stroke-width="3" stroke-dasharray="6 8"/>${bulbs}</svg></div>`);
+      const pts = []; for (let x = -20; x <= 1940; x += 160) pts.push([x, 12]);
+      g = html(`<div id="xgarland"><svg viewBox="0 0 1920 70" width="1920" height="70" style="overflow:visible">${XL.string(pts, [0, 1], 80, 0)}</svg></div>`);
       $('#hud').appendChild(g);
     }
     if (g) g.classList.toggle('on', this.on);
     if (this.on) { FX.confetti(960, 120, ['#ff3b4e', '#3fbf5a', '#ffffff', '#ffd54a'], 40, 200, .8); Notify.toast({ kind: 'gift', title: 'Merry Christmas!', sub: 'Festive theme is on', icon: 'misc/cal31', key: 'xmas' }); }
     else Notify.toast({ kind: 'info', title: 'Festive theme off', sub: 'Back to the usual look', key: 'xmas' });
+    Advent.retitle(); if (Panels.cur) Panels.newVines(Panels.node(Panels.cur), Panels.defs[Panels.cur]);
     $$('[data-a="xmas"]').forEach(b => { b.classList.toggle('on', this.on); const t = b.querySelector('.t'); if (t) setT(t, this.on ? 'Turn off' : 'Turn on'); });
   },
 };
@@ -5685,7 +5770,7 @@ const Xmas = {
 // A thin CSS-3D book sits on the HUD Field Guide tile; X / Y / Z sliders rotate it (Blender-style: X = pitch, Y = spin, Z = tilt).
 // "Copy" puts the values on the clipboard so they can be sent back and baked into the real icon.
 const BookTest = {
-  rx: 26, ry: -26, rz: 0, el: null,
+  rx: 32, ry: -32, rz: 13, el: null,
   html() {
     const s = (ax, v) => `<div class="bt-row"><b class="bt-ax ${ax}">${ax.toUpperCase()}</b><input type="range" min="-180" max="180" step="1" value="${v}" data-bt="${ax}"><span class="bt-v" id="bt-${ax}">${v}°</span></div>`;
     return `<div class="bt">${s('x', this.rx)}${s('y', this.ry)}${s('z', this.rz)}
@@ -5714,7 +5799,7 @@ const BookTest = {
   save() { try { localStorage.setItem('bt-angle', JSON.stringify([this.rx, this.ry, this.rz])); } catch (e) { }
     Notify.toast({ kind: 'ok', title: 'Book angle saved', sub: `X ${this.rx}  Y ${this.ry}  Z ${this.rz}`, key: 'btsave' }); },
   load() { try { const v = JSON.parse(localStorage.getItem('bt-angle') || 'null'); if (Array.isArray(v) && v.length === 3) { [this.rx, this.ry, this.rz] = v.map(Number); this.applyIcon(); const w = () => $('#tile-guide .pk') ? this.applyIcon() : setTimeout(w, 200); w(); } } catch (e) { } },
-  reset() { this.rx = 26; this.ry = -26; this.rz = 0; this.applyIcon(); try { localStorage.removeItem('bt-angle'); } catch (e) { } $$('[data-bt]').forEach(i => { i.value = this['r' + i.dataset.bt]; $('#bt-' + i.dataset.bt).textContent = i.value + '°'; }); this.apply(); },
+  reset() { this.rx = 32; this.ry = -32; this.rz = 13; this.applyIcon(); try { localStorage.removeItem('bt-angle'); } catch (e) { } $$('[data-bt]').forEach(i => { i.value = this['r' + i.dataset.bt]; $('#bt-' + i.dataset.bt).textContent = i.value + '°'; }); this.apply(); },
   copy() { const t = `Field Guide book angle: X ${this.rx}, Y ${this.ry}, Z ${this.rz}`; try { navigator.clipboard.writeText(t); } catch (e) { }
     Notify.toast({ kind: 'ok', title: 'Values copied', sub: t, key: 'btcopy' }); },
 };
@@ -5738,6 +5823,136 @@ const UISnow = {
   },
 };
 setTimeout(() => { UISnow.init(); BookTest.load(); }, 0);
+
+// ---- Christmas light strings (replace the vines while Christmas is on) and holly ----
+const XL = {
+  cols: [['#ff4a5a', '#b3101f'], ['#5fe06a', '#1f8a2c'], ['#4cb4ff', '#1b5fc4'], ['#ffd34a', '#d08a10'], ['#ff8ad0', '#c2307e']],
+  uid: 0,
+  // one C9 bulb: glow, socket, glass with a gradient and a highlight. (x, y) = where it hangs on the wire, ang = direction it points
+  bulb(x, y, ang, k) {
+    const [c, d] = this.cols[k % this.cols.length], id = 'xg' + (this.uid++);
+    return `<g class="xbl t${k % 4}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(1)})">
+      <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${d}"/><stop offset=".45" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></linearGradient></defs>
+      <circle class="xglow" cx="0" cy="19" r="22" fill="${c}" opacity=".35"/>
+      <path d="M0 6 C9 9 10 22 6 30 C4 34 -4 34 -6 30 C-10 22 -9 9 0 6Z" fill="url(#${id})" stroke="#10151f" stroke-width="2.4"/>
+      <ellipse cx="-2.6" cy="15" rx="2" ry="5.5" fill="#fff" opacity=".65"/>
+      <rect x="-5" y="-1" width="10" height="9" rx="2" fill="#1d4a24" stroke="#10151f" stroke-width="2"/><rect x="-3.5" y=".5" width="3" height="6" rx="1" fill="#3f8a46"/></g>`;
+  },
+  // twisted wire along a polyline of points, sagging between them; bulbs hang off it pointing outward
+  string(pts, out, gap = 58, k0 = 0) {
+    let d = `M${pts[0][0]} ${pts[0][1]}`, bulbs = '', k = k0;
+    const sag = 12;
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], mx = (x0 + x1) / 2 + out[0] * sag, my = (y0 + y1) / 2 + out[1] * sag;
+      d += ` Q${mx.toFixed(1)} ${my.toFixed(1)} ${x1} ${y1}`;
+      const len = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.round(len / gap));
+      for (let j = 0; j < n; j++) { const t = (j + .5) / n, u = 1 - t;
+        const x = u * u * x0 + 2 * u * t * mx + t * t * x1, y = u * u * y0 + 2 * u * t * my + t * t * y1;
+        const ang = Math.atan2(out[1], out[0]) * 180 / Math.PI - 90 + (k % 2 ? 14 : -14);
+        bulbs += this.bulb(x, y, ang, k++); }
+    }
+    return `<path d="${d}" fill="none" stroke="#10151f" stroke-width="7" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#3d8a44" stroke-width="4.5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#9be07a" stroke-width="1.8" stroke-dasharray="6 6" stroke-linecap="round"/>${bulbs}`;
+  },
+  // a clean holly cluster: three spiky leaves with a midrib, three glossy berries
+  holly(x, y, sc = 1, rot = 0) {
+    const leaf = (a, l = 46) => { const w = 15, P = [[0, 0]];
+      [[.18, 1], [.34, .62], [.5, 1], [.66, .62], [.82, 1]].forEach(([t, k]) => P.push([t * l, -w * k]));
+      P.push([l, 0]); [[.82, 1], [.66, .62], [.5, 1], [.34, .62], [.18, 1]].forEach(([t, k]) => P.push([t * l, w * k]));
+      const id = 'hl' + (this.uid++);
+      return `<g transform="rotate(${a})"><defs><linearGradient id="${id}" x1="0" y1="-1" x2="0" y2="1"><stop offset="0" stop-color="#5fd06a"/><stop offset=".55" stop-color="#2e9a3e"/><stop offset="1" stop-color="#1d6e2a"/></linearGradient></defs>
+        <path d="M${P.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L')}Z" fill="url(#${id})" stroke="#10151f" stroke-width="2.6" stroke-linejoin="round"/>
+        <path d="M3 0 Q${l * .5} -2 ${l - 5} 0" fill="none" stroke="#a6ee8a" stroke-width="2" stroke-linecap="round" opacity=".8"/></g>`; };
+    const berry = (bx, by) => `<circle cx="${bx}" cy="${by}" r="7.5" fill="#d81a2b" stroke="#10151f" stroke-width="2.4"/><circle cx="${bx - 2.4}" cy="${by - 2.6}" r="2.4" fill="#fff" opacity=".8"/><circle cx="${bx + 2}" cy="${by + 2.4}" r="1.2" fill="#6e0a14"/>`;
+    return `<g class="xholly" transform="translate(${x} ${y}) rotate(${rot}) scale(${sc})">${leaf(-150)}${leaf(-30)}${leaf(80, 40)}${berry(-6, -4)}${berry(7, -6)}${berry(0, 7)}</g>`;
+  },
+  // lights for one window (w x h): along the top edge and down both sides, holly on the top corners
+  forPanel(w, h) {
+    const top = [], left = [], right = [], side = Math.min(h * .62, 420);
+    for (let x = 40; x <= w - 40; x += 150) top.push([x, 2]); if (top[top.length - 1][0] < w - 40) top.push([w - 40, 2]);
+    for (let y = 40; y <= side; y += 130) { left.push([-2, y]); right.push([w + 2, y]); }
+    const svg = this.string(top, [0, -1], 62, 0) + this.string(left, [-1, 0], 64, 1) + this.string(right, [1, 0], 64, 3) + this.holly(18, 6, .9, -20) + this.holly(w - 18, 6, .9, 200);
+    return `<svg class="wv xlts" style="left:0;top:0;overflow:visible" width="${w}" height="${h}">${svg}</svg>`;
+  },
+  // a holly cluster as an image (calendar decoration)
+  hollyURI() { return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -50 120 100">${this.holly(0, 0, 1.1, -10)}</svg>`); },
+};
+document.documentElement.style.setProperty('--holly', `url("${XL.hollyURI()}")`);
+
+/* ---- js/22_advent.js ---- */
+'use strict';
+// ====================================================================================================
+// ADVENT CALENDAR (round 20): when the Christmas theme is on, Daily Rewards becomes a 24-day Advent Calendar.
+// Every day is a wrapped door; what is behind an unopened door stays HIDDEN until it is claimed.
+// Days up to today's date can be opened (missed days can still be caught up); later days stay shut.
+// Roblox: 24 entries in a ModuleScript, claimed days saved per player, "today" from os.date("*t").day in December.
+// ====================================================================================================
+const advEgg = id => { const e = EGGS.find(x => x.id === id); return { kind: 'egg', egg: id, icon: e.icon, name: e.name }; };
+const advCash = n => ({ kind: 'cash', amt: n, icon: n >= 50000 ? 'pk/coins3' : n >= 10000 ? 'pk/coins2' : 'pk/coins1', name: fmt(n) + ' Shillings' });
+const ADVENT = [
+  advCash(1000), advEgg('moss'), { kind: 'potion', icon: 'pk/potion', name: 'Luck Potion' }, advCash(5000), advEgg('pebble'), { kind: 'potion', icon: 'pk/potion_blue', name: 'Shilling Potion' },
+  { kind: 'luck', mult: 2, icon: 'pk/clover', name: 'Server Luck x2' }, advCash(10000), advEgg('fern'), { kind: 'potion', icon: 'pk/potion_purple', name: 'Hatch Potion' }, advCash(25000), advEgg('amber'),
+  { kind: 'potion', icon: 'pk/potion', name: '2x Luck Potion' }, advCash(50000), advEgg('dusk'), { kind: 'luck', mult: 3, icon: 'pk/clover2', name: 'Server Luck x3' }, advCash(75000), advEgg('canopy'),
+  { kind: 'gift', icon: 'pk/gift', name: 'Mystery Gift' }, advCash(100000), { kind: 'potion', icon: 'pk/potion_blue', name: '2x Shilling Potion' }, advCash(250000), { kind: 'luck', mult: 4, icon: 'pk/clover3', name: 'Rainbow Luck x4' },
+  advEgg('primordial'),
+].map((r, i) => ({ ...r, n: i + 1 }));
+
+const Advent = {
+  claimed: new Set(), offset: 0,
+  today() { return Math.max(1, Math.min(24, new Date().getDate() + this.offset)); },
+  state(n) { return this.claimed.has(n) ? 'open' : n <= this.today() ? 'ready' : 'shut'; },
+  anyReady() { return ADVENT.some(d => this.state(d.n) === 'ready'); },
+  door(d) {
+    const st = this.state(d.n), big = d.n === 24;
+    const inside = st === 'open' ? `<div class="adv-in">${IMG(d.icon, '', 'icon')}${T(d.name, { fs: 15, cls: 'adv-nm' })}</div>`
+      : `<div class="adv-in hid">${T('?', { fs: 54, tf: 'muted' })}</div>`;
+    return `<div class="adv ${st} ${big ? 'big' : ''} ${d.n % 2 ? 'r' : 'g'} stg" data-n="${d.n}" style="--i:${d.n - 1}" ${st === 'ready' ? `data-adv="${d.n}"` : ''}>
+      ${inside}
+      <div class="adv-door"><i class="adv-rib v"></i><i class="adv-rib h"></i><i class="adv-bow"></i><div class="adv-num">${T(String(d.n), { fs: big ? 52 : 40, tf: big ? 'gold' : 'white' })}</div>
+        ${st === 'ready' ? `<div class="adv-tap">${T('OPEN!', { fs: 18, tf: 'yellow' })}</div>` : st === 'shut' ? `<div class="adv-lock">${PK('lock', 22)}</div>` : ''}</div></div>`;
+  },
+  render(animate) {
+    const g = $('#dgrid'); if (!g) return;
+    g.classList.add('advent'); g.innerHTML = `<div class="adv-grid">${ADVENT.map(d => this.door(d)).join('')}</div>`;
+    if (!animate) g.querySelectorAll('.stg').forEach(e => { e.style.transition = 'none'; e.style.opacity = 1; e.style.transform = 'none'; });
+    { const t = $('#d-streak .t'); if (t) setT(t, `Day ${this.today()} of 24`); }
+    this.badge();
+  },
+  badge() { const any = this.anyReady(); $('#badge-daily')?.classList.toggle('gone', !any); },
+  claim(n, quiet) {
+    if (this.state(n) !== 'ready') return; this.claimed.add(n);
+    const d = ADVENT[n - 1], el = $(`.adv[data-n="${n}"]`); if (!el) { this.apply(d); return; }
+    el.removeAttribute('data-adv'); el.classList.remove('ready'); el.classList.add('opening');
+    el.querySelector('.adv-in').outerHTML = `<div class="adv-in">${IMG(d.icon, '', 'icon')}${T(d.name, { fs: 15, cls: 'adv-nm' })}</div>`;
+    el.querySelector('.adv-tap')?.remove(); Snd.claim();
+    const [x, y] = centerOf(el);
+    setTimeout(() => { el.classList.add('open'); FX.sparkle(x, y, 10, ['#ffffff', '#ffd54a', '#ff6a78', '#6fe07a']); FX.ring(x, y, '#fff3a0', 120);
+      if (n === 24) { FX.confetti(x, y, ['#ff3b4e', '#3fbf5a', '#ffd54a', '#ffffff'], 60, 360, 1.1); if (G.settings.shake) Notify.shakeScreen(6, 360); }
+      const target = d.kind === 'cash' ? $('#money') : d.kind === 'egg' ? $('#tile-eggs') : $('#events');
+      if (!quiet || n === 24) Fly.to(d.kind === 'cash' ? 'coin' : d.icon, x, y, target, { n: d.kind === 'cash' ? 5 : 1, size: 70, onArrive: (i) => { if (d.kind !== 'cash' || i === 4) this.apply(d); } });
+      else this.apply(d);
+      this.badge(); }, 380 / S.speed);
+  },
+  claimAll() {
+    const ready = ADVENT.filter(d => this.state(d.n) === 'ready');
+    if (!ready.length) { Snd.error(); Notify.toast({ kind: 'info', title: 'Nothing to open', sub: 'Come back tomorrow for the next door', key: 'noadv' }); return; }
+    ready.forEach((d, i) => setTimeout(() => this.claim(d.n, true), i * 260 / S.speed));
+  },
+  apply(d) {
+    if (d.kind === 'cash') Cash.add(d.amt);
+    else if (d.kind === 'egg') { G.eggs[d.egg] = (G.eggs[d.egg] || 0) + 1; Notify.eggArrive && Notify.eggArrive(); }
+    else if (d.kind === 'luck') { G.events = true; Notify.event({ icon: 'voxel/Clover_Tier1', title: d.name + '!', sub: 'Advent gift · 10 minutes', c: 'green' }); return; }
+    Notify.toast({ kind: 'gift', title: d.name, sub: `Advent Calendar · Day ${d.n}`, icon: d.icon, key: 'adv' + d.n });
+  },
+  // Christmas on/off: rename Daily Rewards <-> Advent Calendar everywhere and redraw if it is open
+  retitle() {
+    const on = G.xmas, title = on ? 'Advent Calendar' : 'Daily Rewards';
+    const ht = $('#p-daily .phead .ttl .t'); if (ht) setT(ht, title);
+    const hb = $('#btn-daily .content > .t'); if (hb) setT(hb, title);
+    Panels.defs.daily.title = title;
+    if (!on) { $('#dgrid')?.classList.remove('advent'); { const t = $('#d-streak .t'); if (t) setT(t, G.daily.streak + ' day streak'); } }
+    if (Panels.cur === 'daily') Daily.render(true); else if (on) this.badge(); else Daily.badge();
+  },
+};
 
 /* ---- js/90_sidebar.js ---- */
 'use strict';

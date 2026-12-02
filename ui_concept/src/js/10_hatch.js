@@ -365,17 +365,15 @@ const Incubators = {
     const rar = c.egg ? c.egg.rar : 'common', p = c.state === 'ready' ? 1 : c.state === 'incubating' ? 1 - c.left / c.total : 0;
     const art = c.state === 'empty' ? `<div class="inc-plus">${T('+', { fs: 64, tf: 'muted' })}</div>` : IMG(c.egg.icon, 'width:104px;height:104px', `icon lg ${c.state === 'ready' ? 'egg-ready' : 'egg-wob'}`);
     const name = c.state === 'empty' ? 'Empty Incubator' : c.egg.name;
-    const status = c.state === 'ready' ? T('Ready to hatch!', { fs: 21, tf: 'green' }) : c.state === 'incubating' ? T(Timers.fmtMS(c.left), { fs: 22, tf: 'cream', cls: 'inc-time' }) : T('Place an egg to start', { fs: 19, tf: 'muted' });
+    const status = c.state === 'ready' ? T('Ready to hatch!', { fs: 21, tf: 'green' }) : c.state === 'incubating' ? T(Timers.fmtMS(c.left), { fs: 22, tf: 'cream', cls: 'inc-time' }) : T('Ready for an egg', { fs: 19, tf: 'muted' });
     const btn = c.state === 'ready' ? skin('green', T('Hatch!', { fs: 34 }), { btn: 1, cls: 'incbtn pulse', attrs: `data-i="${i}"` })
       : c.state === 'incubating' ? skin('gold', `${rbxIcon(28)}${T('Skip  49', { fs: 28 })}`, { btn: 1, cls: 'incbtn', attrs: `data-i="${i}"` })
       : skin('blue', T('Add Egg', { fs: 30 }), { btn: 1, cls: 'incbtn', attrs: `data-i="${i}"` });
-    // round 19: a rectangular incubator card. Header strip (state colour) > warming chamber (heat glow, lamp rays, hex mesh, straw nest) > progress bar > button
-    const head = c.state === 'ready' ? 'green' : c.state === 'incubating' ? 'blue' : 'dark';
-    return `<div class="inc inc2 ${c.state}" data-slot="${i}" style="left:${552 + i * 285}px;--rc:${RCOL[rar]};--p:${p}"><div class="inc-card">
-      ${skin(head, `<div class="ih-dots"></div>${T(name, { fs: 24 })}`, { cls: 'inc-head' })}
-      <div class="inc-ch"><i class="ich-mesh"></i><i class="ich-glow"></i><i class="ich-rays"></i><i class="ich-lamp"></i><i class="ich-nest"></i><div class="inc-art">${art}</div><i class="ich-glass"></i>
-        ${c.state === 'incubating' ? '<i class="ich-heat"><b></b><b></b><b></b></i>' : ''}</div>
-      <div class="inc-bar"><i></i></div><div class="inc-st">${status}</div>${btn}</div><div class="inc-tail"></div></div>`;
+    // round 20: a landscape incubator card. Left: the egg inside the circular progress ring on a warm nest glow. Right: name, status, button.
+    return `<div class="inc inc3 ${c.state}" data-slot="${i}" style="left:${390 + i * 380}px;--rc:${RCOL[rar]};--p:${p}"><div class="inc-card">
+      <i class="i3-bg"></i><i class="i3-mesh"></i><i class="i3-shine"></i>
+      <div class="inc-ring"><i></i><b class="i3-glow"></b><div class="inc-art">${art}</div></div>
+      <div class="i3-r">${T(name, { fs: name.length > 12 ? 21 : 24, cls: 'l' })}<div class="inc-st">${status}</div>${btn}</div></div><div class="inc-tail"></div></div>`;
   },
   tick() {
     if (!this.node) return; let ch = false;

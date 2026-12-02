@@ -182,7 +182,10 @@ const Edit = {
     if (this.tab === 'layers') {
       b.innerHTML = `<div class="yt"><div class="yt-h">${T('YOUR TANK', { fs: 22, tf: 'cream' })}${T('drag to reorder  \u00b7  top \u2191', { fs: 17, tf: 'muted' })}</div><div class="yt-stack">${Tank.layers.slice().reverse().map(id => { const it = TANK_ITEMS.layers.find(x => x[0] === id); return `<div class="yt-row" style="${LAYER_CSS[id]}" data-lr="${id}"><span class="yt-grip"></span>${T(it[1], { fs: 22 })}<span class="yt-x" data-rm="${id}">${T('\u2715', { fs: 18 })}</span></div>`; }).join('') || `<div class="yt-empty">${T('Drag a layer here', { fs: 22, tf: 'muted' })}</div>`}<div class="yt-ph"></div></div></div>
         <div class="egrid scroll">${TANK_ITEMS.layers.map(it => this.card(it, Tank.layers.includes(it[0]))).join('')}</div>`;
-    } else if (this.tab === 'tune') { FineTune.render(b); this.bindDrag(); return;
+    } else if (this.tab === 'tune') { FineTune.render(b);
+      // same entrance as the other tabs: each block of the Fine-Tune panel springs in, one after another
+      if (animate) b.querySelectorAll('.ft-panel > *, .ft-empty, .ft-chips > *').forEach((e, i) => { e.classList.add('rin'); e.style.animationDelay = (i * 45 / S.speed + 60 / S.speed) + 'ms'; });
+      this.bindDrag(); return;
     } else if (this.tab === 'backdrops') {
       b.innerHTML = `<div class="bdnow"><div class="bdnow-img">${sceneSVG(bdById(Tank.bd).pal)}</div><div class="bdn-t">${T('Equipped', { fs: 18, tf: 'muted', cls: 'l' })}${T(bdById(Tank.bd).name.replace(' Backdrop', ''), { fs: 28, cls: 'l' })}</div></div>
         <div class="egrid scroll bd">${BACKDROPS.map(bd => { const own = Tank.owned.has(bd.id), eq = Tank.bd === bd.id;

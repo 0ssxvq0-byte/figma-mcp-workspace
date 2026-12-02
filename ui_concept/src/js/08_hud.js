@@ -50,9 +50,9 @@ const HUD = {
       ${tab('tab-base', 'blue', 'My Terrarium', 50, 'house', 'plot')}
       ${tab('tab-upg', 'green', 'Upgrades', 52, '', 'upgrades')}
 
-      ${hbtn('green', `<span class="dwmh">${CAL(128, { flip: 1 })}</span>` + T('Daily Rewards', { fs: 37 }), '', { cls: 'wide', id: 'btn-daily', attrs: 'data-open="daily"' })}
+      ${hbtn('green', `<span class="dwmh">${CAL(200)}</span>` + T('Daily Rewards', { fs: 37 }), '', { cls: 'wide', id: 'btn-daily', attrs: 'data-open="daily"' })}
       <div class="badge" id="badge-daily">${T('!', { fs: 34 })}</div>
-      ${skin('red', `<span class="wm rbxwm"></span>${IMG('pk/basket3d', 'width:128px;height:128px;margin:-14px 0 -10px', 'icon outl')}${T('Store', { fs: 40 })}`, { btn: 1, cls: 'hb tile', id: 'tile-store', attrs: 'data-open="store"' }).replace('<span class="wm rbxwm"></span>', '')}
+      ${skin('red', `<span class="wm rbxwm"></span>${IMG('pk/basket3d', 'width:128px;height:128px;margin:-4px 0 -20px', 'icon outl')}${T('Store', { fs: 40 })}`, { btn: 1, cls: 'hb tile', id: 'tile-store', attrs: 'data-open="store"' }).replace('<span class="wm rbxwm"></span>', '')}
       ${skin('blue', `${PK('book_guide', 150)}${T('Field\nGuide', { fs: 30, st: 'line-height:.98' })}`, { btn: 1, cls: 'hb tile', id: 'tile-guide', attrs: 'data-open="guide"' })}
       ${skin('purple', `${FI.rebirth(64)}${T('Rebirth', { fs: 42 })}`, { btn: 1, cls: 'hb wide', id: 'tile-reb', attrs: 'data-open="rebirth"' })}
 

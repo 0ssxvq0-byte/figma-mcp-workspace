@@ -224,3 +224,27 @@
 .inc2 .inc-st { height: 24px; }
 .inc2 .incbtn { width: 232px !important; }
 .inc2 .inc-tail { background: #122219; }
+
+/* ---- round 20: landscape incubator cards (egg + circular timer on the left, info on the right) ---- */
+.inc.inc3 { width: 360px; }
+.inc3 .inc-card { height: 158px; padding: 0 14px 0 12px; flex-direction: row; align-items: center; gap: 14px; border-radius: 14px; overflow: hidden;
+  background: linear-gradient(180deg, #22392a, #132219); }
+.i3-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(circle at 76px 50%, color-mix(in srgb, var(--rc) 45%, #ffb24a) 0, transparent 95px), linear-gradient(100deg, rgba(255,190,90,.10), transparent 45%); }
+.inc3.ready .i3-bg { background: radial-gradient(circle at 76px 50%, rgba(190,255,90,.55) 0, transparent 100px), linear-gradient(100deg, rgba(184,248,46,.12), transparent 45%); }
+.inc3.empty .i3-bg { background: radial-gradient(circle at 76px 50%, rgba(255,255,255,.08) 0, transparent 95px); }
+.i3-mesh { position: absolute; inset: 0; z-index: 0; opacity: .08; pointer-events: none; background: radial-gradient(circle at 50% 50%, transparent 6px, #fff 6.5px, transparent 7.5px) 0 0 / 18px 16px, radial-gradient(circle at 50% 50%, transparent 6px, #fff 6.5px, transparent 7.5px) 9px 8px / 18px 16px; }
+.i3-shine { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(180deg, rgba(255,255,255,.10), transparent 30%), linear-gradient(0deg, rgba(0,0,0,.25), transparent 35%); }
+.inc3 .inc-ring { width: 132px; height: 132px; margin: 0; z-index: 1; }
+.inc3 .i3-glow { position: absolute; inset: 14px; border-radius: 50%; background: radial-gradient(circle, rgba(255,240,200,.28), transparent 70%); animation: ichg calc(2.4s / var(--spd)) ease-in-out infinite; }
+.inc3 .inc-art { position: absolute; inset: 12px; z-index: 2; }
+.inc3 .inc-art .icon { width: 96px !important; height: 96px !important; filter: drop-shadow(0 5px 0 rgba(0,0,0,.3)); }
+.i3-r { position: relative; z-index: 1; flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.i3-r .t { max-width: 100%; }
+.inc3 .inc-st { height: 26px; }
+.inc3 .incbtn { width: 100% !important; height: 50px; margin-top: 0; }
+.inc3 .inc-tail { background: #142419; }
+.inc.inc3 .inc-card { width: 360px; box-sizing: border-box; }
+.i3-r { overflow: hidden; padding: 4px 2px; }
+.i3-r > .t { white-space: nowrap; }
+.inc3 .incbtn .content { gap: 6px; padding: 0 6px; }

@@ -31,6 +31,7 @@ const Panels = {
   },
   newVines(n, d) {
     if (!d.vines || !G.settings.vines) { n.querySelector('.vback').innerHTML = ''; n.querySelector('.vfront').innerHTML = ''; return; }
+    if (G.xmas && typeof XL !== 'undefined') { n.querySelector('.vback').innerHTML = ''; n.querySelector('.vfront').innerHTML = XL.forPanel(d.w, d.h); return; }   // Christmas: light strings instead of vines
     const v = vinesFor(d.w, d.h);
     n.querySelector('.vback').innerHTML = v.back; n.querySelector('.vfront').innerHTML = v.front;
   },

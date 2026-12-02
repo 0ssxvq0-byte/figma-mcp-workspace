@@ -57,21 +57,22 @@ const Store = {
   luckItem(sparks) {
     const t = this.tierNow(), top = STORE.luck[STORE.luck.length - 1], cur = t || { from: top.to, to: top.to, price: 0, icon: top.icon, c1: top.c1, c2: top.c2 };
     const ladder = [1, ...STORE.luck.map(x => x.to)];
-    return { id: 'luck', title: t ? 'Server Luck!' : `Server Luck x${G.luck}!`, desc: t ? 'Everyone on the server gets it.' : 'The whole server is at full luck.', c1: cur.c1, c2: cur.c2, price: cur.price, fx: sparks || '<div class="sc-sparks"></div>', noGift: 1, maxed: !t,
+    return { perks: [['pk/person', 'Every player on the server'], ['pk/potion', 'Stacks with Luck Potions'], ['pk/star', 'Rarer hatches for everyone']], id: 'luck', title: t ? 'Server Luck!' : `Server Luck x${G.luck}!`, desc: t ? 'Everyone on the server gets it.' : 'The whole server is at full luck.', c1: cur.c1, c2: cur.c2, price: cur.price, fx: sparks || '<div class="sc-sparks"></div>', noGift: 1, maxed: !t,
       art: () => `<div class="sc-luck"><span class="lk-art"><i class="sc-rays"></i>${IMG(cur.icon, 'width:140px;height:140px', 'icon lg sc-spin')}</span><div class="sc-luck-t">${T(t ? `${t.from}x > ${t.to}x` : `x${G.luck}`, { fs: 46, tf: 'gold' })}${T('Lasts 15 minutes', { fs: 24, tf: 'cream' })}</div></div>` };
 
   },
   div: (label, id) => `<div class="sdiv stg" id="ssec-${id}"><i></i>${T(label, { fs: 30, tf: "cream" })}<i></i></div>`,
   wide(o, kind) {
     const old = o.old ? `<div class="sc-old">${rbxIcon(24)}${T(fmt(o.old), { fs: 26, tf: 'cream' })}</div>` : '';
-    return `<div class="sc wide rv ${kind || ''}" data-item="${o.id}" style="--c1:${o.c1};--c2:${o.c2}"><div class="sc-pat"></div><i class="sc-deco"><b style="--x:8%;--y:18%;--d:0s"></b><b style="--x:88%;--y:14%;--d:.7s"></b><b style="--x:72%;--y:72%;--d:1.4s"></b><b style="--x:22%;--y:78%;--d:2.1s"></b></i><i class="sc-shn"></i><i class="sc-bub"></i><div class="sc-glow"></div>${o.rays ? '<i class="sc-rays"></i>' : ''}${o.fx || ''}
+    return `<div class="sc wide rv ${kind || ''}" data-item="${o.id}" style="--c1:${o.c1};--c2:${o.c2}"><div class="sc-pat"></div><i class="sc-deco"><b style="--x:8%;--y:18%;--d:0s"></b><b style="--x:88%;--y:14%;--d:.7s"></b><b style="--x:72%;--y:72%;--d:1.4s"></b><b style="--x:22%;--y:78%;--d:2.1s"></b></i><i class="sc-shn"></i><div class="sc-glow"></div>${o.rays ? '<i class="sc-rays"></i>' : ''}${o.fx || ''}
       <div class="sc-l">${T(o.title, { fs: 44, cls: 'l' })}${o.timer ? stTimer(24) : ''}${T(o.desc, { fs: 20, tf: 'cream', cls: 'l' })}<div class="sc-art">${o.art()}</div>${o.mid ? `<div class="sc-mid">${o.mid()}</div>` : ''}</div>
+      ${o.perks ? `<div class="sc-perks">${o.perks.map(([ic, t]) => `<div class="sc-perk">${IMG(ic, 'width:30px;height:30px', 'icon')}${T(t, { fs: 19, cls: 'l' })}</div>`).join('')}</div>` : ''}
       <div class="sc-r">${o.tag ? `<div class="sc-tag">${T(o.tag, { fs: 26, tf: 'gold' })}</div>` : ''}${old}${this.buyRow(o.id, o.price, true, o.noGift, o.maxed)}</div><i class="shine"></i></div>`;
   },
   tile(o) {
     // potions: the liquid bubbles; Shillings: the stack floats
     const art = o.pk ? `<div class="sc-pot" style="--liq:${o.liq}">${IMG(POTV[o.pk], 'width:132px;height:132px', 'icon lg')}<b></b><b></b><b></b></div>` : IMG(o.art, 'width:132px;height:132px', 'icon lg sc-img');
-    return `<div class="sc sct rv" data-item="${o.id}" style="--c1:${o.c1};--c2:${o.c2}"><div class="sc-pat"></div><i class="sc-deco"><b style="--x:8%;--y:18%;--d:0s"></b><b style="--x:88%;--y:14%;--d:.7s"></b><b style="--x:72%;--y:72%;--d:1.4s"></b><b style="--x:22%;--y:78%;--d:2.1s"></b></i><i class="sc-shn"></i><i class="sc-bub"></i>
+    return `<div class="sc sct rv" data-item="${o.id}" style="--c1:${o.c1};--c2:${o.c2}"><div class="sc-pat"></div><i class="sc-deco"><b style="--x:8%;--y:18%;--d:0s"></b><b style="--x:88%;--y:14%;--d:.7s"></b><b style="--x:72%;--y:72%;--d:1.4s"></b><b style="--x:22%;--y:78%;--d:2.1s"></b></i><i class="sc-shn"></i>
       <div class="sc-top">${T(o.title, { fs: 32 })}${T(o.desc, { fs: 17, tf: 'cream' })}</div>
       <div class="sc-art"><div class="sc-glow"></div>${art}${o.badge ? `<div class="sc-badge">${T(o.badge, { fs: 30, tf: 'gold' })}</div>` : ''}</div>
       ${this.buyRow(o.id, o.price)}<i class="shine"></i></div>`;
@@ -86,7 +87,7 @@ const Store = {
       const bundle = { id: 'potpack', title: 'Potion Pack', desc: 'One of every potion.', tag: `SAVE ${Math.round((1 - bprice / sum) * 100)}%`, old: sum, price: bprice, c1: '#7fd8ff', c2: '#3a5ae8',
         art: () => `<div class="sc-trio">${STORE.potions.map(p => `<div class="sc-pot sm" style="--liq:${p.liq}">${IMG(POTV[p.pk], 'width:110px;height:110px', 'icon lg')}<b></b><b></b></div>`).join('')}</div>`,
         mid: () => `<div class="pk-list">${STORE.potions.map(p => `<div class="pk-row"><i style="background:${p.liq}"></i>${T('1x ' + p.title, { fs: 22, cls: 'l' })}<span>${rbxIcon(18)}${T(String(p.price), { fs: 20, tf: 'muted' })}</span></div>`).join('')}</div>` };
-      const starter = { id: 'starter', title: 'Starter Pack!', desc: '5 Fern Eggs, 50K Shillings and x2 Server Luck.', tag: 'BEST DEAL!', old: 99, price: 19, c1: '#c070ff', c2: '#5a22c8', timer: 1, fx: sparks,
+      const starter = { perks: [['voxel/Egg_Fern', 'x5 Fern Eggs'], ['pk/coin', '50K Shillings'], ['pk/clover', 'x2 Server Luck, 30 min']], id: 'starter', title: 'Starter Pack!', desc: '5 Fern Eggs, 50K Shillings and x2 Server Luck.', tag: 'BEST DEAL!', old: 99, price: 19, c1: '#c070ff', c2: '#5a22c8', timer: 1, fx: sparks,
         art: () => `<div class="sc-plus">${IMG('voxel/Egg_Fern', 'width:104px;height:104px', 'icon lg sc-bob')}${T('+', { fs: 54 })}${IMG('voxel/Shillings_Tier2', 'width:104px;height:104px', 'icon lg sc-bob')}${T('+', { fs: 54 })}${IMG('voxel/Clover_Tier1', 'width:96px;height:96px', 'icon lg sc-bob')}</div>` };
       const cash = D.cash.map(o => ({ id: 'cash' + o.amt, title: o.amt + ' Shillings', desc: o.bonus ? 'Bonus Shillings included' : 'A little head start', c1: '#ffe07a', c2: '#e8a01a', art: o.art, price: o.price, badge: o.bonus }));
       [luck, bundle, starter, ...D.potions, ...cash].forEach(o => S2.items[o.id] = o);

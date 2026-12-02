@@ -265,3 +265,56 @@
 .rqs2 { width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 3px 0 rgba(0,0,0,.25)); }
 .rq:not(:has(.rqs2 img[src*="check"])) .rqs2 { opacity: .7; }
 .rb-act .rb-btn .content { gap: 6px; padding: 0 10px; }
+
+/* ---- round 20: the Field Guide book at the user's angle (X 32, Y -32 baked into the icon; Z 13 here), full size ---- */
+#tile-guide .pk { rotate: 13deg; transform-origin: 50% 60%; }
+
+/* ==================== round 20: Christmas, cleaner ==================== */
+#stage.xmas .xlights { display: none !important; }
+/* snow: the Snowfall ice border is cut out and laid over every window frame */
+#stage.xmas .snowframe { content: ""; display: block; position: absolute; inset: -26px; z-index: 8; pointer-events: none; border: 60px solid transparent; border-image: var(--snowframe) 60 / 60px stretch; filter: drop-shadow(0 6px 6px rgba(20,50,90,.35)); animation: snowin calc(500ms / var(--spd)) var(--e-out) both; }
+/* HUD buttons: just the TOP strip of the same ice border, as a snow cap */
+#stage.xmas .hbw::before { content: ""; position: absolute; left: -12px; right: -12px; top: -16px; height: 0; z-index: 6; pointer-events: none; background: none; box-shadow: none; border-radius: 0;
+  -webkit-mask: none; mask: none; border-style: solid; border-color: transparent; border-width: 36px 44px 0 44px; border-image: var(--snowframe) 60 60 0 60 / 36px 44px 0 44px stretch; filter: drop-shadow(0 3px 2px rgba(20,50,90,.3)); }
+/* holly on the calendar uses the new drawn cluster */
+#stage.xmas .cal-holly { background: var(--holly) center / contain no-repeat !important; width: 36%; height: 30%; left: -2%; top: 18%; }
+#stage.xmas .cal.flip .cal-holly { left: auto; right: -2%; }
+/* light strings and garland: bulbs twinkle out of step */
+.xlts { position: absolute; pointer-events: none; }
+.xbl .xglow { animation: xglow calc(1.8s / var(--spd)) ease-in-out infinite; }
+.xbl.t1 .xglow { animation-delay: -.45s; } .xbl.t2 .xglow { animation-delay: -.9s; } .xbl.t3 .xglow { animation-delay: -1.35s; }
+@keyframes xglow { 0%, 100% { opacity: .45; } 50% { opacity: .12; } }
+.xbl.t2 path { animation: xbri calc(2.4s / var(--spd)) ease-in-out infinite; } @keyframes xbri { 50% { filter: brightness(.75); } }
+#stage.xmas #xgarland.on { top: -4px; height: 70px; }
+#xgarland .xb { display: none; }
+
+/* ==================== round 20: Advent Calendar doors ==================== */
+#dgrid.advent { display: block; }
+.adv-grid { position: absolute; inset: 14px 18px 16px; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(3, 1fr); gap: 12px; }
+.adv { position: relative; border-radius: 12px; perspective: 700px; }
+.adv-in { position: absolute; inset: 0; border-radius: 12px; border: 3px solid var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px;
+  background: radial-gradient(circle at 50% 40%, #fff6d6, #f1d79a 60%, #d9b46a); box-shadow: inset 0 0 18px rgba(120,70,10,.35); }
+.adv-in .icon { width: 70%; height: 56%; object-fit: contain; filter: drop-shadow(0 4px 0 rgba(0,0,0,.2)); }
+.adv-in .adv-nm { text-align: center; white-space: normal; line-height: 1.05; }
+.adv-in.hid { background: linear-gradient(180deg, #2a1a14, #120b08); }
+.adv-door { position: absolute; inset: 0; border-radius: 12px; border: 3px solid var(--ink); transform-origin: 0 50%; transition: transform calc(620ms / var(--spd)) cubic-bezier(.3,1.3,.5,1), opacity calc(300ms / var(--spd)) ease calc(380ms / var(--spd));
+  display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 0 var(--ink), inset 0 3px 0 rgba(255,255,255,.25), inset 0 -6px 0 rgba(0,0,0,.18); overflow: hidden; }
+.adv.r .adv-door { background: radial-gradient(circle at 30% 20%, #ff7a86, #e0283a 55%, #a3121e); }
+.adv.g .adv-door { background: radial-gradient(circle at 30% 20%, #7fe68a, #2fb04a 55%, #187a2c); }
+.adv.big .adv-door { background: radial-gradient(circle at 30% 20%, #fff3a8, #ffd54a 55%, #d99a18); }
+.adv-door::before { content: ""; position: absolute; inset: 0; opacity: .22; background: radial-gradient(circle, #fff 1.6px, transparent 2px) 0 0 / 18px 18px, radial-gradient(circle, #fff 1.2px, transparent 1.6px) 9px 9px / 18px 18px; }
+.adv-rib { position: absolute; background: linear-gradient(90deg, #ffe58a, #f0b42a); box-shadow: 0 0 0 2px rgba(16,21,31,.55); }
+.adv-rib.v { top: 0; bottom: 0; left: 50%; width: 12px; margin-left: -6px; } .adv-rib.h { left: 0; right: 0; top: 50%; height: 12px; margin-top: -6px; }
+.adv.big .adv-rib { background: linear-gradient(90deg, #ff6a78, #d81a2b); }
+.adv-bow { position: absolute; left: 50%; top: 50%; width: 34px; height: 22px; margin: -11px 0 0 -17px; border-radius: 50%; border: 6px solid #f6c23a; border-left-color: #ffe58a; box-shadow: 0 0 0 2px rgba(16,21,31,.55); }
+.adv-num { position: relative; z-index: 2; padding: 0 10px 2px; border-radius: 10px; background: rgba(16,21,31,.55); margin-top: -2px; }
+.adv-tap { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; z-index: 2; animation: advtap calc(1.1s / var(--spd)) ease-in-out infinite; }
+@keyframes advtap { 50% { transform: translateY(-3px) scale(1.08); } }
+.adv-lock { position: absolute; right: 6px; top: 6px; z-index: 2; opacity: .85; }
+.adv.ready { cursor: pointer; } .adv.ready .adv-door { animation: advwig calc(2.2s / var(--spd)) ease-in-out infinite; box-shadow: 0 4px 0 var(--ink), 0 0 0 3px #fff3a0, 0 0 18px rgba(255,240,160,.8), inset 0 3px 0 rgba(255,255,255,.25); }
+@keyframes advwig { 0%, 80%, 100% { transform: none; } 85% { transform: rotate(-2deg); } 90% { transform: rotate(2deg); } 95% { transform: rotate(-1deg); } }
+.adv.ready:hover .adv-door { transform: perspective(700px) rotateY(-18deg); }
+.adv.shut .adv-door { filter: saturate(.75) brightness(.85); }
+.adv.open .adv-door, .adv.opening.open .adv-door { transform: perspective(700px) rotateY(-112deg); opacity: 0; pointer-events: none; animation: none; }
+.adv.open:not(.opening) .adv-door { transition: none; }
+#stage.xmas #p-daily .streak { display: none; }

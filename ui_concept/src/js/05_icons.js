@@ -590,7 +590,7 @@ const withView = (a, p, fn) => { const o = [V3.a, V3.p]; V3.a = a * Math.PI / 18
 // flat 2D Robux mark with a clean outline (Store): white ring, dark gap, white centre with a square hole
 ICON_DEFS.robux_flat = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 131"><path d="${IP.hex(60, 65.5, 60, 9)}" fill="#ffffff" stroke="#1b1f2a" stroke-width="6" stroke-linejoin="round"/><path d="${IP.hex(60, 65.5, 45, 7)}" fill="#1b1f2a"/><path d="${IP.hex(60, 65.5, 38, 6)}" fill="#ffffff"/><rect x="48" y="53.5" width="24" height="24" fill="#1b1f2a"/></svg>`;
 // Field Guide tile: the book pitched up at a slight 3D angle (front large, top and right side showing)
-ICON_DEFS.book_guide = () => withView(-26, 26, () => BOOK3({}));   // matches the Blender cube: front face upright, top and right side showing
+ICON_DEFS.book_guide = () => withView(-32, 32, () => BOOK3({}));   // the user's tester values: X 32 (pitch), Y -32 (spin); Z 13 (tilt) is the CSS rotate on #tile-guide .pk   // matches the Blender cube: front face upright, top and right side showing
 const ICON_SVG = {};
 function iconSVG(name) {
   if (ICON_SVG[name]) return ICON_SVG[name];
@@ -598,13 +598,13 @@ function iconSVG(name) {
   return (ICON_SVG[name] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(typeof def === 'function' ? def() : iconSVG2(def)));
 }
 // Daily calendar (round 19): the user's bent Figma calendar (assets/misc/cal*.png) with the day number as LIVE text on its face.
-// CAL(px, { flip, day, num:false }) -> flip = the mirrored version; day defaults to the player's streak day.
+// CAL(px, { flip, day, num:false }) -> flip = the mirrored version; day defaults to today's date.
 ASSETS['pk/calendar'] = ASSETS['misc/cal31'];
 // the calendar number font (Inter Black, the same face as the baked misc/cal31 images)
 (() => { const f = document.createElement('style'); f.textContent = `@font-face{font-family:"CalNum";src:url(${ASSETS['misc/calnum']}) format("opentype");font-weight:900;font-display:block}`; document.head.appendChild(f); })();
 const CAL = (px, o = {}) => `<span class="cal${o.flip ? ' flip' : ''}${o.cls ? ' ' + o.cls : ''}" style="width:${px}px;height:${Math.round(px * 501 / 512)}px;font-size:${px}px"><img src="${A(o.flip ? 'misc/cal_flip' : 'misc/cal')}" draggable="false" alt="">` +
   (o.num === false ? '' : `<b class="cal-n">${o.day ?? calDay()}</b>`) + `<i class="cal-holly"></i></span>`;
-const calDay = () => (typeof G !== 'undefined' && G.daily ? Math.max(1, G.daily.streak) : 1);
+const calDay = () => new Date().getDate();   // the calendar shows today's date (Dec 2 -> 2)
 const Cal = { sync() { document.querySelectorAll('.cal-n').forEach(n => { if (!n.closest('[data-fixday]')) n.textContent = calDay(); }); } };
 // every icon is also an asset key "pk/<name>", so IMG('pk/lock') and PK('lock') both work
 // the true flat PNGs imported from the icon pack (tools/import_flat_pack.py) win; anything without one falls back to our drawn version

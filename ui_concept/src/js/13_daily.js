@@ -15,20 +15,22 @@ const DAYS = [
 const Daily = {
   state(d) { return G.daily.claimed.includes(d.n) ? 'claimed' : d.n <= G.daily.day ? 'ready' : 'locked'; },
   def: {
-    id: 'daily', color: 'blue', title: 'Daily Rewards', iconHTML: CAL(146), hud: 'btn-daily', headBg: `<span class="dwm2">${CAL(260, { flip: 1 })}</span>`,
+    id: 'daily', color: 'blue', title: 'Daily Rewards', iconHTML: CAL(146), hud: 'btn-daily',
     head: `<div class="streak">${IMG('voxel/Decor_Fern', 'width:46px;height:46px')}<span id="d-streak">${T('3 day streak', { fs: 28 })}</span></div>
            <div class="skin gold btn claimall" data-claimall="1"><i class="shine"></i><div class="content">${T('CLAIM ALL', { fs: 34 })}</div></div>`,
     build() { return '<div id="dgrid"></div>'; },
     init(n) {
       n.addEventListener('click', e => {
+        const ad = e.target.closest('[data-adv]'); if (ad) return Advent.claim(+ad.dataset.adv);
         const b = e.target.closest('[data-claim]'); if (b) return Daily.claim(+b.dataset.claim);
-        if (e.target.closest('[data-claimall]')) return Daily.claimAll();
+        if (e.target.closest('[data-claimall]')) return G.xmas ? Advent.claimAll() : Daily.claimAll();
       });
     },
     onOpen() { Daily.render(true); },
   },
   render(animate) {
-    const g = $('#dgrid'); if (!g) return;
+    if (G.xmas) return Advent.render(animate);   // Christmas: the 24-day Advent Calendar
+    const g = $('#dgrid'); if (!g) return; g.classList.toggle('advent', false);
     g.innerHTML = DAYS.map((d, i) => {
       const st = this.state(d), big = d.n === 7;
       const btn = st === 'claimed' ? skin('gray', T('CLAIMED', { fs: 32 }), { cls: 'dstat' }) : st === 'ready' ? skin('green', T('CLAIM', { fs: big ? 38 : 34 }), { btn: 1, cls: 'dstat pulse', attrs: `data-claim="${d.n}"` }) : skin('dark', `${IMG('pk/lock', 'width:30px;height:30px', 'icon plain')}${T(d.n === G.daily.day + 1 ? 'Tomorrow' : 'Day ' + d.n, { fs: 28, tf: d.n === G.daily.day + 1 ? 'gold' : 'cream' })}`, { cls: 'dstat dlock' });
@@ -44,7 +46,7 @@ const Daily = {
     if (!animate) g.querySelectorAll('.stg').forEach(e => { e.style.transition = 'none'; e.style.opacity = 1; e.style.transform = 'none'; });
     this.badge();
   },
-  badge() { const any = DAYS.some(d => this.state(d) === 'ready'); $('#badge-daily').classList.toggle('gone', !any); const g = $('#dgrid'); if (g) g.classList.toggle('has-ready', any); },
+  badge() { if (G.xmas) return Advent.badge(); const any = DAYS.some(d => this.state(d) === 'ready'); $('#badge-daily').classList.toggle('gone', !any); const g = $('#dgrid'); if (g) g.classList.toggle('has-ready', any); },
   claim(n, quiet) {
     const d = DAYS[n - 1]; if (this.state(d) !== 'ready') return;
     G.daily.claimed.push(n);
@@ -101,6 +103,6 @@ const Daily = {
     if (!ready.length) { Snd.error(); const b = $('.claimall'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); Notify.toast({ kind: 'info', title: 'Nothing to claim', sub: 'Come back tomorrow for your next reward', key: 'nodaily' }); return; }
     ready.forEach((d, i) => setTimeout(() => this.claim(d.n, true), i * 420 / S.speed));
   },
-  nextDay() { G.daily.day = Math.min(7, G.daily.day + 1); G.daily.streak++; setTimeout(() => Cal.sync(), 0); if (Panels.cur === 'daily') this.render(false); this.badge(); Notify.toast({ kind: 'gift', title: 'A new reward is ready!', sub: 'Day ' + G.daily.day + ' of your streak', key: 'newday' }); setT($('#d-streak .t') || document.createElement('i'), G.daily.streak + ' day streak'); },
+  nextDay() { if (G.xmas) { Advent.offset++; Advent.render(false); Notify.toast({ kind: 'gift', title: 'A new door is ready!', sub: 'Advent Calendar \u00b7 Day ' + Advent.today(), key: 'newday' }); return; } G.daily.day = Math.min(7, G.daily.day + 1); G.daily.streak++; setTimeout(() => Cal.sync(), 0); if (Panels.cur === 'daily') this.render(false); this.badge(); Notify.toast({ kind: 'gift', title: 'A new reward is ready!', sub: 'Day ' + G.daily.day + ' of your streak', key: 'newday' }); { const t = $('#d-streak .t'); if (t) setT(t, G.daily.streak + ' day streak'); } },
 };
 Panels.register(Daily.def);

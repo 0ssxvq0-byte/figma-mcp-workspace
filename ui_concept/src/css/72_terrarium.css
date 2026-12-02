@@ -174,3 +174,4 @@ body.demo-on #hud, body.demo-on #toasts, body.demo-on #banners { opacity: .1; po
   transition: top calc(180ms / var(--spd)) var(--e-out), opacity calc(140ms / var(--spd)), transform calc(180ms / var(--spd)) var(--e-out); box-shadow: 0 0 14px rgba(184,248,46,.6); }
 .yt-ph.on { opacity: .92; transform: none; }
 .yt-stack.dragging { box-shadow: 0 0 0 3px rgba(184,248,46,.55); }
+.ft-panel .rin, .ft-empty.rin, .ft-chips .rin { animation: rin calc(340ms / var(--spd)) var(--e-back) both; }
