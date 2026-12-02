@@ -33,7 +33,7 @@ const TUTORIAL = {
     { id: 'eggs', kind: 'ui', icon: 'voxel/Egg_Moss', target: '#tile-eggs', side: 'left', allow: ['eggs'], title: 'Into the satchel!', text: 'Every egg you collect waits in here. Tap Eggs to peek inside.' },
     { id: 'incubate', kind: 'ui', icon: 'pk/clock', color: 'gold', target: '#p-eggs .incub', side: 'top', wait: 800, allow: ['eggs'], title: 'Warm it up!', text: 'Pick your Moss Egg and hit Incubate. Something in there is already wiggling…',
       prep() { try { Eggs.sel = 'moss'; Eggs.render(false); } catch (e) { } } },
-    { id: 'daily', kind: 'ui', icon: 'pk/calendar', color: 'blue', target: '#btn-daily', side: 'right', wait: 500, allow: ['daily'], title: 'Free stuff, every day!', text: 'Come back daily for a new reward, and Day 7 is something special. Your first gift is ready now!',
+    { id: 'daily', kind: 'ui', icon: 'misc/cal31', color: 'blue', target: '#btn-daily', side: 'right', wait: 500, allow: ['daily'], title: 'Free stuff, every day!', text: 'Come back daily for a new reward, and Day 7 is something special. Your first gift is ready now!',
       prep() { try { Incubators.hide && Incubators.hide(); } catch (e) { } if (Panels.cur) Panels.close(true); $$('.ovl.in').forEach(o => o.classList.remove('in')); } },
     { id: 'done', kind: 'card', icon: 'pk/star', color: 'gold', title: 'You’re a natural!', text: 'Your terrarium is up and running. Hatch, collect and fill that Field Guide. The rarest critters are still out there!',
       prep() { if (Panels.cur) Panels.close(true); },

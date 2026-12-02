@@ -289,9 +289,9 @@ const ICON_DEFS = {
     { s: IP.rp([[23, 40], [97, 40], [90, 104], [30, 104]], 8), p: 'grey', z: 8, sym: [{ s: { l: 'M46,56l2,34M60,56v34M74,56l-2,34', w: 7 }, p: 'grey', k: 'sink' }] },
     { s: IP.rr(11, 22, 98, 17, 8), p: 'grey', z: 6, bev: 2.5, gl: [IP.edge(16, 30, 16, 24, 30, 24, 3, [60, 30])] },
   ],
-  rotate: [
-    { s: { l: 'M90.9,43.4A36,36 0 1 0 89.2,79.2', w: 19, cap: 'butt' }, p: 'green', z: 8, gl: [IP.arc(58, 58, 41, 190, 240, 4)] },
-    { s: ROT_TIP, p: 'green', z: 8 },
+  rotate: [   // white arrow (round 19): it sits on green buttons
+    { s: { l: 'M90.9,43.4A36,36 0 1 0 89.2,79.2', w: 19, cap: 'butt' }, p: 'paper', z: 8, gl: [IP.arc(58, 58, 41, 190, 240, 4)] },
+    { s: ROT_TIP, p: 'paper', z: 8 },
   ],
   megaphone: [
     { s: IP.rr(27, 64, 16, 32, 6), p: 'grey', z: 6 },
@@ -597,6 +597,13 @@ function iconSVG(name) {
   const def = ICON_DEFS[name]; if (!def) return '';
   return (ICON_SVG[name] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(typeof def === 'function' ? def() : iconSVG2(def)));
 }
+// Daily calendar (round 19): the user's bent Figma calendar (assets/misc/cal*.png) with the day number as LIVE text on its face.
+// CAL(px, { flip, day, num:false }) -> flip = the mirrored version; day defaults to the player's streak day.
+ASSETS['pk/calendar'] = ASSETS['misc/cal31'];
+const CAL = (px, o = {}) => `<span class="cal${o.flip ? ' flip' : ''}${o.cls ? ' ' + o.cls : ''}" style="width:${px}px;height:${Math.round(px * 501 / 512)}px;font-size:${px}px"><img src="${A(o.flip ? 'misc/cal_flip' : 'misc/cal')}" draggable="false" alt="">` +
+  (o.num === false ? '' : `<b class="cal-n">${o.day ?? calDay()}</b>`) + `<i class="cal-holly"></i></span>`;
+const calDay = () => (typeof G !== 'undefined' && G.daily ? Math.max(1, G.daily.streak) : 1);
+const Cal = { sync() { document.querySelectorAll('.cal-n').forEach(n => { if (!n.closest('[data-fixday]')) n.textContent = calDay(); }); } };
 // every icon is also an asset key "pk/<name>", so IMG('pk/lock') and PK('lock') both work
 // the true flat PNGs imported from the icon pack (tools/import_flat_pack.py) win; anything without one falls back to our drawn version
 for (const k in ICON_DEFS) if (!ASSETS['pk/' + k]) ASSETS['pk/' + k] = iconSVG(k);

@@ -80,7 +80,7 @@
 /* ---- edit tank: fine-tune feedback, flip icon in light grey, quick buttons, stats ---- */
 .prop.tweak .ring { animation: ringmarch calc(1.2s / var(--spd)) linear infinite, ringpulse calc(360ms / var(--spd)) var(--e-spring); }
 @keyframes ringpulse { 0% { inset: -10px; } 100% { inset: -4px; } }
-.ft-btn[data-ft="flip"] .pk, .ft-btn[data-ft="flip"] .icon { filter: grayscale(1) brightness(2.1) contrast(.9) drop-shadow(0 2px 1px rgba(11,15,29,.4)); }
+.ft-btn[data-ft="flip"] .pk, .etool .pk { filter: drop-shadow(0 2px 1px rgba(11,15,29,.45)); }
 .ft-quick { display: flex; gap: 8px; margin-top: 8px; } .ft-q { flex: 1; height: 46px; position: relative; }
 
 /* ---- component library: static in-flow versions of the animated notices ---- */
@@ -172,7 +172,7 @@
 /* ---- round 18: Snowfall swaps every window frame for the ice border (9-slice, corners keep their shape) ---- */
 .snowframe { display: none; }
 #stage[data-theme="snow"] .snowframe, #stage[data-theme="snow"] .dlg:not(.tut-card):not(.tut-say)::after {
-  content: ""; display: block; position: absolute; inset: -26px; z-index: 60; pointer-events: none;
+  content: ""; display: block; position: absolute; inset: -26px; z-index: 8; pointer-events: none;
   border: 60px solid transparent; border-image: var(--snowframe) 60 / 60px stretch;
   filter: drop-shadow(0 6px 6px rgba(20,50,90,.35)); animation: snowin calc(500ms / var(--spd)) var(--e-out) both; }
 #stage[data-theme="snow"] .d-snow { display: none !important; }
@@ -196,24 +196,72 @@
 .panel.pc-green .pbody, .panel.pc-emerald .pbody { background-image: radial-gradient(ellipse 70% 40% at 50% 0, rgba(140,255,90,.12), transparent 70%); }
 .panel.pc-gold .pbody { background-image: radial-gradient(ellipse 70% 40% at 50% 0, rgba(255,210,90,.14), transparent 70%); }
 /* REBIRTH: a cosmic purple chamber with orbiting light, a glowing divider, plaque headings and a footer plate */
-#p-rebirth .pbody { background: radial-gradient(ellipse 80% 70% at 30% 35%, #3b1a63 0%, #1d0f33 55%, #120a20 100%) !important; }
-.rb-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; border-radius: inherit; }
-.rb-bg .swirl { position: absolute; left: 290px; top: 110px; width: 900px; height: 900px; margin: -450px 0 0 -450px; border-radius: 50%; opacity: .5;
-  background: conic-gradient(from 0deg, transparent, rgba(190,120,255,.18), transparent 30%, rgba(120,200,255,.12), transparent 60%, rgba(255,150,230,.14), transparent 85%); animation: spin calc(40s / var(--spd)) linear infinite; }
-.rb-bg .stars { position: absolute; inset: 0; opacity: .55; background-image: radial-gradient(circle, #fff 1.2px, transparent 1.8px), radial-gradient(circle, rgba(255,220,255,.8) 1px, transparent 1.6px);
-  background-size: 120px 110px, 74px 86px; background-position: 10px 20px, 40px 60px; animation: rbtw calc(4s / var(--spd)) ease-in-out infinite; }
-@keyframes rbtw { 50% { opacity: .3; } }
-.rb-bg .orb { position: absolute; border-radius: 50%; border: 2px solid rgba(220,170,255,.22); }
-.rb-bg .o1 { left: 290px; top: 110px; width: 640px; height: 220px; margin: -110px 0 0 -320px; transform: rotate(-12deg); animation: rborb calc(9s / var(--spd)) linear infinite; }
-.rb-bg .o2 { left: 290px; top: 110px; width: 760px; height: 300px; margin: -150px 0 0 -380px; transform: rotate(8deg); border-color: rgba(150,220,255,.14); animation: rborb calc(13s / var(--spd)) linear infinite reverse; }
-.rb-bg .orb::after { content: ""; position: absolute; left: 50%; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: 0 0 12px 4px rgba(220,170,255,.9); }
-@keyframes rborb { to { rotate: 360deg; } }
-.rb-div { position: absolute; left: 568px; top: 24px; bottom: 24px; width: 3px; border-radius: 2px; pointer-events: none; background: linear-gradient(180deg, transparent, rgba(220,170,255,.55), transparent); box-shadow: 0 0 12px rgba(200,130,255,.5); }
 .rb-l, .rb-r { z-index: 2; }
 .rb-h { display: flex; align-items: center; gap: 10px; flex: none; }
 .rb-h i { width: 14px; height: 14px; flex: none; transform: rotate(45deg); background: linear-gradient(135deg, #f0d0ff, #a860ff); border: 2.5px solid var(--ink); }
 .rb-h b { flex: 1; height: 3px; border-radius: 2px; background: linear-gradient(90deg, rgba(220,170,255,.7), transparent); }
-.rq { background: rgba(20,10,40,.55) !important; border: 2.5px solid rgba(200,150,255,.18); }
-.rb-act { padding: 10px 14px; border-radius: 14px; background: linear-gradient(180deg, rgba(60,30,100,.7), rgba(30,14,55,.8)); border: 3px solid var(--ink); box-shadow: inset 0 2px 0 rgba(255,255,255,.1), 0 0 24px rgba(160,80,255,.25); }
-#p-rebirth .panel { box-shadow: 0 0 0 3px rgba(200,140,255,.25), 0 0 40px rgba(150,70,255,.35); }
+.rb-act { padding: 10px 14px; border-radius: 14px; background: rgba(0,0,0,.22); border: 3px solid var(--ink); box-shadow: inset 0 2px 0 rgba(255,255,255,.08); }
 .rb-act .rb-btn { width: 236px; } .rb-act { gap: 12px; }
+
+/* ==================== round 19: CHRISTMAS (Admin > Seasonal) ==================== */
+.xlights, #xgarland { display: none; }
+#stage.xmas .cal > img { filter: hue-rotate(14deg) saturate(1.2) brightness(.97); }
+#stage.xmas .cal::before { content: ""; position: absolute; left: 14%; top: 17%; width: 74%; height: 11%; z-index: 2; border-radius: 40% 50% 60% 45% / 70% 70% 50% 50%; background: radial-gradient(ellipse at 40% 30%, #ffffff, #e6f2ff 70%); box-shadow: 0 .02em 0 rgba(80,110,150,.35); transform: rotate(-8deg); }
+#stage.xmas .cal.flip::before { transform: rotate(8deg); left: 12%; }
+#stage.xmas .cal-holly { display: block; position: absolute; left: 2%; top: 24%; width: 30%; height: 22%; z-index: 3; background: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 44'%3E%3Cpath d='M30 26 C20 10 6 16 2 8 C10 6 12 0 18 4 C20 10 26 12 30 26Z' fill='%232e9e3e' stroke='%23123a1a' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='M30 26 C40 10 54 16 58 8 C50 6 48 0 42 4 C40 10 34 12 30 26Z' fill='%2342b84f' stroke='%23123a1a' stroke-width='2.5' stroke-linejoin='round'/%3E%3Ccircle cx='24' cy='30' r='6' fill='%23e8202f' stroke='%23123a1a' stroke-width='2.5'/%3E%3Ccircle cx='35' cy='31' r='6' fill='%23ff3b4e' stroke='%23123a1a' stroke-width='2.5'/%3E%3Ccircle cx='30' cy='22' r='6' fill='%23d81a28' stroke='%23123a1a' stroke-width='2.5'/%3E%3Ccircle cx='22' cy='28' r='1.6' fill='%23fff'/%3E%3C/svg%3E") center / contain no-repeat; transform: rotate(-14deg); }
+#stage.xmas .cal.flip .cal-holly { left: auto; right: 2%; transform: rotate(14deg) scaleX(-1); }
+/* the Daily window becomes a Christmas calendar */
+#stage.xmas #p-daily .phead { --c1: #ff5a6a; --c2: #e0202f; --c3: #a8101c; }
+#stage.xmas .dcard:nth-child(odd):not(.big) .dsk { --c1: #ff6a78; --c2: #e52a38; --c3: #a3121e; }
+#stage.xmas .dcard:nth-child(even):not(.big) .dsk { --c1: #6fe07a; --c2: #2fb04a; --c3: #187a2c; }
+#stage.xmas .dcard .dsk::after { background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.10) 0 12px, transparent 12px 26px); }
+#stage.xmas .dcard.big .dsk { --c1: #fff3a8; --c2: #ffd54a; --c3: #e0a020; }
+#stage.xmas #btn-daily > .skin { --c1: #ff6a78; --c2: #e52a38; --c3: #a3121e; }
+/* light strings on every window header, a garland across the HUD, snow caps on the HUD buttons */
+#stage.xmas .xlights { display: block; position: absolute; left: 0; right: 0; bottom: -2px; height: 16px; z-index: 3; pointer-events: none;
+  background: radial-gradient(circle 5px, #ff3b4e 90%, transparent) 0 50% / 60px 16px repeat-x, radial-gradient(circle 5px, #ffd54a 90%, transparent) 20px 50% / 60px 16px repeat-x, radial-gradient(circle 5px, #4cd964 90%, transparent) 40px 50% / 60px 16px repeat-x;
+  filter: drop-shadow(0 0 4px rgba(255,240,180,.9)); animation: xtw calc(1.6s / var(--spd)) steps(2) infinite; }
+@keyframes xtw { 50% { filter: drop-shadow(0 0 2px rgba(255,240,180,.4)) brightness(.75); } }
+#stage.xmas #xgarland.on { display: block; position: absolute; left: 0; top: -6px; width: 1920px; height: 60px; z-index: 1; pointer-events: none; }
+#xgarland .xb { animation: xbulb calc(1.4s / var(--spd)) ease-in-out infinite; animation-delay: var(--d); }
+@keyframes xbulb { 50% { opacity: .55; } }
+#stage.xmas .hbw::before { content: ""; position: absolute; left: 6px; right: 6px; top: -9px; height: 18px; z-index: 6; pointer-events: none; border-radius: 12px 14px 10px 12px / 12px 12px 8px 8px;
+  background: radial-gradient(ellipse at 30% 30%, #fff, #e8f3ff 70%); box-shadow: 0 2px 0 rgba(70,100,140,.4), inset 0 -3px 0 rgba(170,200,230,.6);
+  -webkit-mask: radial-gradient(circle 7px at 20% 100%, #000 98%, transparent) , linear-gradient(#000 0 0) top / 100% 60% no-repeat, radial-gradient(circle 6px at 62% 100%, #000 98%, transparent);
+  mask: radial-gradient(circle 7px at 20% 100%, #000 98%, transparent), linear-gradient(#000 0 0) top / 100% 60% no-repeat, radial-gradient(circle 6px at 62% 100%, #000 98%, transparent); }
+
+/* ==================== round 19: 3D book tester (TEMPORARY) ==================== */
+.bt { display: flex; flex-direction: column; gap: 8px; }
+.bt-row { display: flex; align-items: center; gap: 12px; }
+.bt-ax { width: 34px; height: 34px; border-radius: 8px; border: 3px solid var(--ink); display: flex; align-items: center; justify-content: center; font: 700 20px "CNA", sans-serif; color: #fff; }
+.bt-ax.x { background: #e84a5f; } .bt-ax.y { background: #6ada12; } .bt-ax.z { background: #3d8bff; }
+.bt-row input[type=range] { flex: 1; accent-color: #b46cff; height: 22px; cursor: pointer; }
+.bt-v { width: 64px; text-align: right; font: 700 20px "CNA", sans-serif; color: #fff; }
+#bt-book { position: absolute; left: 191px; top: 430px; width: 158px; height: 158px; z-index: 30; pointer-events: none; perspective: 700px; display: none; }
+#bt-book.on { display: block; }
+#tile-guide.bt-hide .pk { opacity: .15; }
+#bt-book .bk { position: absolute; left: 44px; top: 26px; width: 70px; height: 96px; transform-style: preserve-3d; transition: transform .08s linear; }
+.bk-f { position: absolute; display: block; border: 2.5px solid #10151f; box-sizing: border-box; }
+.bk-f.front, .bk-f.back { width: 70px; height: 96px; left: 0; top: 0; border-radius: 4px; background: linear-gradient(160deg, #6ada12, #2ea60c); }
+.bk-f.front { transform: translateZ(9px); } .bk-f.front::after { content: ""; position: absolute; left: 14px; top: 16px; width: 40px; height: 30px; border-radius: 4px; background: #f4ecd6; }
+.bk-f.back { transform: rotateY(180deg) translateZ(9px); background: #2a8a10; }
+.bk-f.spine { width: 18px; height: 96px; left: 26px; top: 0; transform: rotateY(-90deg) translateZ(35px); background: #1f7a0c; }
+.bk-f.pages { width: 18px; height: 92px; left: 26px; top: 2px; transform: rotateY(90deg) translateZ(33px); background: repeating-linear-gradient(90deg, #f6f0de 0 2px, #d9cfb4 2px 3px); }
+.bk-f.top { width: 66px; height: 18px; left: 2px; top: 39px; transform: rotateX(90deg) translateZ(46px); background: repeating-linear-gradient(0deg, #f6f0de 0 2px, #d9cfb4 2px 3px); }
+.bk-f.bottom { width: 66px; height: 18px; left: 2px; top: 39px; transform: rotateX(-90deg) translateZ(46px); background: #d9cfb4; }
+.bt-tag { position: absolute; left: 50%; top: -30px; transform: translateX(-50%); white-space: nowrap; padding: 2px 10px; border-radius: 8px; background: rgba(10,15,25,.85); color: #fff; font: 700 16px "CNA", sans-serif; }
+#uisnow { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 40; pointer-events: none; }
+
+/* ---- round 19: HUD ---- */
+#events .head { transition: opacity calc(250ms / var(--spd)); } #events.none .head { opacity: 0; }
+#tile-eggs, #eggs-cnt { transition: top calc(500ms / var(--spd)) var(--e-spring), opacity .2s, transform .2s; }
+#stage.no-starter #tile-eggs { top: 461px; } #stage.no-starter #eggs-cnt { top: 447px; }
+#income { background: none !important; border: 0 !important; box-shadow: none !important; }
+#tile-store .content { gap: 0; }
+.phead-icon .basket-xl { transform: scale(1.18) translateY(-6px); transform-origin: 50% 60%; }
+
+/* ---- round 19: Rebirth calmed down ---- */
+.rb-num .fi, .rb-num img, .rb-num .pk { animation: none !important; }
+.rqs2 { width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 3px 0 rgba(0,0,0,.25)); }
+.rq:not(:has(.rqs2 img[src*="check"])) .rqs2 { opacity: .7; }
+.rb-act .rb-btn .content { gap: 6px; padding: 0 10px; }

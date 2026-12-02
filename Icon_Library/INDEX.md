@@ -4,7 +4,7 @@ Every icon the UI uses. **Key** is the name in code (`PK('key')` / asset `pk/key
 
 | Icon | Key | Style | Used for | Source | File |
 |---|---|---|---|---|---|
-| Calendar | `calendar` | Angled / 3D | Daily Rewards button and header | drawn (SVG) | 02_Angled_3D_in_use/Calendar (calendar).png |
+| Calendar | `calendar` | Angled / 3D | Daily Rewards button and header | icon pack PNG | 02_Angled_3D_in_use/Calendar (calendar).png |
 | Clover Tier 1 | `clover` | Angled / 3D | Server Luck x2, Egg Luck | icon pack PNG | 02_Angled_3D_in_use/Clover Tier 1 (clover).png |
 | Clover Tier 2 (gold) | `clover2` | Angled / 3D | Server Luck x3 | icon pack PNG | 02_Angled_3D_in_use/Clover Tier 2 (gold) (clover2).png |
 | Clover Tier 3 (rainbow) | `clover3` | Angled / 3D | Server Luck top tier | icon pack PNG | 02_Angled_3D_in_use/Clover Tier 3 (rainbow) (clover3).png |

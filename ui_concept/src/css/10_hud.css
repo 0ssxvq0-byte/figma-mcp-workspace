@@ -65,7 +65,7 @@ body.edit-open #starter, body.edit-open #tile-eggs, body.edit-open #eggs-cnt, bo
 #tile-store { left: 23px; top: 430px; width: 158px; height: 158px; }
 #tile-guide { left: 191px; top: 430px; width: 158px; height: 158px; }
 #tile-guide .content { justify-content: flex-end; padding-bottom: 6px; }
-#tile-guide .pk { position: absolute; left: 50%; top: -16px; width: 164px; height: 164px; margin: 0; transform: translateX(-50%); z-index: 0; transition: transform calc(300ms / var(--spd)) var(--e-spring); }
+#tile-guide .pk { position: absolute; left: 50%; top: -4px; width: 164px; height: 164px; margin: 0; transform: translateX(-50%); z-index: 0; transition: transform calc(300ms / var(--spd)) var(--e-spring); }
 #tile-guide .t { position: relative; z-index: 2; }
 #tile-guide:hover .pk { transform: translateX(-50%) scale(1.07) translateY(-3px); }
 #tile-reb { left: 23px; top: 600px; width: 326px; height: 92px; }

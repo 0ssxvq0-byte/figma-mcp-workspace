@@ -31,8 +31,8 @@ const Guide = {
       <div class="gd-name">${T(f ? s.name : 'Undiscovered', { fs: 30 })}</div>
       <div class="gd-p"><span class="pill r-${rar}">${T(RNAME[rar].toUpperCase(), { fs: 17 })}</span>${f ? `<span class="pill jb">${IMG(job.icon, 'width:20px;height:20px;margin-right:3px', 'icon')}${T(job.label, { fs: 17 })}</span>` : ''}</div>
       <div class="gd-note">${T(f ? noteFor(s) : 'Hatch this species to fill in its Field Guide entry.', { fs: 18, tf: 'cream', cls: 'wrap', st: 'white-space:normal;line-height:1.18' })}</div>
-      ${f ? `<div class="gd-stats"><div>${IMG(job.icon, 'width:26px;height:26px', 'icon plain')}${T(job.fx, { fs: 17, cls: 'l' })}</div><div>${T('Field Guide #' + s.no, { fs: 16, tf: 'muted' })}</div></div>` : `<div class="gd-stats"><div>${T('Field Guide #' + s.no, { fs: 16, tf: 'muted' })}</div></div>`}
-      ${f ? skin('gold', `${PK('star', 30)}${T('View Card', { fs: 28 })}`, { btn: 1, cls: 'gd-view', attrs: `data-view="${s.id}"` }) : skin('dark', `${PK('lock', 26)}${T('Not found yet', { fs: 24, tf: 'muted' })}`, { cls: 'gd-view off' })}`;
+      ${f ? `<div class="gd-stats"><div class="gs-chip">${IMG(job.icon, 'width:24px;height:24px', 'icon plain')}${T(job.fx, { fs: 17, cls: 'l' })}</div><div class="gs-chip num">${T('#' + String(s.no).padStart(2, '0'), { fs: 18, tf: 'gold' })}</div></div>` : `<div class="gd-stats"><div>${T('Field Guide #' + s.no, { fs: 16, tf: 'muted' })}</div></div>`}
+      ${f ? skin('gold', `<i class="vc-ico"><b></b><b></b></i>${T('View Card', { fs: 28 })}`, { btn: 1, cls: 'gd-view', attrs: `data-view="${s.id}"` }) : skin('dark', `${PK('lock', 26)}${T('Not found yet', { fs: 24, tf: 'muted' })}`, { cls: 'gd-view off' })}`;
     d.style.background = '';
     anim(d, [{ transform: 'translateX(20px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { dur: 220, ease: 'back', fill: 'none' });
   },
@@ -67,6 +67,8 @@ const Upg = {
   },
 };
 Panels.register(Upg.def);
+// money changed while Upgrades / the Keeper's Shop are open: redraw so a button is green ONLY when you can afford it
+Bus.on('cash', () => { if (Panels.cur === 'upgrades') Upg.render(false); if (Panels.cur === 'keeper' && typeof Shop !== 'undefined') { clearTimeout(Upg._st); Upg._st = setTimeout(() => Panels.cur === 'keeper' && Shop.render(false), 900 / S.speed); } });
 
 // ---------------------------------------------------------------- EGG INVENTORY
 const Eggs = {
@@ -186,15 +188,15 @@ const Rebirth = {
   def: {
     id: 'rebirth', color: 'purple', title: 'Rebirth', iconHTML: FI.rebirth(146), hud: 'tile-reb',
     build() {
-      const req = [['voxel/Shillings_Tier2', 'Earn 1M Shillings', '572,831', 57, 'gold'], ['voxel/Seedling', 'Reach Bioactivity 80', '57 / 80', 71, 'green'], ['voxel/FieldGuide', 'Discover 12 species', '14 / 12', 100, 'green']];
-      const rw = [['gold', 'voxel/Shilling', 'Shilling Bonus', 'Your terrarium earns more', 'x1.2 > x1.4', 'gold'], ['emerald', 'voxel/Clover_Tier1', 'Egg Luck', 'Rarer eggs on the Runway', '+10%', 'green'], ['blue', 'voxel/Decor_Fern', 'New Section', 'The Bog opens on the Runway', 'UNLOCK', 'gold']];
-      return `<div class="rb-bg"><i class="orb o1"></i><i class="orb o2"></i><i class="swirl"></i><i class="stars"></i></div><div class="rb-div"></div><div class="rb-l">
+      const req = [['pk/coins2', 'Earn 1M Shillings', '572,831', 57, 'gold'], ['pk/leaf', 'Reach Bioactivity 80', '57 / 80', 71, 'green'], ['pk/book', 'Discover 12 species', '14 / 12', 100, 'green']];
+      const rw = [['gold', 'pk/coin', 'Shilling Bonus', 'Your terrarium earns more', 'x1.2 > x1.4', 'gold'], ['emerald', 'pk/clover', 'Egg Luck', 'Rarer eggs on the Runway', '+10%', 'green'], ['blue', 'pk/home', 'New Section', 'The Bog opens on the Runway', 'UNLOCK', 'gold']];
+      return `<div class="rb-l">
           <div class="skin purple rb-next stg"><div class="rb-rays">${raysSVG(16, '#ffffff', .55, 6)}</div><div class="content" style="flex-direction:column;gap:0;z-index:4">${T('NEXT REBIRTH', { fs: 24 })}<div class="rb-num">${FI.rebirth(96)}${T('4', { fs: 100 })}${T('>', { fs: 70, tf: 'gold' })}${T('5', { fs: 100, tf: 'green' })}</div></div></div>
           <div class="rb-h stg"><i></i>${T('REQUIREMENTS', { fs: 26, tf: 'cream', cls: 'l' })}<b></b></div>
-          ${req.map(([ic, n, v, p, c], i) => `<div class="rq stg" style="--i:${i + 2}">${IMG(ic, 'width:64px;height:64px;flex:none', 'icon')}<div class="rqt">${T(n, { fs: 28, cls: 'l' })}<div class="bar ${c === 'green' ? 'green-fill' : ''}" style="height:30px"><div class="fill" style="--p:${p}%"></div><div class="content">${T(v, { fs: 19 })}${T(p + '%', { fs: 19 })}</div></div></div><div class="rqs ${p >= 100 ? 'ok' : ''}">${p >= 100 ? '<svg viewBox="0 0 24 24"><path d="M5 12.5 L10 17.5 L19 7" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' : T('-', { fs: 28, tf: 'muted' })}</div></div>`).join('')}</div>
+          ${req.map(([ic, n, v, p, c], i) => `<div class="rq stg" style="--i:${i + 2}">${IMG(ic, 'width:64px;height:64px;flex:none', 'icon')}<div class="rqt">${T(n, { fs: 28, cls: 'l' })}<div class="bar ${c === 'green' ? 'green-fill' : ''}" style="height:30px"><div class="fill" style="--p:${p}%"></div><div class="content">${T(v, { fs: 19 })}${T(p + '%', { fs: 19 })}</div></div></div><div class="rqs2">${p >= 100 ? PK('check', 44) : PK('clock', 40)}</div></div>`).join('')}</div>
         <div class="rb-r"><div class="rb-h stg"><i></i>${T('REWARDS', { fs: 26, tf: 'cream', cls: 'l' })}<b></b></div>
           ${rw.map(([c, ic, n, d, v, tf], i) => `<div class="skin ${c} rb-rw stg" style="--i:${i + 1}"><div class="content" style="justify-content:flex-start;gap:14px;padding:0 20px 0 14px">${IMG(ic, 'width:78px;height:78px;flex:none', 'icon lg')}<div class="rwt">${T(n, { fs: 34, cls: 'l' })}${T(d, { fs: 19, tf: 'cream', cls: 'l' })}</div>${T(v, { fs: 34, tf })}</div></div>`).join('')}
-          <div class="rb-act stg">${skin('gray', `${FI.lock(40)}${T('REBIRTH', { fs: 44 })}`, { cls: 'rb-btn' })}${T('Resets Shillings & upgrades.\nKeeps creatures & Field Guide.', { fs: 18, tf: 'cream', cls: 'l' })}</div></div>`;
+          <div class="rb-act stg">${skin('gray', `${PK('lock', 36)}${T('REBIRTH', { fs: 38 })}`, { cls: 'rb-btn' })}${T('Resets Shillings & upgrades.\nKeeps creatures & Field Guide.', { fs: 18, tf: 'cream', cls: 'l' })}</div></div>`;
     },
   },
 };

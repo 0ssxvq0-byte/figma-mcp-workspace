@@ -15,7 +15,7 @@ const DAYS = [
 const Daily = {
   state(d) { return G.daily.claimed.includes(d.n) ? 'claimed' : d.n <= G.daily.day ? 'ready' : 'locked'; },
   def: {
-    id: 'daily', color: 'blue', title: 'Daily Rewards', iconHTML: FI.calendar(146), hud: 'btn-daily', headBg: `<span class="dwm2">${PK('calendar', 260)}</span>`,
+    id: 'daily', color: 'blue', title: 'Daily Rewards', iconHTML: CAL(146), hud: 'btn-daily', headBg: `<span class="dwm2">${CAL(260, { flip: 1 })}</span>`,
     head: `<div class="streak">${IMG('voxel/Decor_Fern', 'width:46px;height:46px')}<span id="d-streak">${T('3 day streak', { fs: 28 })}</span></div>
            <div class="skin gold btn claimall" data-claimall="1"><i class="shine"></i><div class="content">${T('CLAIM ALL', { fs: 34 })}</div></div>`,
     build() { return '<div id="dgrid"></div>'; },
@@ -101,6 +101,6 @@ const Daily = {
     if (!ready.length) { Snd.error(); const b = $('.claimall'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); Notify.toast({ kind: 'info', title: 'Nothing to claim', sub: 'Come back tomorrow for your next reward', key: 'nodaily' }); return; }
     ready.forEach((d, i) => setTimeout(() => this.claim(d.n, true), i * 420 / S.speed));
   },
-  nextDay() { G.daily.day = Math.min(7, G.daily.day + 1); G.daily.streak++; if (Panels.cur === 'daily') this.render(false); this.badge(); Notify.toast({ kind: 'gift', title: 'A new reward is ready!', sub: 'Day ' + G.daily.day + ' of your streak', key: 'newday' }); setT($('#d-streak .t') || document.createElement('i'), G.daily.streak + ' day streak'); },
+  nextDay() { G.daily.day = Math.min(7, G.daily.day + 1); G.daily.streak++; setTimeout(() => Cal.sync(), 0); if (Panels.cur === 'daily') this.render(false); this.badge(); Notify.toast({ kind: 'gift', title: 'A new reward is ready!', sub: 'Day ' + G.daily.day + ' of your streak', key: 'newday' }); setT($('#d-streak .t') || document.createElement('i'), G.daily.streak + ' day streak'); },
 };
 Panels.register(Daily.def);

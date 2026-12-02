@@ -117,7 +117,7 @@ const Shop = {
     return `<div class="srow perm ${maxed ? 'out' : ''}" data-p="${i}" style="--i:${i}"><div class="skin dark swell"><div class="glow"></div><div class="content">${IMG(p.icon, 'width:96px;height:96px;position:relative')}</div></div>
       <div class="sinfo">${T(p.name, { fs: 36, cls: 'l' })}${T(p.desc, { fs: 22, tf: 'cream', cls: 'l' })}<div class="pips">${Array.from({ length: p.max }, (_, k) => `<i class="${k < p.lv ? 'on' : ''}"></i>`).join('')}</div>
         <div class="sprice">${IMG('voxel/Shilling', 'width:34px;height:34px')}${T(maxed ? 'MAX' : fmt(p.price), { fs: 36, tf: maxed ? 'green' : afford ? 'gold' : 'red' })}</div></div>
-      ${skin(maxed ? 'gray' : 'green', T(maxed ? 'Maxed' : 'Upgrade', { fs: 30 }), { btn: !maxed, cls: 'sbuy' + (maxed ? ' disabled' : ''), attrs: maxed ? '' : 'data-buy="1"' })}</div>`;
+      ${skin(maxed || !afford ? 'gray' : 'green', T(maxed ? 'Maxed' : 'Upgrade', { fs: 30 }), { btn: !maxed, cls: 'sbuy' + (maxed ? ' disabled' : ''), attrs: maxed ? '' : 'data-buy="1"' })}</div>`;
   },
   render(animate) {
     const grid = $('#shop-grid'); if (!grid) return;

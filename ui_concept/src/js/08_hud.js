@@ -50,9 +50,9 @@ const HUD = {
       ${tab('tab-base', 'blue', 'My Terrarium', 50, 'house', 'plot')}
       ${tab('tab-upg', 'green', 'Upgrades', 52, '', 'upgrades')}
 
-      ${hbtn('green', `<span class="dico">${PK('calendar', 74)}</span>` + T('Daily Rewards', { fs: 33 }), '', { cls: 'wide', id: 'btn-daily', attrs: 'data-open="daily"' })}
+      ${hbtn('green', `<span class="dwmh">${CAL(128, { flip: 1 })}</span>` + T('Daily Rewards', { fs: 37 }), '', { cls: 'wide', id: 'btn-daily', attrs: 'data-open="daily"' })}
       <div class="badge" id="badge-daily">${T('!', { fs: 34 })}</div>
-      ${skin('red', `<span class="wm rbxwm"></span>${IMG('pk/basket3d', 'width:100px;height:100px;margin-top:2px', 'icon outl')}${T('Store', { fs: 40 })}`, { btn: 1, cls: 'hb tile', id: 'tile-store', attrs: 'data-open="store"' }).replace('<span class="wm rbxwm"></span>', '')}
+      ${skin('red', `<span class="wm rbxwm"></span>${IMG('pk/basket3d', 'width:128px;height:128px;margin:-14px 0 -10px', 'icon outl')}${T('Store', { fs: 40 })}`, { btn: 1, cls: 'hb tile', id: 'tile-store', attrs: 'data-open="store"' }).replace('<span class="wm rbxwm"></span>', '')}
       ${skin('blue', `${PK('book_guide', 150)}${T('Field\nGuide', { fs: 30, st: 'line-height:.98' })}`, { btn: 1, cls: 'hb tile', id: 'tile-guide', attrs: 'data-open="guide"' })}
       ${skin('purple', `${FI.rebirth(64)}${T('Rebirth', { fs: 42 })}`, { btn: 1, cls: 'hb wide', id: 'tile-reb', attrs: 'data-open="rebirth"' })}
 
@@ -104,6 +104,7 @@ const HUD = {
     // each row: a voxel icon on a soft glow, the event name and a live countdown
     const rows = []; if (G.luck > 1) rows.push({ id: 'luck' + G.luck, icon: G.luck >= 8 ? 'voxel/Clover_Tier3' : G.luck >= 4 ? 'voxel/Clover_Tier2' : 'voxel/Clover_Tier1', name: 'Server Luck', pre: 'x' + G.luck + ' \u00b7 ', secs: 15 * 60, ac: G.luck >= 8 ? '#ff9ad0' : G.luck >= 4 ? '#ffd23a' : '#7dff3a' });
     if (G.theme !== 'day') rows.push({ id: G.theme, icon: th.icon, name: th.name, pre: '', secs: G.theme === 'night' ? 180 : 300, ac: th.accent });
+    $('#events').classList.toggle('none', !rows.length);   // no events: hide the ACTIVE EVENTS label too
     const have = new Set([...list.children].map(n => n.dataset.id));
     [...list.children].forEach(n => { if (!rows.find(r => r.id === n.dataset.id)) { n.classList.add('out'); setTimeout(() => n.remove(), 240 / S.speed); } });
     for (const r of rows) if (!have.has(r.id)) {
@@ -120,6 +121,7 @@ const HUD = {
 const Cash = {
   add(delta, from) {
     const old = G.shillings; G.shillings = Math.max(0, old + delta);
+    setTimeout(() => Bus.emit('cash', G.shillings), 0);   // buy buttons re-check what you can afford
     countTo($('#money .t'), old, G.shillings, 520, fmt, () => HUD.shown.money = G.shillings);
     const m = $('#money'); m.classList.add('bump'); setTimeout(() => m.classList.remove('bump'), 180 / S.speed);
     const c = $('#money-row .coin'); c.classList.remove('spin'); void c.offsetWidth; c.classList.add('spin');

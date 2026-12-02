@@ -38,7 +38,7 @@ const Starter = {
   tick() { const f = this.fmt(); $$('.st-time .t').forEach(t => setT(t, f)); if (this.left <= 0 && !this._gone) this.takeAway('expired'); },
   // take the offer away everywhere (HUD button, Store card, gift pane)
   takeAway(why) {
-    this._gone = true; const hud = $('#starter'); if (hud) { hud.classList.add('gone'); setTimeout(() => hud.parentNode && hud.parentNode.removeChild(hud), 500 / S.speed); }
+    this._gone = true; $('#stage').classList.add('no-starter'); const hud = $('#starter'); if (hud) { hud.classList.add('gone'); setTimeout(() => hud.parentNode && hud.parentNode.removeChild(hud), 500 / S.speed); }
     const card = $('#p-store .sc[data-item="starter"]'), sec = $('#ssec-starter');
     [card, sec].forEach(n => { if (n) { n.classList.add('sc-gone'); setTimeout(() => n.parentNode && n.parentNode.removeChild(n), 520 / S.speed); } });
     if (Store.item && Store.item.id === 'starter') Store.ungift();
@@ -64,21 +64,21 @@ const Store = {
   div: (label, id) => `<div class="sdiv stg" id="ssec-${id}"><i></i>${T(label, { fs: 30, tf: "cream" })}<i></i></div>`,
   wide(o, kind) {
     const old = o.old ? `<div class="sc-old">${rbxIcon(24)}${T(fmt(o.old), { fs: 26, tf: 'cream' })}</div>` : '';
-    return `<div class="sc wide rv ${kind || ''}" data-item="${o.id}" style="--c1:${o.c1};--c2:${o.c2}"><div class="sc-pat"></div><div class="sc-glow"></div>${o.rays ? '<i class="sc-rays"></i>' : ''}${o.fx || ''}
+    return `<div class="sc wide rv ${kind || ''}" data-item="${o.id}" style="--c1:${o.c1};--c2:${o.c2}"><div class="sc-pat"></div><i class="sc-deco"><b style="--x:8%;--y:18%;--d:0s"></b><b style="--x:88%;--y:14%;--d:.7s"></b><b style="--x:72%;--y:72%;--d:1.4s"></b><b style="--x:22%;--y:78%;--d:2.1s"></b></i><i class="sc-shn"></i><i class="sc-bub"></i><div class="sc-glow"></div>${o.rays ? '<i class="sc-rays"></i>' : ''}${o.fx || ''}
       <div class="sc-l">${T(o.title, { fs: 44, cls: 'l' })}${o.timer ? stTimer(24) : ''}${T(o.desc, { fs: 20, tf: 'cream', cls: 'l' })}<div class="sc-art">${o.art()}</div>${o.mid ? `<div class="sc-mid">${o.mid()}</div>` : ''}</div>
       <div class="sc-r">${o.tag ? `<div class="sc-tag">${T(o.tag, { fs: 26, tf: 'gold' })}</div>` : ''}${old}${this.buyRow(o.id, o.price, true, o.noGift, o.maxed)}</div><i class="shine"></i></div>`;
   },
   tile(o) {
     // potions: the liquid bubbles; Shillings: the stack floats
     const art = o.pk ? `<div class="sc-pot" style="--liq:${o.liq}">${IMG(POTV[o.pk], 'width:132px;height:132px', 'icon lg')}<b></b><b></b><b></b></div>` : IMG(o.art, 'width:132px;height:132px', 'icon lg sc-img');
-    return `<div class="sc sct rv" data-item="${o.id}" style="--c1:${o.c1};--c2:${o.c2}"><div class="sc-pat"></div>
+    return `<div class="sc sct rv" data-item="${o.id}" style="--c1:${o.c1};--c2:${o.c2}"><div class="sc-pat"></div><i class="sc-deco"><b style="--x:8%;--y:18%;--d:0s"></b><b style="--x:88%;--y:14%;--d:.7s"></b><b style="--x:72%;--y:72%;--d:1.4s"></b><b style="--x:22%;--y:78%;--d:2.1s"></b></i><i class="sc-shn"></i><i class="sc-bub"></i>
       <div class="sc-top">${T(o.title, { fs: 32 })}${T(o.desc, { fs: 17, tf: 'cream' })}</div>
       <div class="sc-art"><div class="sc-glow"></div>${art}${o.badge ? `<div class="sc-badge">${T(o.badge, { fs: 30, tf: 'gold' })}</div>` : ''}</div>
       ${this.buyRow(o.id, o.price)}<i class="shine"></i></div>`;
   },
   items: {},
   def: {
-    id: 'store', color: 'red', title: 'Store', iconHTML: IMG('pk/basket3d', '', 'icon lg outl'), hud: 'tile-store',
+    id: 'store', color: 'red', title: 'Store', iconHTML: IMG('pk/basket3d', '', 'icon lg outl basket-xl'), hud: 'tile-store',
     build() {
       const S2 = Store, D = STORE, sparks = `<div class="sc-sparks">${Array.from({ length: 10 }, (_, i) => `<i style="--x:${8 + i * 9}%;--d:${(i * .37) % 2.4}s"></i>`).join('')}</div>`;
       const luck = S2.luckItem(sparks);

@@ -60,7 +60,13 @@ function vineSVG(spec, rect) {
       drapes += stem(d) + `<use href="#leafB" transform="translate(${(p.x + sw * .5).toFixed(1)} ${(p.y + L).toFixed(1)}) rotate(${80 + sw * 4}) scale(.62)"/><use href="#leafA" transform="translate(${(p.x + sw * .3).toFixed(1)} ${(p.y + L * .55).toFixed(1)}) rotate(${sw > 0 ? 20 : 160}) scale(.55)"/>`;
     });
   }
-  return { back: stem(P(pts)) + drapes + back, front: frontPaths.map(stem).join('') + front };
+  // the stem's two ends fade out in steps, so the tips never show as hard ends through see-through areas
+  const E = Math.max(4, Math.round(N * .08)), fades = [.12, .32, .58, .85];
+  const piece = (a, b) => P(pts.slice(Math.max(0, a), Math.min(N, b) + 1));
+  let body = stem(piece(E, N - E));
+  fades.forEach((op, k) => { const a = Math.round(k * E / 4), b = Math.round((k + 1) * E / 4);
+    body += `<g opacity="${op}">${stem(piece(a, b))}</g><g opacity="${op}">${stem(piece(N - b, N - a))}</g>`; });
+  return { back: body + drapes + back, front: frontPaths.map(stem).join('') + front };
 }
 
 // five sets of specs, with edge positions as fractions
