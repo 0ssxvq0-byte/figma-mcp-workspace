@@ -135,7 +135,7 @@ const Admin = {
     if (k === 'tp') { if (p.you) { Snd.error(); return this.status('Pick another player first', false); } pop(); Snd.whoosh(); return Notify.toast({ kind: 'info', title: v === 'to' ? 'Teleported to ' + p.name : p.name + ' was brought to you', icon: 'pk/pin' }); }
     if (k === 'area') { Panels.close(true); return Teleport.go(v); }
     if (k === 'xmas') { pop(); Xmas.set(!Xmas.on); return; }
-    if (k === 'bt') { pop(); if (v === 'show') BookTest.show(!(BookTest.el && BookTest.el.classList.contains('on'))); if (v === 'reset') BookTest.reset(); if (v === 'copy') BookTest.copy(); return; }
+    if (k === 'bt') { pop(); if (v === 'show') BookTest.show(!(BookTest.el && BookTest.el.classList.contains('on'))); if (v === 'reset') BookTest.reset(); if (v === 'copy') BookTest.copy(); if (v === 'save') BookTest.save(); return; }
     if (k === 'o') { pop(); Snd.click();
       if (v === 'restock') G.keeperEnds = Date.now() + 600;
       if (v === 'day') Daily.nextDay();

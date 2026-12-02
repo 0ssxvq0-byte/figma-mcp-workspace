@@ -31,7 +31,7 @@ const Guide = {
       <div class="gd-name">${T(f ? s.name : 'Undiscovered', { fs: 30 })}</div>
       <div class="gd-p"><span class="pill r-${rar}">${T(RNAME[rar].toUpperCase(), { fs: 17 })}</span>${f ? `<span class="pill jb">${IMG(job.icon, 'width:20px;height:20px;margin-right:3px', 'icon')}${T(job.label, { fs: 17 })}</span>` : ''}</div>
       <div class="gd-note">${T(f ? noteFor(s) : 'Hatch this species to fill in its Field Guide entry.', { fs: 18, tf: 'cream', cls: 'wrap', st: 'white-space:normal;line-height:1.18' })}</div>
-      ${f ? `<div class="gd-stats"><div class="gs-chip">${IMG(job.icon, 'width:24px;height:24px', 'icon plain')}${T(job.fx, { fs: 17, cls: 'l' })}</div><div class="gs-chip num">${T('#' + String(s.no).padStart(2, '0'), { fs: 18, tf: 'gold' })}</div></div>` : `<div class="gd-stats"><div>${T('Field Guide #' + s.no, { fs: 16, tf: 'muted' })}</div></div>`}
+      ${f ? `<div class="gd-stats"><div class="gs-chip">${IMG(job.icon, 'width:24px;height:24px', 'icon plain')}${T(job.fx, { fs: 17, cls: 'l' })}</div><div class="gs-chip num">${PK('check', 22)}${T('Discovered', { fs: 16, tf: 'green' })}</div></div>` : `<div class="gd-stats"><div>${T('Field Guide #' + s.no, { fs: 16, tf: 'muted' })}</div></div>`}
       ${f ? skin('gold', `<i class="vc-ico"><b></b><b></b></i>${T('View Card', { fs: 28 })}`, { btn: 1, cls: 'gd-view', attrs: `data-view="${s.id}"` }) : skin('dark', `${PK('lock', 26)}${T('Not found yet', { fs: 24, tf: 'muted' })}`, { cls: 'gd-view off' })}`;
     d.style.background = '';
     anim(d, [{ transform: 'translateX(20px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { dur: 220, ease: 'back', fill: 'none' });

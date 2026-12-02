@@ -32,8 +32,8 @@ const BookTest = {
   html() {
     const s = (ax, v) => `<div class="bt-row"><b class="bt-ax ${ax}">${ax.toUpperCase()}</b><input type="range" min="-180" max="180" step="1" value="${v}" data-bt="${ax}"><span class="bt-v" id="bt-${ax}">${v}°</span></div>`;
     return `<div class="bt">${s('x', this.rx)}${s('y', this.ry)}${s('z', this.rz)}
-      <div class="arow even">${Admin.b('blue', 'Show on HUD', 'bt:show', 20)}${Admin.b('dark', 'Reset', 'bt:reset', 20)}${Admin.b('gold', 'Copy values', 'bt:copy', 20)}</div>
-      ${T('Temporary: drag the sliders, then send the X / Y / Z numbers.', { fs: 16, tf: 'muted', cls: 'l wrap', st: 'white-space:normal' })}</div>`;
+      <div class="arow even">${Admin.b('green', 'Save angle', 'bt:save', 20)}${Admin.b('blue', 'Thin book', 'bt:show', 20)}${Admin.b('dark', 'Reset', 'bt:reset', 20)}${Admin.b('gold', 'Copy', 'bt:copy', 20)}</div>
+      ${T('The real Field Guide icon on the HUD follows the sliders live. Save angle keeps it; Copy gives you the numbers.', { fs: 16, tf: 'muted', cls: 'l wrap', st: 'white-space:normal' })}</div>`;
   },
   book() {
     const f = (c, extra = '') => `<i class="bk-f ${c}"${extra}></i>`;
@@ -48,8 +48,16 @@ const BookTest = {
     this.el.querySelector('.bk').style.transform = `rotateX(${this.rx}deg) rotateY(${this.ry}deg) rotateZ(${this.rz}deg)`;
     this.el.querySelector('.bt-tag').textContent = `X ${this.rx}°  Y ${this.ry}°  Z ${this.rz}°`;
   },
-  set(ax, v) { this['r' + ax] = +v; const o = $('#bt-' + ax); if (o) o.textContent = v + '°'; if (!this.el || !this.el.classList.contains('on')) this.show(true); this.apply(); },
-  reset() { this.rx = 26; this.ry = -26; this.rz = 0; $$('[data-bt]').forEach(i => { i.value = this['r' + i.dataset.bt]; $('#bt-' + i.dataset.bt).textContent = i.value + '°'; }); this.apply(); },
+  set(ax, v) { this['r' + ax] = +v; const o = $('#bt-' + ax); if (o) o.textContent = v + '°'; this.apply(); this.applyIcon(); },
+  // the REAL HUD icon follows the sliders live: Y = spin, X = pitch (re-renders the 3D book), Z = tilt. "Save angle" keeps it.
+  applyIcon() {
+    const svg = withView(this.ry, this.rx, () => BOOK3({})), src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    ASSETS['pk/book_guide'] = src; const img = $('#tile-guide .pk'); if (img) { img.src = src; img.style.rotate = this.rz + 'deg'; }
+  },
+  save() { try { localStorage.setItem('bt-angle', JSON.stringify([this.rx, this.ry, this.rz])); } catch (e) { }
+    Notify.toast({ kind: 'ok', title: 'Book angle saved', sub: `X ${this.rx}  Y ${this.ry}  Z ${this.rz}`, key: 'btsave' }); },
+  load() { try { const v = JSON.parse(localStorage.getItem('bt-angle') || 'null'); if (Array.isArray(v) && v.length === 3) { [this.rx, this.ry, this.rz] = v.map(Number); this.applyIcon(); const w = () => $('#tile-guide .pk') ? this.applyIcon() : setTimeout(w, 200); w(); } } catch (e) { } },
+  reset() { this.rx = 26; this.ry = -26; this.rz = 0; this.applyIcon(); try { localStorage.removeItem('bt-angle'); } catch (e) { } $$('[data-bt]').forEach(i => { i.value = this['r' + i.dataset.bt]; $('#bt-' + i.dataset.bt).textContent = i.value + '°'; }); this.apply(); },
   copy() { const t = `Field Guide book angle: X ${this.rx}, Y ${this.ry}, Z ${this.rz}`; try { navigator.clipboard.writeText(t); } catch (e) { }
     Notify.toast({ kind: 'ok', title: 'Values copied', sub: t, key: 'btcopy' }); },
 };
@@ -72,4 +80,4 @@ const UISnow = {
       speed: [26, 52], ang: [80, 100], size: [8, 16], life: [h / 55, h / 40], g: 6, sway: 30, swayF: 1.1, vr: 1.4, fade: 'inout' }) });
   },
 };
-setTimeout(() => UISnow.init(), 0);
+setTimeout(() => { UISnow.init(); BookTest.load(); }, 0);
