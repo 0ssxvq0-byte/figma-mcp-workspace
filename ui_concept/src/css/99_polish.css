@@ -247,7 +247,7 @@
 .rb-act .rb-btn .content { gap: 6px; padding: 0 10px; }
 
 /* ---- round 20: the Field Guide book at the user's angle (X 32, Y -32 baked into the icon; Z 13 here), full size ---- */
-#tile-guide .pk { rotate: 13deg; transform-origin: 50% 60%; }
+#tile-guide .pk { rotate: 13deg; transform-origin: 50% 50%; }
 
 /* ==================== round 20: Christmas, cleaner ==================== */
 #stage.xmas .xlights { display: none !important; }
@@ -299,3 +299,6 @@
 .adv.open:not(.opening) .adv-door { transition: none; }
 #stage.xmas #p-daily .streak { display: none; }
 #stage.xmas #btn-daily .content > .t { scale: .88; }
+/* centre with the translate property (applied after the tilt), so the 13deg tilt does not lift the book */
+#tile-guide .pk { transform: none; translate: -50% 0; }
+#tile-guide:hover .pk { transform: scale(1.07) translateY(-3px); }
