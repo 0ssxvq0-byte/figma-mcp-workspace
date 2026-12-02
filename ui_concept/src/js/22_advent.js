@@ -20,18 +20,28 @@ const Advent = {
   today() { return Math.max(1, Math.min(24, new Date().getDate() + this.offset)); },
   state(n) { return this.claimed.has(n) ? 'open' : n <= this.today() ? 'ready' : 'shut'; },
   anyReady() { return ADVENT.some(d => this.state(d.n) === 'ready'); },
+  // round 21: bigger tiles in a scrollable 4-column grid. Each door has its own wrapping (paper colour x pattern x ribbon)
+  // picked from a fixed table, so neighbours never look the same; the reward stays hidden, only a vague teaser shows.
+  WRAP: { papers: ['red', 'green', 'blue', 'cream', 'purple', 'gold'], pats: ['dots', 'stripes', 'stars', 'plaid', 'snow', 'zig'], ribbons: ['gold', 'red', 'white', 'green', 'silver'] },
+  teaser(d) { return d.n === 24 ? 'The big one!' : d.kind === 'egg' ? 'Something round…' : d.kind === 'cash' ? 'Jingles a bit' : d.kind === 'potion' ? 'Sloshes when shaken' : d.kind === 'luck' ? 'Feels lucky' : 'A mystery!'; },
   door(d) {
-    const st = this.state(d.n), big = d.n === 24;
-    const inside = st === 'open' ? `<div class="adv-in">${IMG(d.icon, '', 'icon')}${T(d.name, { fs: 15, cls: 'adv-nm' })}</div>`
-      : `<div class="adv-in hid">${T('?', { fs: 54, tf: 'muted' })}</div>`;
-    return `<div class="adv ${st} ${big ? 'big' : ''} ${d.n % 2 ? 'r' : 'g'} stg" data-n="${d.n}" style="--i:${d.n - 1}" ${st === 'ready' ? `data-adv="${d.n}"` : ''}>
+    const st = this.state(d.n), big = d.n === 24, W = this.WRAP, n = d.n - 1;
+    const paper = big ? 'gold' : W.papers[(n * 5 + 1) % W.papers.length], pat = W.pats[(n * 7 + 2) % W.pats.length], rib = big ? 'red' : W.ribbons[(n * 3) % W.ribbons.length];
+    const inside = st === 'open' ? `<div class="adv-in">${IMG(d.icon, '', 'icon')}${T(d.name, { fs: 20, cls: 'adv-nm' })}<div class="adv-got">${PK('check', 22)}${T('Opened', { fs: 15, tf: 'green' })}</div></div>`
+      : `<div class="adv-in hid">${T('?', { fs: 64, tf: 'muted' })}</div>`;
+    const foot = st === 'ready' ? `<div class="adv-foot go">${T('Tap to open!', { fs: 19, tf: 'yellow' })}</div>`
+      : st === 'shut' ? `<div class="adv-foot">${PK('lock', 20)}${T(`Opens Dec ${d.n}`, { fs: 17, tf: 'cream' })}</div>` : '';
+    const hint = st === 'open' ? '' : `<div class="adv-hint">${T(this.teaser(d), { fs: 16, tf: 'cream' })}</div>`;
+    return `<div class="adv ${st} ${big ? 'big' : ''} wp-${paper} pt-${pat} rb-${rib} stg" data-n="${d.n}" style="--i:${Math.min(n, 11)};--tilt:${((n * 37) % 7 - 3) * .5}deg" ${st === 'ready' ? `data-adv="${d.n}"` : ''}>
       ${inside}
-      <div class="adv-door"><i class="adv-rib v"></i><i class="adv-rib h"></i><i class="adv-bow"></i><div class="adv-num">${T(String(d.n), { fs: big ? 52 : 40, tf: big ? 'gold' : 'white' })}</div>
-        ${st === 'ready' ? `<div class="adv-tap">${T('OPEN!', { fs: 18, tf: 'yellow' })}</div>` : st === 'shut' ? `<div class="adv-lock">${PK('lock', 22)}</div>` : ''}</div></div>`;
+      <div class="adv-door"><i class="adv-pat"></i><i class="adv-rib v"></i><i class="adv-rib h"></i><i class="adv-bow"><b></b><b></b></i>
+        <div class="adv-tag"><span class="adv-day">${T('DEC', { fs: 14, tf: 'ink' })}${T(String(d.n), { fs: big ? 40 : 34, tf: 'ink' })}</span></div>${hint}${foot}</div></div>`;
   },
   render(animate) {
     const g = $('#dgrid'); if (!g) return;
-    g.classList.add('advent'); g.innerHTML = `<div class="adv-grid">${ADVENT.map(d => this.door(d)).join('')}</div>`;
+    g.classList.add('advent'); g.innerHTML = `<div class="adv-grid scroll">${ADVENT.map(d => this.door(d)).join('')}</div>`;
+    // scroll to the first door you can open
+    requestAnimationFrame(() => { const f = g.querySelector('.adv.ready') || g.querySelector('.adv.shut'); const sc = g.querySelector('.adv-grid'); if (f && sc) sc.scrollTop = Math.max(0, f.offsetTop - 20); });
     if (!animate) g.querySelectorAll('.stg').forEach(e => { e.style.transition = 'none'; e.style.opacity = 1; e.style.transform = 'none'; });
     { const t = $('#d-streak .t'); if (t) setT(t, `Day ${this.today()} of 24`); }
     this.badge();
@@ -41,8 +51,8 @@ const Advent = {
     if (this.state(n) !== 'ready') return; this.claimed.add(n);
     const d = ADVENT[n - 1], el = $(`.adv[data-n="${n}"]`); if (!el) { this.apply(d); return; }
     el.removeAttribute('data-adv'); el.classList.remove('ready'); el.classList.add('opening');
-    el.querySelector('.adv-in').outerHTML = `<div class="adv-in">${IMG(d.icon, '', 'icon')}${T(d.name, { fs: 15, cls: 'adv-nm' })}</div>`;
-    el.querySelector('.adv-tap')?.remove(); Snd.claim();
+    el.querySelector('.adv-in').outerHTML = `<div class="adv-in">${IMG(d.icon, '', 'icon')}${T(d.name, { fs: 20, cls: 'adv-nm' })}<div class="adv-got">${PK('check', 22)}${T('Opened', { fs: 15, tf: 'green' })}</div></div>`;
+    el.querySelector('.adv-foot')?.remove(); Snd.claim();
     const [x, y] = centerOf(el);
     setTimeout(() => { el.classList.add('open'); FX.sparkle(x, y, 10, ['#ffffff', '#ffd54a', '#ff6a78', '#6fe07a']); FX.ring(x, y, '#fff3a0', 120);
       if (n === 24) { FX.confetti(x, y, ['#ff3b4e', '#3fbf5a', '#ffd54a', '#ffffff'], 60, 360, 1.1); if (G.settings.shake) Notify.shakeScreen(6, 360); }

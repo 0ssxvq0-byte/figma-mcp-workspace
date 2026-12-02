@@ -53,7 +53,9 @@ const Tutorial = {
       <div class="tut-hole"></div><div class="tut-ptr">${this.POINTER}</div>
       <div class="tut-bar"><div class="tb-lbl">${T('TOUR', { fs: 22, tf: 'yellow' })}</div><div class="tut-prog"></div><div class="tb-n"></div>
         ${skin('gray', T('Skip', { fs: 22 }) + T('\u2715', { fs: 18 }), { btn: 1, cls: 'tut-skip', attrs: 'data-tut="skip"' })}</div></div>`);
-    $('#stage').appendChild(root); this.el = root; requestAnimationFrame(() => root.classList.add('on'));
+    $('#stage').appendChild(root); this.el = root;
+    // every badge icon is centred on its VISUAL mass (2.5D icons carry their shading to one side, so box-centring looks off)
+    new MutationObserver(() => root.querySelectorAll('.tb-disc img:not([data-c])').forEach(i => Tutorial.centreIcon(i))).observe(root, { childList: true, subtree: true }); requestAnimationFrame(() => root.classList.add('on'));
     root.addEventListener('click', e => { const b = e.target.closest('[data-tut]'); if (!b) return; const a = b.dataset.tut; Snd.click(); if (a === 'next') this.go(this.i + 1); else if (a === 'skip') this.skip(); else if (a === 'finish') this.finish(); });
     const key = e => { const s = this.cur; if (s && s.kind === 'world' && (e.key === 'e' || e.key === 'E')) this.grab(); };
     const cap = e => { const s = this.cur; if (!s || s.kind !== 'ui') return; const t = $(s.target); if (t && t.contains(e.target)) this.next(); };
@@ -134,6 +136,19 @@ const Tutorial = {
     clearInterval(this.timer); this.off.forEach(f => f()); this.off = []; this.clearStage();
     if (this.el) { const el = this.el; el.classList.add('leave'); setTimeout(() => el.remove(), silent ? 0 : 320 / S.speed); }
     this.el = null; this.on = false; this.i = -1;
+  },
+  _cc: {},
+  centreIcon(img) {
+    img.dataset.c = 1;
+    const go = () => { let o = this._cc[img.src];
+      if (!o) { const N = 64, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'); x.drawImage(img, 0, 0, N, N);
+        const d = x.getImageData(0, 0, N, N).data; let sx = 0, sy = 0, sw = 0;
+        let x0 = N, x1 = 0, y0 = N, y1 = 0;
+        for (let k = 0; k < N * N; k++) { const a = d[k * 4 + 3]; if (a > 60) { const px = k % N, py = (k / N) | 0; sx += px * a; sy += py * a; sw += a; x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py); } }
+        // halfway between the weighted centre and the bounding-box centre: shading pulls the first, odd silhouettes pull the second
+        o = this._cc[img.src] = sw ? [(N - 1) / 2 - (sx / sw + (x0 + x1) / 2) / 2, (N - 1) / 2 - (sy / sw + (y0 + y1) / 2) / 2].map(v => v / N) : [0, 0]; }
+      const w = img.offsetWidth || 66; img.style.translate = `${(o[0] * w).toFixed(1)}px ${(o[1] * w).toFixed(1)}px`; };
+    if (img.complete && img.naturalWidth) go(); else img.addEventListener('load', go, { once: true });
   },
   POINTER: `<svg viewBox="0 0 48 56" width="64" height="74"><path d="M8 4v38l10-9 7 16 8-4-7-15h14z" fill="#fff" stroke="#10151f" stroke-width="3.4" stroke-linejoin="round"/></svg>`,
 };

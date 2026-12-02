@@ -95,7 +95,7 @@
 .cal.flip .cal-n { left: 43.1%; top: 58%; transform: translate(-50%, -50%) rotate(11deg) skewX(8deg); }
 .cal-holly { display: none; }
 /* HUD Daily button: the calendar sits faded and tilted in the BACKGROUND */
-#btn-daily .dwmh { position: absolute; right: -34px; top: 50%; width: 200px; height: 200px; margin-top: -92px; z-index: 1; pointer-events: none; opacity: .55; transform: rotate(14deg); filter: saturate(.75) brightness(1.15); }
+#btn-daily .dwmh { position: absolute; right: -14px; top: 50%; width: 200px; height: 200px; margin-top: -92px; z-index: 1; pointer-events: none; opacity: .55; transform: rotate(14deg); filter: saturate(.75) brightness(1.15); }
 #btn-daily .content { justify-content: center !important; padding-left: 0 !important; }
 #btn-daily .content > .t { position: relative; z-index: 3; }
 .phead-icon .cal { filter: drop-shadow(0 6px 0 rgba(0,0,0,.25)); }

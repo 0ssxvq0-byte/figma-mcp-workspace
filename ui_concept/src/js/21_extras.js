@@ -11,11 +11,6 @@ const Xmas = {
   set(on) {
     this.on = !!on; G.xmas = this.on; $('#stage').classList.toggle('xmas', this.on);
     let g = $('#xgarland');
-    if (this.on && !g) {
-      const pts = []; for (let x = -20; x <= 1940; x += 160) pts.push([x, 12]);
-      g = html(`<div id="xgarland"><svg viewBox="0 0 1920 70" width="1920" height="70" style="overflow:visible">${XL.string(pts, [0, 1], 80, 0)}</svg></div>`);
-      $('#hud').appendChild(g);
-    }
     if (g) g.classList.toggle('on', this.on);
     if (this.on) { FX.confetti(960, 120, ['#ff3b4e', '#3fbf5a', '#ffffff', '#ffd54a'], 40, 200, .8); Notify.toast({ kind: 'gift', title: 'Merry Christmas!', sub: 'Festive theme is on', icon: 'misc/cal31', key: 'xmas' }); }
     else Notify.toast({ kind: 'info', title: 'Festive theme off', sub: 'Back to the usual look', key: 'xmas' });
@@ -46,56 +41,72 @@ const UISnow = {
 };
 setTimeout(() => { UISnow.init(); try { localStorage.removeItem('bt-angle'); } catch (e) { } }, 0);   // drop any angle saved by the old tester
 
-// ---- Christmas light strings (replace the vines while Christmas is on) and holly ----
+// ---- Christmas light strings and holly (round 21 redesign) ----
+// Lights: the wire hangs in smooth swags between hooks along the TOP edge of a window; every bulb hangs straight down
+// (gravity) with a small swing. Bulb = ridged socket + glossy glass with a soft halo and a curved highlight, outlined like the icons.
+// Holly: two smooth scalloped leaves, light/dark halves split on the midrib, three glossy berries.
 const XL = {
-  cols: [['#ff4a5a', '#b3101f'], ['#5fe06a', '#1f8a2c'], ['#4cb4ff', '#1b5fc4'], ['#ffd34a', '#d08a10'], ['#ff8ad0', '#c2307e']],
+  cols: [['#ff5a5f', '#d11a2a', '#ffd0d0'], ['#ffd54a', '#e0951a', '#fff4c2'], ['#5ee070', '#1f9a3a', '#d6ffd8'], ['#5cb8ff', '#1c63d6', '#d8f0ff']],
   uid: 0,
-  // one C9 bulb: glow, socket, glass with a gradient and a highlight. (x, y) = where it hangs on the wire, ang = direction it points
-  bulb(x, y, ang, k) {
-    const [c, d] = this.cols[k % this.cols.length], id = 'xg' + (this.uid++);
-    return `<g class="xbl t${k % 4}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(1)})">
-      <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${d}"/><stop offset=".45" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></linearGradient></defs>
-      <circle class="xglow" cx="0" cy="19" r="22" fill="${c}" opacity=".35"/>
-      <path d="M0 6 C9 9 10 22 6 30 C4 34 -4 34 -6 30 C-10 22 -9 9 0 6Z" fill="url(#${id})" stroke="#10151f" stroke-width="2.4"/>
-      <ellipse cx="-2.6" cy="15" rx="2" ry="5.5" fill="#fff" opacity=".65"/>
-      <rect x="-5" y="-1" width="10" height="9" rx="2" fill="#1d4a24" stroke="#10151f" stroke-width="2"/><rect x="-3.5" y=".5" width="3" height="6" rx="1" fill="#3f8a46"/></g>`;
+  defs() {   // shared gradients, one set per svg
+    const g = this.cols.map(([c, d, l], k) => `<radialGradient id="xbG${k}" cx=".38" cy=".35" r=".75"><stop offset="0" stop-color="${l}"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></radialGradient>
+      <radialGradient id="xbH${k}"><stop offset="0" stop-color="${c}" stop-opacity=".55"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('');
+    return `<defs>${g}<linearGradient id="xbS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1d5a26"/><stop offset=".45" stop-color="#4fa458"/><stop offset="1" stop-color="#1d5a26"/></linearGradient>
+      <linearGradient id="xhL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fdc6a"/><stop offset=".5" stop-color="#4cc24f"/><stop offset=".5" stop-color="#2a9a3c"/><stop offset="1" stop-color="#1f7f31"/></linearGradient>
+      <radialGradient id="xhB" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff8a8f"/><stop offset=".45" stop-color="#e8202f"/><stop offset="1" stop-color="#9a0a18"/></radialGradient></defs>`;
   },
-  // twisted wire along a polyline of points, sagging between them; bulbs hang off it pointing outward
-  string(pts, out, gap = 58, k0 = 0) {
-    let d = `M${pts[0][0]} ${pts[0][1]}`, bulbs = '', k = k0;
-    const sag = 12;
-    for (let i = 1; i < pts.length; i++) {
-      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], mx = (x0 + x1) / 2 + out[0] * sag, my = (y0 + y1) / 2 + out[1] * sag;
-      d += ` Q${mx.toFixed(1)} ${my.toFixed(1)} ${x1} ${y1}`;
-      const len = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.round(len / gap));
-      for (let j = 0; j < n; j++) { const t = (j + .5) / n, u = 1 - t;
-        const x = u * u * x0 + 2 * u * t * mx + t * t * x1, y = u * u * y0 + 2 * u * t * my + t * t * y1;
-        const ang = Math.atan2(out[1], out[0]) * 180 / Math.PI - 90 + (k % 2 ? 14 : -14);
-        bulbs += this.bulb(x, y, ang, k++); }
+  bulb(x, y, k, swing) {
+    const c = k % this.cols.length;
+    return `<g class="xbl t${k % 4}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${swing.toFixed(1)}) scale(1.3)">
+      <circle class="xglow" cx="0" cy="22" r="26" fill="url(#xbH${c})"/>
+      <path d="M-8.5 9 C-11 17 -8 26 0 33 C8 26 11 17 8.5 9 Z" fill="url(#xbG${c})" stroke="#10151f" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M-4.6 13 C-6 18 -4.6 23 -1.8 27" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".85"/><circle cx="3.6" cy="14.5" r="1.3" fill="#fff" opacity=".7"/>
+      <rect x="-6.5" y="-1" width="13" height="11" rx="2.5" fill="url(#xbS)" stroke="#10151f" stroke-width="2.4"/>
+      <path d="M-5 3 H5 M-5 6.5 H5" stroke="#163f1c" stroke-width="1.3" opacity=".8"/></g>`;
+  },
+  // swags along a straight run from (x0,y) to (x1,y): hooks every ~span px, the wire sags `sag` px between them, bulbs hang from the sag
+  swags(x0, x1, y, span = 150, sag = 20, perSwag = 2, k0 = 0) {
+    const n = Math.max(1, Math.round((x1 - x0) / span)), w = (x1 - x0) / n; let d = `M${x0} ${y}`, bulbs = '', hooks = '', k = k0;
+    for (let i = 0; i < n; i++) {
+      const a = x0 + i * w, b = a + w, m = (a + b) / 2;
+      d += ` C${(a + w * .3).toFixed(1)} ${y + sag * 1.33} ${(b - w * .3).toFixed(1)} ${y + sag * 1.33} ${b.toFixed(1)} ${y}`;
+      for (let j = 0; j < perSwag; j++) { const t = (j + 1) / (perSwag + 1), u = 1 - t;
+        const bx = u * u * u * a + 3 * u * u * t * (a + w * .3) + 3 * u * t * t * (b - w * .3) + t * t * t * b, by = y + 3 * u * t * (sag * 1.33);
+        bulbs += this.bulb(bx, by - 1, k++, (t - .5) * -16 + (k % 2 ? 4 : -4)); }
+      if (i > 0) hooks += `<circle cx="${a.toFixed(1)}" cy="${y}" r="3.6" fill="#2f7d3a" stroke="#10151f" stroke-width="2"/>`;
     }
-    return `<path d="${d}" fill="none" stroke="#10151f" stroke-width="7" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#3d8a44" stroke-width="4.5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#9be07a" stroke-width="1.8" stroke-dasharray="6 6" stroke-linecap="round"/>${bulbs}`;
+    const wire = `<path d="${d}" fill="none" stroke="#10151f" stroke-width="6.5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#2f7d3a" stroke-width="3.6" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#86d88e" stroke-width="1.1" stroke-linecap="round" transform="translate(0 -1)" opacity=".8"/>`;
+    return wire + hooks + bulbs;
   },
-  // a clean holly cluster: three spiky leaves with a midrib, three glossy berries
   holly(x, y, sc = 1, rot = 0) {
-    const leaf = (a, l = 46) => { const w = 15, P = [[0, 0]];
-      [[.18, 1], [.34, .62], [.5, 1], [.66, .62], [.82, 1]].forEach(([t, k]) => P.push([t * l, -w * k]));
-      P.push([l, 0]); [[.82, 1], [.66, .62], [.5, 1], [.34, .62], [.18, 1]].forEach(([t, k]) => P.push([t * l, w * k]));
-      const id = 'hl' + (this.uid++);
-      return `<g transform="rotate(${a})"><defs><linearGradient id="${id}" x1="0" y1="-1" x2="0" y2="1"><stop offset="0" stop-color="#5fd06a"/><stop offset=".55" stop-color="#2e9a3e"/><stop offset="1" stop-color="#1d6e2a"/></linearGradient></defs>
-        <path d="M${P.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L')}Z" fill="url(#${id})" stroke="#10151f" stroke-width="2.6" stroke-linejoin="round"/>
-        <path d="M3 0 Q${l * .5} -2 ${l - 5} 0" fill="none" stroke="#a6ee8a" stroke-width="2" stroke-linecap="round" opacity=".8"/></g>`; };
-    const berry = (bx, by) => `<circle cx="${bx}" cy="${by}" r="7.5" fill="#d81a2b" stroke="#10151f" stroke-width="2.4"/><circle cx="${bx - 2.4}" cy="${by - 2.6}" r="2.4" fill="#fff" opacity=".8"/><circle cx="${bx + 2}" cy="${by + 2.4}" r="1.2" fill="#6e0a14"/>`;
-    return `<g class="xholly" transform="translate(${x} ${y}) rotate(${rot}) scale(${sc})">${leaf(-150)}${leaf(-30)}${leaf(80, 40)}${berry(-6, -4)}${berry(7, -6)}${berry(0, 7)}</g>`;
+    const leaf = (ang, L = 44, W = 15) => {   // smooth scalloped leaf along +x, three spikes per side
+      const top = [], bot = [], sp = [.2, .45, .7];
+      let dT = `M0 0`, dB = '';
+      const pts = [[0, 0]]; sp.forEach(t => pts.push([t * L, -W * (t < .5 ? .9 + t * .2 : 1.05 - (t - .5))]));
+      pts.push([L, 0]);
+      for (let i = 1; i < pts.length; i++) { const [px, py] = pts[i - 1], [qx, qy] = pts[i]; dT += ` Q${((px + qx) / 2).toFixed(1)} ${((py + qy) / 2 + W * .32).toFixed(1)} ${qx.toFixed(1)} ${qy.toFixed(1)}`; }
+      const back = pts.slice().reverse().map(([px, py]) => [px, -py]);
+      for (let i = 1; i < back.length; i++) { const [px, py] = back[i - 1], [qx, qy] = back[i]; dB += ` Q${((px + qx) / 2).toFixed(1)} ${((py + qy) / 2 - W * .32).toFixed(1)} ${qx.toFixed(1)} ${qy.toFixed(1)}`; }
+      return `<g transform="rotate(${ang})"><path d="${dT}${dB}Z" fill="url(#xhL)" stroke="#10151f" stroke-width="2.8" stroke-linejoin="round"/>
+        <path d="M2 0 Q${L * .5} ${-W * .12} ${L - 4} 0" fill="none" stroke="#17602a" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M${L * .18} ${-W * .45} Q${L * .4} ${-W * .7} ${L * .62} ${-W * .55}" fill="none" stroke="#c4f7a8" stroke-width="1.8" stroke-linecap="round" opacity=".7"/></g>`; };
+    const berry = (bx, by, r = 7.5) => `<circle cx="${bx}" cy="${by}" r="${r}" fill="url(#xhB)" stroke="#10151f" stroke-width="2.4"/><ellipse cx="${bx - r * .35}" cy="${by - r * .38}" rx="${r * .32}" ry="${r * .22}" fill="#fff" opacity=".85" transform="rotate(-30 ${bx - r * .35} ${by - r * .38})"/>`;
+    return `<g class="xholly" transform="translate(${x} ${y}) rotate(${rot}) scale(${sc})">${leaf(-160)}${leaf(-20)}${berry(-7, -3)}${berry(6, -5)}${berry(-1, 7, 7)}</g>`;
   },
-  // lights for one window (w x h): along the top edge and down both sides, holly on the top corners
+  // lights clipped along the TOP edge of a window, bulbs standing up off the frame (they never cover the title);
+  // the wire dips a little between clips, bulbs lean slightly left/right in turn
+  edge(x0, x1, y, gap = 64, k0 = 0) {
+    const n = Math.max(2, Math.round((x1 - x0) / gap)), w = (x1 - x0) / n; let d = `M${x0} ${y}`, bulbs = '';
+    for (let i = 0; i < n; i++) { const a = x0 + i * w, b = a + w; d += ` Q${((a + b) / 2).toFixed(1)} ${y + 7} ${b.toFixed(1)} ${y}`; }
+    for (let i = 0; i <= n; i++) { const x = x0 + i * w; bulbs += this.bulb(x, y + 2, k0 + i, 180 + (i % 2 ? 10 : -10)); }
+    const wire = `<path d="${d}" fill="none" stroke="#10151f" stroke-width="6.5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#2f7d3a" stroke-width="3.6" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#86d88e" stroke-width="1.1" stroke-linecap="round" transform="translate(0 -1)" opacity=".8"/>`;
+    return wire + bulbs;
+  },
   forPanel(w, h) {
-    const top = [], left = [], right = [], side = Math.min(h * .62, 420);
-    for (let x = 40; x <= w - 40; x += 150) top.push([x, 2]); if (top[top.length - 1][0] < w - 40) top.push([w - 40, 2]);
-    for (let y = 40; y <= side; y += 130) { left.push([-2, y]); right.push([w + 2, y]); }
-    const svg = this.string(top, [0, -1], 62, 0) + this.string(left, [-1, 0], 64, 1) + this.string(right, [1, 0], 64, 3) + this.holly(18, 6, .9, -20) + this.holly(w - 18, 6, .9, 200);
+    const svg = this.defs() + this.edge(70, w - 70, -2, 66, 0) + this.holly(38, -4, 1.05, 0) + this.holly(w - 38, -4, 1.05, 0);
     return `<svg class="wv xlts" style="left:0;top:0;overflow:visible" width="${w}" height="${h}">${svg}</svg>`;
   },
-  // a holly cluster as an image (calendar decoration)
-  hollyURI() { return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -50 120 100">${this.holly(0, 0, 1.1, -10)}</svg>`); },
+  garland() { return `<svg viewBox="0 0 1920 80" width="1920" height="80" style="overflow:visible">${this.defs()}${this.swags(-40, 1960, 4, 200, 24, 2, 1)}</svg>`; },
+  hollyURI() { return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-56 -34 112 68">${this.defs()}${this.holly(0, 0, 1.1, 0)}</svg>`); },
 };
 document.documentElement.style.setProperty('--holly', `url("${XL.hollyURI()}")`);
