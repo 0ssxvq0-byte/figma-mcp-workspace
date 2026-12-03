@@ -57,17 +57,16 @@ const HUD = {
       ${skin('purple', `${FI.rebirth(64)}${T('Rebirth', { fs: 42 })}`, { btn: 1, cls: 'hb wide', id: 'tile-reb', attrs: 'data-open="rebirth"' })}
 
       <div id="starter" class="hb" data-open="store" data-sec="starter"><div class="rays">${raysSVG(14, '#fffbe6', .8)}</div><div class="ico">${IMG('pk/gift_starter', 'width:100%;height:100%;object-fit:contain')}</div><div class="lbl">${T('Starter Pack', { fs: 30 })}</div><div class="price">${rbxIcon(36, '#7dff3a')}${T('19', { fs: 40, tf: 'green' })}</div>${stTimer(20)}</div>
-      <div id="eggs-cnt">${T('12/30', { fs: 24 })}</div>
+      <div id="eggs-cnt">${T(eggCount() + '/' + G.eggCap, { fs: 24 })}</div>
       ${skin('emerald', `${IMG('voxel/Egg_Moss', '', 'icon lg')}${T('Eggs', { fs: 36 })}`, { btn: 1, cls: 'hb tile', id: 'tile-eggs', attrs: 'data-open="eggs"' })}
 
       <div id="rebirths">${FI.rebirth(50)}${T(String(G.rebirths), { fs: 46, tf: 'purple' })}</div>
       <div id="money-row">${IMG('voxel/Shilling', '', 'icon coin')}<span id="money">${T(fmt(G.shillings), { fs: 60, tf: 'gold' })}</span>
         ${skin('green', T('+', { fs: 54, st: 'margin-top:-14px' }), { btn: 1, id: 'btn-add', attrs: 'data-open="store" data-sec="cash"' })}</div>
       <div id="bio-icon">${IMG('voxel/Seedling', 'width:100%;height:100%', 'icon lg')}</div>
-      <div id="xpbar"><div class="bar green-fill"><div class="fill" style="--p:57%"></div><div class="content">${T('Bioactivity', { fs: 34 })}<span id="bio-val">${T('57 / 100', { fs: 32 })}</span></div></div></div>
-      <div id="income">${T('INCOME', { fs: 15, tf: 'cream' })}${T('1.07x', { fs: 36, tf: 'gold', st: 'margin-top:-2px' })}</div>
+      <div id="xpbar"><div class="bar green-fill"><div class="fill" style="--p:${Math.round(G.bio / G.bioMax * 100)}%"></div><div class="content">${T('Bioactivity', { fs: 34 })}<span id="bio-val">${T(G.bio + ' / ' + G.bioMax, { fs: 32 })}</span></div></div></div>
+      <div id="income">${T('INCOME', { fs: 15, tf: 'cream' })}${T(G.income.toFixed(2) + 'x', { fs: 36, tf: 'gold', st: 'margin-top:-2px' })}</div>
       <div id="events"><div class="head">${T('ACTIVE EVENTS', { fs: 22, tf: 'cream' })}</div><div id="ev-list"></div></div>
-      <div id="prompt"><div class="key"><span>E</span></div><div id="prompt-t"></div></div>
       <div class="hudv" id="hv-front" style="z-index:30"></div>`;
     // the Store tile uses the real Robux symbol (mask) with the shared outline
     this.vines();
@@ -157,20 +156,8 @@ const Teleport = {
   },
 };
 
-const Prompt = {
-  area: null,
-  show(area) {
-    const a = AREAS[area]; if (!a.prompt) { this.hide(); return; }
-    this.area = area; const p = $('#prompt'); $('#prompt-t').innerHTML = T(a.prompt, { fs: 32 });
-    p.classList.add('show'); Snd.pop();
-  },
-  hide() { $('#prompt').classList.remove('show'); },
-  use() {
-    const a = AREAS[G.area]; if (!a.prompt || !$('#prompt').classList.contains('show')) return;
-    this.hide(); Snd.click();
-    if (a.open === 'incubators') Incubators.show(); else Panels.open(a.open);
-  },
-};
+// round 24: the bottom [E] prompt bar is gone (the real game uses ProximityPrompts). Kept as a no-op so callers stay simple.
+const Prompt = { area: null, show() { }, hide() { }, use() { } };
 
 document.addEventListener('click', e => {
   const o = e.target.closest('[data-open]'); if (o && o.closest('#hud')) { Snd.click(); const id = o.dataset.open; id === 'hub' ? Teleport.go('plot') : Panels.toggle(id, o.dataset.sec ? { sec: o.dataset.sec } : undefined); return; }

@@ -2667,7 +2667,7 @@ const SPECIES = [
   ['Crested Gecko', 'epic', 'fluent/lizard', 0, 'forager'], ['Poison Dart Frog', 'epic', 'fluent/frog', 0, 'hunter'], ['Glow Worm', 'epic', 'fluent/worm', 0, 'keystone'],
   ['Goliath Beetle', 'epic', 'fluent/beetle', 0, 'cleaner'], ['Chameleon', 'legendary', 'fluent/lizard', 0, 'hunter'], ['Atlas Moth', 'legendary', 'fluent/butterfly', 0, 'pollinator'],
   ['Goliath Birdeater', 'mythic', 'fluent/spider', 0, 'keystone'], ['Bigfoot', 'mythic', 'fluent/bug', 0, 'keystone'], ['Yeti', 'mythic', 'fluent/bug', 0, 'keystone'],
-].map(([name, rar, icon, found, job], i) => ({ id: i, name, rar, icon, found: !!found, job, no: i + 1 }));
+].map(([name, rar, icon, found, job], i) => ({ id: i, name, rar, icon, found: false, job, no: i + 1 }));   // round 24: nothing discovered yet
 const NOTES = {
   'Stag Beetle': 'Male stag beetles use their huge jaws to wrestle rivals, not to bite.', 'Garden Snail': 'Carries its own home and leaves a shimmering trail wherever it goes.',
   'Crested Gecko': 'Thought extinct until 1994. Sticky toes let it walk up glass.', 'Goliath Birdeater': 'Heavier than a mouse and rarely eats birds. Mostly beetles and worms.',
@@ -2756,11 +2756,12 @@ const THEMES = {
 // Game state (all fake, all in memory)
 // ---------------------------------------------------------------------------------------------
 const G = {
-  shillings: 572831, bio: 57, bioMax: 100, income: 1.07, rebirths: 4,
-  eggs: { moss: 5, pebble: 3, fern: 2, amber: 1, dusk: 1, canopy: 0, primordial: 0 }, eggCap: 30,
+  // round 24: a brand-new player. Everything starts empty; the test sidebar / Admin panel can give things.
+  shillings: 0, bio: 0, bioMax: 100, income: 1, rebirths: 0,
+  eggs: { moss: 0, pebble: 0, fern: 0, amber: 0, dusk: 0, canopy: 0, primordial: 0 }, eggCap: 30,
   luck: 1, area: 'plot', theme: 'day', pvp: false, firstHatch: true,
   keeperEnds: 0,
-  daily: { day: 2, claimed: [1], streak: 3 },
+  daily: { day: 1, claimed: [], streak: 0 },
   shop: { items: [], tab: 'rotating' },
   creatures: [], holding: [],
   settings: { music: 70, ambience: 55, envAnim: true, shake: true, quality: 'High', particles: true, vines: true },
@@ -3790,17 +3791,16 @@ const HUD = {
       ${skin('purple', `${FI.rebirth(64)}${T('Rebirth', { fs: 42 })}`, { btn: 1, cls: 'hb wide', id: 'tile-reb', attrs: 'data-open="rebirth"' })}
 
       <div id="starter" class="hb" data-open="store" data-sec="starter"><div class="rays">${raysSVG(14, '#fffbe6', .8)}</div><div class="ico">${IMG('pk/gift_starter', 'width:100%;height:100%;object-fit:contain')}</div><div class="lbl">${T('Starter Pack', { fs: 30 })}</div><div class="price">${rbxIcon(36, '#7dff3a')}${T('19', { fs: 40, tf: 'green' })}</div>${stTimer(20)}</div>
-      <div id="eggs-cnt">${T('12/30', { fs: 24 })}</div>
+      <div id="eggs-cnt">${T(eggCount() + '/' + G.eggCap, { fs: 24 })}</div>
       ${skin('emerald', `${IMG('voxel/Egg_Moss', '', 'icon lg')}${T('Eggs', { fs: 36 })}`, { btn: 1, cls: 'hb tile', id: 'tile-eggs', attrs: 'data-open="eggs"' })}
 
       <div id="rebirths">${FI.rebirth(50)}${T(String(G.rebirths), { fs: 46, tf: 'purple' })}</div>
       <div id="money-row">${IMG('voxel/Shilling', '', 'icon coin')}<span id="money">${T(fmt(G.shillings), { fs: 60, tf: 'gold' })}</span>
         ${skin('green', T('+', { fs: 54, st: 'margin-top:-14px' }), { btn: 1, id: 'btn-add', attrs: 'data-open="store" data-sec="cash"' })}</div>
       <div id="bio-icon">${IMG('voxel/Seedling', 'width:100%;height:100%', 'icon lg')}</div>
-      <div id="xpbar"><div class="bar green-fill"><div class="fill" style="--p:57%"></div><div class="content">${T('Bioactivity', { fs: 34 })}<span id="bio-val">${T('57 / 100', { fs: 32 })}</span></div></div></div>
-      <div id="income">${T('INCOME', { fs: 15, tf: 'cream' })}${T('1.07x', { fs: 36, tf: 'gold', st: 'margin-top:-2px' })}</div>
+      <div id="xpbar"><div class="bar green-fill"><div class="fill" style="--p:${Math.round(G.bio / G.bioMax * 100)}%"></div><div class="content">${T('Bioactivity', { fs: 34 })}<span id="bio-val">${T(G.bio + ' / ' + G.bioMax, { fs: 32 })}</span></div></div></div>
+      <div id="income">${T('INCOME', { fs: 15, tf: 'cream' })}${T(G.income.toFixed(2) + 'x', { fs: 36, tf: 'gold', st: 'margin-top:-2px' })}</div>
       <div id="events"><div class="head">${T('ACTIVE EVENTS', { fs: 22, tf: 'cream' })}</div><div id="ev-list"></div></div>
-      <div id="prompt"><div class="key"><span>E</span></div><div id="prompt-t"></div></div>
       <div class="hudv" id="hv-front" style="z-index:30"></div>`;
     // the Store tile uses the real Robux symbol (mask) with the shared outline
     this.vines();
@@ -3890,20 +3890,8 @@ const Teleport = {
   },
 };
 
-const Prompt = {
-  area: null,
-  show(area) {
-    const a = AREAS[area]; if (!a.prompt) { this.hide(); return; }
-    this.area = area; const p = $('#prompt'); $('#prompt-t').innerHTML = T(a.prompt, { fs: 32 });
-    p.classList.add('show'); Snd.pop();
-  },
-  hide() { $('#prompt').classList.remove('show'); },
-  use() {
-    const a = AREAS[G.area]; if (!a.prompt || !$('#prompt').classList.contains('show')) return;
-    this.hide(); Snd.click();
-    if (a.open === 'incubators') Incubators.show(); else Panels.open(a.open);
-  },
-};
+// round 24: the bottom [E] prompt bar is gone (the real game uses ProximityPrompts). Kept as a no-op so callers stay simple.
+const Prompt = { area: null, show() { }, hide() { }, use() { } };
 
 document.addEventListener('click', e => {
   const o = e.target.closest('[data-open]'); if (o && o.closest('#hud')) { Snd.click(); const id = o.dataset.open; id === 'hub' ? Teleport.go('plot') : Panels.toggle(id, o.dataset.sec ? { sec: o.dataset.sec } : undefined); return; }
@@ -4441,8 +4429,8 @@ const FXC = {   // per-theme ambient particle recipes. (sys, prefill, front) -> 
 
 const Shop = {
   built: false, sysB: null, sysF: null, rows: [], tab: 'rotating',
-  perm: [{ id: 'satchel', name: 'Bigger Satchel', desc: '+5 egg slots', icon: 'voxel/Satchel', lv: 2, max: 5, price: 50000 }, { id: 'hands', name: 'Quick Hands', desc: 'Hatch 5% faster', icon: 'voxel/PocketWatch', lv: 1, max: 10, price: 25000 },
-    { id: 'luck', name: 'Lucky Charm', desc: '+1% rare chance', icon: 'voxel/Clover_Tier1', lv: 0, max: 8, price: 120000 }, { id: 'thumb', name: 'Green Thumb', desc: '+5% Bioactivity', icon: 'voxel/Seedling', lv: 3, max: 10, price: 80000 }],
+  perm: [{ id: 'satchel', name: 'Bigger Satchel', desc: '+5 egg slots', icon: 'voxel/Satchel', lv: 0, max: 5, price: 50000 }, { id: 'hands', name: 'Quick Hands', desc: 'Hatch 5% faster', icon: 'voxel/PocketWatch', lv: 0, max: 10, price: 25000 },
+    { id: 'luck', name: 'Lucky Charm', desc: '+1% rare chance', icon: 'voxel/Clover_Tier1', lv: 0, max: 8, price: 120000 }, { id: 'thumb', name: 'Green Thumb', desc: '+5% Bioactivity', icon: 'voxel/Seedling', lv: 0, max: 10, price: 80000 }],
   pickItems() {
     const pool = [...SHOP_POOL].sort(() => Math.random() - .5).slice(0, 6);
     return pool.map(it => ({ ...it, stock: it.bd ? 1 : rndi(1, 6) }));
@@ -4607,7 +4595,7 @@ const Daily = {
   state(d) { return G.daily.claimed.includes(d.n) ? 'claimed' : d.n <= G.daily.day ? 'ready' : 'locked'; },
   def: {
     id: 'daily', color: 'blue', title: 'Daily Rewards', iconHTML: CAL(146), hud: 'btn-daily',
-    head: `<div class="streak">${IMG('voxel/Decor_Fern', 'width:46px;height:46px')}<span id="d-streak">${T('3 day streak', { fs: 28 })}</span></div>
+    head: `<div class="streak">${IMG('voxel/Decor_Fern', 'width:46px;height:46px')}<span id="d-streak">${T(G.daily.streak + ' day streak', { fs: 28 })}</span></div>
            <div class="skin gold btn claimall" data-claimall="1"><i class="shine"></i><div class="content">${T('CLAIM ALL', { fs: 34 })}</div></div>`,
     build() { return '<div id="dgrid"></div>'; },
     init(n) {
@@ -5006,7 +4994,7 @@ const Hub = {
           <circle cx="100" cy="100" r="78" fill="none" stroke="url(#gg)" stroke-width="20" stroke-linecap="round" stroke-dasharray="${C * pct} ${C}" transform="rotate(-90 100 100)"/><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8ff6a"/><stop offset="1" stop-color="#4cb81f"/></linearGradient></defs></svg>
           <div class="gnum">${T(String(Math.round(G.bio)), { fs: 78 })}${T('of ' + G.bioMax, { fs: 22, tf: 'cream' })}</div></div>
         <div class="st-r">${T('Bioactivity', { fs: 34, cls: 'l' })}<span class="zchip">${T('THRIVING', { fs: 22, tf: 'green' })}</span>${T('Your terrarium is in a healthy zone. Add more variety to reach Flourishing.', { fs: 19, tf: 'cream', cls: 'l wrap', st: 'width:300px;white-space:normal;line-height:1.1' })}
-          <div class="inc3">${T('Income', { fs: 20, tf: 'cream' })}${T('1.07x', { fs: 36, tf: 'gold' })}</div></div></div>
+          <div class="inc3">${T('Income', { fs: 20, tf: 'cream' })}${T(G.income.toFixed(2) + 'x', { fs: 36, tf: 'gold' })}</div></div></div>
         <div class="st-grid">${tiles.map(([n, ic, v, c], i) => `<div class="st-tile stg" style="--i:${i}">${ic}<div class="st-tt">${T(n, { fs: 26, cls: 'l' })}<div class="bar ${c === 'green' ? 'green-fill' : c === 'blue' ? 'blue-fill' : ''}" style="height:20px"><div class="fill" style="--p:${v}%"></div></div></div>${T(v + '%', { fs: 30, tf: c === 'blue' ? 'blue' : 'gold' })}</div>`).join('')}</div>`;
       f.innerHTML = skin('green', T('Edit Tank', { fs: 30 }), { btn: 1, cls: 'fbtn wide2', attrs: 'data-htab-open="1"' });
       f.querySelector('.fbtn').addEventListener('click', () => Panels.open('edit'));
@@ -5033,7 +5021,7 @@ const Hub = {
   },
 };
 Panels.register(Hub.def); Panels.register(Edit.def);
-Bus.on('init', () => { G.creatures = [3, 2, 4, 20, 21, 8, 6]; G.holding = [13, 9]; Tank.mount(); });
+Bus.on('init', () => { G.creatures = []; G.holding = []; Tank.mount(); });   // round 24: empty for a new player
 
 /* ---- js/15_screens.js ---- */
 'use strict';
@@ -5083,8 +5071,8 @@ Panels.register(Guide.def);
 
 // ---------------------------------------------------------------- UPGRADES
 const Upg = {
-  list: [{ n: 'Tank Tier', d: 'Room for 2 more creatures', ic: 'voxel/Terrarium', lv: 2, max: 6, p: 150000 }, { n: 'Incubator Slot', d: 'Hatch another egg at once', ic: 'voxel/Egg_Moss', lv: 1, max: 4, p: 400000 }, { n: 'Satchel Size', d: '+5 egg slots', ic: 'voxel/Satchel', lv: 3, max: 8, p: 90000 },
-    { n: 'Faster Hatching', d: 'Eggs hatch 5% faster', ic: 'voxel/PocketWatch', lv: 2, max: 10, p: 60000 }, { n: 'Keeper Discount', d: '3% off in the shop', ic: 'voxel/Keeper', lv: 0, max: 6, p: 250000 }, { n: 'Compost Bin', d: '+8% Bioactivity gain', ic: 'voxel/Seedling', lv: 1, max: 8, p: 120000 }],
+  list: [{ n: 'Tank Tier', d: 'Room for 2 more creatures', ic: 'voxel/Terrarium', lv: 0, max: 6, p: 150000 }, { n: 'Incubator Slot', d: 'Hatch another egg at once', ic: 'voxel/Egg_Moss', lv: 0, max: 4, p: 400000 }, { n: 'Satchel Size', d: '+5 egg slots', ic: 'voxel/Satchel', lv: 0, max: 8, p: 90000 },
+    { n: 'Faster Hatching', d: 'Eggs hatch 5% faster', ic: 'voxel/PocketWatch', lv: 0, max: 10, p: 60000 }, { n: 'Keeper Discount', d: '3% off in the shop', ic: 'voxel/Keeper', lv: 0, max: 6, p: 250000 }, { n: 'Compost Bin', d: '+8% Bioactivity gain', ic: 'voxel/Seedling', lv: 0, max: 8, p: 120000 }],
   def: {
     id: 'upgrades', color: 'green', title: 'Upgrades', icon: 'voxel/Satchel', hud: 'tab-upg',
     build() { return `<div class="upg-grid" id="upg-grid"></div>`; },
@@ -5226,10 +5214,11 @@ const Rebirth = {
   def: {
     id: 'rebirth', color: 'purple', title: 'Rebirth', iconHTML: FI.rebirth(146), hud: 'tile-reb',
     build() {
-      const req = [['pk/coins2', 'Earn 1M Shillings', '572,831', 57, 'gold'], ['pk/leaf', 'Reach Bioactivity 80', '57 / 80', 71, 'green'], ['pk/book', 'Discover 12 species', '14 / 12', 100, 'green']];
+      const pc = (a, b) => Math.min(100, Math.round(a / b * 100)), found = SPECIES.filter(s => s.found).length;   // round 24: from the player's real state
+      const req = [['pk/coins2', 'Earn 1M Shillings', fmt(G.shillings), pc(G.shillings, 1e6), 'gold'], ['pk/leaf', 'Reach Bioactivity 80', G.bio + ' / 80', pc(G.bio, 80), 'green'], ['pk/book', 'Discover 12 species', found + ' / 12', pc(found, 12), 'green']];
       const rw = [['gold', 'pk/coin', 'Shilling Bonus', 'Your terrarium earns more', 'x1.2 > x1.4', 'gold'], ['emerald', 'pk/clover', 'Egg Luck', 'Rarer eggs on the Runway', '+10%', 'green'], ['blue', 'pk/home', 'New Section', 'The Bog opens on the Runway', 'UNLOCK', 'gold']];
       return `<div class="rb-l">
-          <div class="skin purple rb-next stg"><div class="rb-rays">${raysSVG(16, '#ffffff', .55, 6)}</div><div class="content" style="flex-direction:column;gap:0;z-index:4">${T('NEXT REBIRTH', { fs: 24 })}<div class="rb-num">${FI.rebirth(96)}${T('4', { fs: 100 })}${T('>', { fs: 70, tf: 'gold' })}${T('5', { fs: 100, tf: 'green' })}</div></div></div>
+          <div class="skin purple rb-next stg"><div class="rb-rays">${raysSVG(16, '#ffffff', .55, 6)}</div><div class="content" style="flex-direction:column;gap:0;z-index:4">${T('NEXT REBIRTH', { fs: 24 })}<div class="rb-num">${FI.rebirth(96)}${T(String(G.rebirths), { fs: 100 })}${T('>', { fs: 70, tf: 'gold' })}${T(String(G.rebirths + 1), { fs: 100, tf: 'green' })}</div></div></div>
           <div class="rb-h stg"><i></i>${T('REQUIREMENTS', { fs: 26, tf: 'cream', cls: 'l' })}<b></b></div>
           ${req.map(([ic, n, v, p, c], i) => `<div class="rq stg" style="--i:${i + 2}">${IMG(ic, 'width:64px;height:64px;flex:none', 'icon')}<div class="rqt">${T(n, { fs: 28, cls: 'l' })}<div class="bar ${c === 'green' ? 'green-fill' : ''}" style="height:30px"><div class="fill" style="--p:${p}%"></div><div class="content">${T(v, { fs: 19 })}${T(p + '%', { fs: 19 })}</div></div></div><div class="rqs2">${p >= 100 ? PK('check', 44) : PK('clock', 40)}</div></div>`).join('')}</div>
         <div class="rb-r"><div class="rb-h stg"><i></i>${T('REWARDS', { fs: 26, tf: 'cream', cls: 'l' })}<b></b></div>
@@ -5566,17 +5555,12 @@ Panels.register(Store.def);
 // Roblox: AdminPanel ScreenGui, visible only to admins (check on the server, never trust the client).
 //   Sections = Frame with a header ImageButton + a body Frame whose Size Y tweens 0 -> content height.
 // ====================================================================================================
-const PLAYERS = [
-  { id: 'me', name: 'TerraKeeper', you: true, admin: true, c: '#5fd0f2' },
-  { id: 'p2', name: 'MossyMaya', c: '#8ae712' }, { id: 'p3', name: 'BeetleBoss99', c: '#ffb020' },
-  { id: 'p4', name: 'FernFriend', c: '#6ff0c0' }, { id: 'p5', name: 'xXSpringtailXx', c: '#c070ff' },
-  { id: 'p6', name: 'IsopodQueen', c: '#ff7a9a' }, { id: 'p7', name: 'LeafLitterLuke', c: '#ffd54a' },
-  { id: 'p8', name: 'DuskHatcher', c: '#7f9bff' },
-];
+// round 24: no fake players. In Roblox this list comes from Players:GetPlayers() + PlayerAdded/PlayerRemoving.
+const PLAYERS = [];
 const avatar = (p, px = 44) => `<span class="avt" style="--ac:${p.c};width:${px}px;height:${px}px">${T(p.name[0].toUpperCase(), { fs: Math.round(px * .55) })}</span>`;
 
 const Admin = {
-  scope: 'global', target: 'me', openSec: null, players: PLAYERS.slice(),
+  scope: 'global', target: null, openSec: null, players: PLAYERS.slice(),
   sec(id, icon, label, hint, body) {
     return `<div class="asec stg" data-sec="${id}"><button class="asec-h">${PK(icon, 40)}${T(label, { fs: 28, cls: 'l' })}<span class="asec-hint">${T(hint, { fs: 18, tf: 'muted' })}</span><span class="chev"></span></button>
       <div class="asec-b"><div class="asec-in">${body}</div></div></div>`;
@@ -5646,10 +5630,10 @@ const Admin = {
     const q = ($('#adm-find')?.value || '').toLowerCase(), list = this.players.filter(p => p.name.toLowerCase().includes(q));
     $('#adm-n').innerHTML = T(`${this.players.length} / 12`, { fs: 18, tf: 'cream' });
     $('#adm-pl').innerHTML = list.map(p => `<button class="apr ${p.id === this.target ? 'on' : ''}" data-p="${p.id}">${avatar(p)}<span class="apr-n">${T(p.name, { fs: 22, cls: 'l' })}${p.you ? T('you', { fs: 16, tf: 'green', cls: 'l' }) : ''}</span>${p.admin ? PK('crown', 28) : ''}<span class="apr-ck"></span></button>`).join('')
-      || `<div class="apl-empty">${T('No players found', { fs: 20, tf: 'muted' })}</div>`;
+      || `<div class="apl-empty">${T(this.players.length ? 'No players found' : 'Players in this server appear here', { fs: 20, tf: 'muted' })}</div>`;
   },
   select(id) { this.target = id; Snd.tick(.7); $$('#adm-pl .apr').forEach(r => r.classList.toggle('on', r.dataset.p === id)); this.setTarget(); },
-  setTarget() { const p = this.players.find(x => x.id === this.target) || this.players[0]; this.target = p.id; $$('#p-admin .atgt-p').forEach(t => t.innerHTML = `${avatar(p, 30)}${T(p.name + (p.you ? ' (you)' : ''), { fs: 22 })}`); },
+  setTarget() { const p = this.players.find(x => x.id === this.target) || this.players[0]; if (!p) { this.target = null; $$('#p-admin .atgt-p').forEach(t => t.innerHTML = T('No player selected', { fs: 22, tf: 'muted' })); return; } this.target = p.id; $$('#p-admin .atgt-p').forEach(t => t.innerHTML = `${avatar(p, 30)}${T(p.name + (p.you ? ' (you)' : ''), { fs: 22 })}`); },
   status(msg, ok = true) { const s = $('#adm-st'); s.innerHTML = `${PK(ok ? 'check' : 'warn', 22)}${T(msg, { fs: 18, tf: ok ? 'green' : 'red' })}`; s.classList.remove('in'); void s.offsetWidth; s.classList.add('in'); clearTimeout(this._st); this._st = setTimeout(() => s.classList.remove('in'), 2600 / S.speed); },
   // destructive actions need a second click within 2.5s (the button asks "Sure?")
   confirm(btn, run) {
@@ -5686,7 +5670,7 @@ const Admin = {
       return this.confirm(btn, () => {
         pop(); const row = $(`#adm-pl .apr[data-p="${p.id}"]`); if (row) row.classList.add('gone'); Snd.close();
         Notify.toast({ kind: 'tank', title: `${p.name} was ${v === 'kick' ? 'kicked' : 'banned'}`, sub: $('#adm-reason').value.trim() || 'No reason given' });
-        setTimeout(() => { this.players = this.players.filter(x => x !== p); this.target = 'me'; this.renderPlayers(); this.setTarget(); }, 260 / S.speed);
+        setTimeout(() => { this.players = this.players.filter(x => x !== p); this.target = null; this.renderPlayers(); this.setTarget(); }, 260 / S.speed);
       });
     }
     if (k === 'tp') { if (p.you) { Snd.error(); return this.status('Pick another player first', false); } pop(); Snd.whoosh(); return Notify.toast({ kind: 'info', title: v === 'to' ? 'Teleported to ' + p.name : p.name + ' was brought to you', icon: 'pk/pin' }); }

@@ -26,7 +26,7 @@ const SPECIES = [
   ['Crested Gecko', 'epic', 'fluent/lizard', 0, 'forager'], ['Poison Dart Frog', 'epic', 'fluent/frog', 0, 'hunter'], ['Glow Worm', 'epic', 'fluent/worm', 0, 'keystone'],
   ['Goliath Beetle', 'epic', 'fluent/beetle', 0, 'cleaner'], ['Chameleon', 'legendary', 'fluent/lizard', 0, 'hunter'], ['Atlas Moth', 'legendary', 'fluent/butterfly', 0, 'pollinator'],
   ['Goliath Birdeater', 'mythic', 'fluent/spider', 0, 'keystone'], ['Bigfoot', 'mythic', 'fluent/bug', 0, 'keystone'], ['Yeti', 'mythic', 'fluent/bug', 0, 'keystone'],
-].map(([name, rar, icon, found, job], i) => ({ id: i, name, rar, icon, found: !!found, job, no: i + 1 }));
+].map(([name, rar, icon, found, job], i) => ({ id: i, name, rar, icon, found: false, job, no: i + 1 }));   // round 24: nothing discovered yet
 const NOTES = {
   'Stag Beetle': 'Male stag beetles use their huge jaws to wrestle rivals, not to bite.', 'Garden Snail': 'Carries its own home and leaves a shimmering trail wherever it goes.',
   'Crested Gecko': 'Thought extinct until 1994. Sticky toes let it walk up glass.', 'Goliath Birdeater': 'Heavier than a mouse and rarely eats birds. Mostly beetles and worms.',
@@ -115,11 +115,12 @@ const THEMES = {
 // Game state (all fake, all in memory)
 // ---------------------------------------------------------------------------------------------
 const G = {
-  shillings: 572831, bio: 57, bioMax: 100, income: 1.07, rebirths: 4,
-  eggs: { moss: 5, pebble: 3, fern: 2, amber: 1, dusk: 1, canopy: 0, primordial: 0 }, eggCap: 30,
+  // round 24: a brand-new player. Everything starts empty; the test sidebar / Admin panel can give things.
+  shillings: 0, bio: 0, bioMax: 100, income: 1, rebirths: 0,
+  eggs: { moss: 0, pebble: 0, fern: 0, amber: 0, dusk: 0, canopy: 0, primordial: 0 }, eggCap: 30,
   luck: 1, area: 'plot', theme: 'day', pvp: false, firstHatch: true,
   keeperEnds: 0,
-  daily: { day: 2, claimed: [1], streak: 3 },
+  daily: { day: 1, claimed: [], streak: 0 },
   shop: { items: [], tab: 'rotating' },
   creatures: [], holding: [],
   settings: { music: 70, ambience: 55, envAnim: true, shake: true, quality: 'High', particles: true, vines: true },

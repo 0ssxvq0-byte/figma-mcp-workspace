@@ -45,8 +45,8 @@ Panels.register(Guide.def);
 
 // ---------------------------------------------------------------- UPGRADES
 const Upg = {
-  list: [{ n: 'Tank Tier', d: 'Room for 2 more creatures', ic: 'voxel/Terrarium', lv: 2, max: 6, p: 150000 }, { n: 'Incubator Slot', d: 'Hatch another egg at once', ic: 'voxel/Egg_Moss', lv: 1, max: 4, p: 400000 }, { n: 'Satchel Size', d: '+5 egg slots', ic: 'voxel/Satchel', lv: 3, max: 8, p: 90000 },
-    { n: 'Faster Hatching', d: 'Eggs hatch 5% faster', ic: 'voxel/PocketWatch', lv: 2, max: 10, p: 60000 }, { n: 'Keeper Discount', d: '3% off in the shop', ic: 'voxel/Keeper', lv: 0, max: 6, p: 250000 }, { n: 'Compost Bin', d: '+8% Bioactivity gain', ic: 'voxel/Seedling', lv: 1, max: 8, p: 120000 }],
+  list: [{ n: 'Tank Tier', d: 'Room for 2 more creatures', ic: 'voxel/Terrarium', lv: 0, max: 6, p: 150000 }, { n: 'Incubator Slot', d: 'Hatch another egg at once', ic: 'voxel/Egg_Moss', lv: 0, max: 4, p: 400000 }, { n: 'Satchel Size', d: '+5 egg slots', ic: 'voxel/Satchel', lv: 0, max: 8, p: 90000 },
+    { n: 'Faster Hatching', d: 'Eggs hatch 5% faster', ic: 'voxel/PocketWatch', lv: 0, max: 10, p: 60000 }, { n: 'Keeper Discount', d: '3% off in the shop', ic: 'voxel/Keeper', lv: 0, max: 6, p: 250000 }, { n: 'Compost Bin', d: '+8% Bioactivity gain', ic: 'voxel/Seedling', lv: 0, max: 8, p: 120000 }],
   def: {
     id: 'upgrades', color: 'green', title: 'Upgrades', icon: 'voxel/Satchel', hud: 'tab-upg',
     build() { return `<div class="upg-grid" id="upg-grid"></div>`; },
@@ -188,10 +188,11 @@ const Rebirth = {
   def: {
     id: 'rebirth', color: 'purple', title: 'Rebirth', iconHTML: FI.rebirth(146), hud: 'tile-reb',
     build() {
-      const req = [['pk/coins2', 'Earn 1M Shillings', '572,831', 57, 'gold'], ['pk/leaf', 'Reach Bioactivity 80', '57 / 80', 71, 'green'], ['pk/book', 'Discover 12 species', '14 / 12', 100, 'green']];
+      const pc = (a, b) => Math.min(100, Math.round(a / b * 100)), found = SPECIES.filter(s => s.found).length;   // round 24: from the player's real state
+      const req = [['pk/coins2', 'Earn 1M Shillings', fmt(G.shillings), pc(G.shillings, 1e6), 'gold'], ['pk/leaf', 'Reach Bioactivity 80', G.bio + ' / 80', pc(G.bio, 80), 'green'], ['pk/book', 'Discover 12 species', found + ' / 12', pc(found, 12), 'green']];
       const rw = [['gold', 'pk/coin', 'Shilling Bonus', 'Your terrarium earns more', 'x1.2 > x1.4', 'gold'], ['emerald', 'pk/clover', 'Egg Luck', 'Rarer eggs on the Runway', '+10%', 'green'], ['blue', 'pk/home', 'New Section', 'The Bog opens on the Runway', 'UNLOCK', 'gold']];
       return `<div class="rb-l">
-          <div class="skin purple rb-next stg"><div class="rb-rays">${raysSVG(16, '#ffffff', .55, 6)}</div><div class="content" style="flex-direction:column;gap:0;z-index:4">${T('NEXT REBIRTH', { fs: 24 })}<div class="rb-num">${FI.rebirth(96)}${T('4', { fs: 100 })}${T('>', { fs: 70, tf: 'gold' })}${T('5', { fs: 100, tf: 'green' })}</div></div></div>
+          <div class="skin purple rb-next stg"><div class="rb-rays">${raysSVG(16, '#ffffff', .55, 6)}</div><div class="content" style="flex-direction:column;gap:0;z-index:4">${T('NEXT REBIRTH', { fs: 24 })}<div class="rb-num">${FI.rebirth(96)}${T(String(G.rebirths), { fs: 100 })}${T('>', { fs: 70, tf: 'gold' })}${T(String(G.rebirths + 1), { fs: 100, tf: 'green' })}</div></div></div>
           <div class="rb-h stg"><i></i>${T('REQUIREMENTS', { fs: 26, tf: 'cream', cls: 'l' })}<b></b></div>
           ${req.map(([ic, n, v, p, c], i) => `<div class="rq stg" style="--i:${i + 2}">${IMG(ic, 'width:64px;height:64px;flex:none', 'icon')}<div class="rqt">${T(n, { fs: 28, cls: 'l' })}<div class="bar ${c === 'green' ? 'green-fill' : ''}" style="height:30px"><div class="fill" style="--p:${p}%"></div><div class="content">${T(v, { fs: 19 })}${T(p + '%', { fs: 19 })}</div></div></div><div class="rqs2">${p >= 100 ? PK('check', 44) : PK('clock', 40)}</div></div>`).join('')}</div>
         <div class="rb-r"><div class="rb-h stg"><i></i>${T('REWARDS', { fs: 26, tf: 'cream', cls: 'l' })}<b></b></div>

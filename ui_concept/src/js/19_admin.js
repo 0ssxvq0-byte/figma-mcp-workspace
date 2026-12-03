@@ -7,17 +7,12 @@
 // Roblox: AdminPanel ScreenGui, visible only to admins (check on the server, never trust the client).
 //   Sections = Frame with a header ImageButton + a body Frame whose Size Y tweens 0 -> content height.
 // ====================================================================================================
-const PLAYERS = [
-  { id: 'me', name: 'TerraKeeper', you: true, admin: true, c: '#5fd0f2' },
-  { id: 'p2', name: 'MossyMaya', c: '#8ae712' }, { id: 'p3', name: 'BeetleBoss99', c: '#ffb020' },
-  { id: 'p4', name: 'FernFriend', c: '#6ff0c0' }, { id: 'p5', name: 'xXSpringtailXx', c: '#c070ff' },
-  { id: 'p6', name: 'IsopodQueen', c: '#ff7a9a' }, { id: 'p7', name: 'LeafLitterLuke', c: '#ffd54a' },
-  { id: 'p8', name: 'DuskHatcher', c: '#7f9bff' },
-];
+// round 24: no fake players. In Roblox this list comes from Players:GetPlayers() + PlayerAdded/PlayerRemoving.
+const PLAYERS = [];
 const avatar = (p, px = 44) => `<span class="avt" style="--ac:${p.c};width:${px}px;height:${px}px">${T(p.name[0].toUpperCase(), { fs: Math.round(px * .55) })}</span>`;
 
 const Admin = {
-  scope: 'global', target: 'me', openSec: null, players: PLAYERS.slice(),
+  scope: 'global', target: null, openSec: null, players: PLAYERS.slice(),
   sec(id, icon, label, hint, body) {
     return `<div class="asec stg" data-sec="${id}"><button class="asec-h">${PK(icon, 40)}${T(label, { fs: 28, cls: 'l' })}<span class="asec-hint">${T(hint, { fs: 18, tf: 'muted' })}</span><span class="chev"></span></button>
       <div class="asec-b"><div class="asec-in">${body}</div></div></div>`;
@@ -87,10 +82,10 @@ const Admin = {
     const q = ($('#adm-find')?.value || '').toLowerCase(), list = this.players.filter(p => p.name.toLowerCase().includes(q));
     $('#adm-n').innerHTML = T(`${this.players.length} / 12`, { fs: 18, tf: 'cream' });
     $('#adm-pl').innerHTML = list.map(p => `<button class="apr ${p.id === this.target ? 'on' : ''}" data-p="${p.id}">${avatar(p)}<span class="apr-n">${T(p.name, { fs: 22, cls: 'l' })}${p.you ? T('you', { fs: 16, tf: 'green', cls: 'l' }) : ''}</span>${p.admin ? PK('crown', 28) : ''}<span class="apr-ck"></span></button>`).join('')
-      || `<div class="apl-empty">${T('No players found', { fs: 20, tf: 'muted' })}</div>`;
+      || `<div class="apl-empty">${T(this.players.length ? 'No players found' : 'Players in this server appear here', { fs: 20, tf: 'muted' })}</div>`;
   },
   select(id) { this.target = id; Snd.tick(.7); $$('#adm-pl .apr').forEach(r => r.classList.toggle('on', r.dataset.p === id)); this.setTarget(); },
-  setTarget() { const p = this.players.find(x => x.id === this.target) || this.players[0]; this.target = p.id; $$('#p-admin .atgt-p').forEach(t => t.innerHTML = `${avatar(p, 30)}${T(p.name + (p.you ? ' (you)' : ''), { fs: 22 })}`); },
+  setTarget() { const p = this.players.find(x => x.id === this.target) || this.players[0]; if (!p) { this.target = null; $$('#p-admin .atgt-p').forEach(t => t.innerHTML = T('No player selected', { fs: 22, tf: 'muted' })); return; } this.target = p.id; $$('#p-admin .atgt-p').forEach(t => t.innerHTML = `${avatar(p, 30)}${T(p.name + (p.you ? ' (you)' : ''), { fs: 22 })}`); },
   status(msg, ok = true) { const s = $('#adm-st'); s.innerHTML = `${PK(ok ? 'check' : 'warn', 22)}${T(msg, { fs: 18, tf: ok ? 'green' : 'red' })}`; s.classList.remove('in'); void s.offsetWidth; s.classList.add('in'); clearTimeout(this._st); this._st = setTimeout(() => s.classList.remove('in'), 2600 / S.speed); },
   // destructive actions need a second click within 2.5s (the button asks "Sure?")
   confirm(btn, run) {
@@ -127,7 +122,7 @@ const Admin = {
       return this.confirm(btn, () => {
         pop(); const row = $(`#adm-pl .apr[data-p="${p.id}"]`); if (row) row.classList.add('gone'); Snd.close();
         Notify.toast({ kind: 'tank', title: `${p.name} was ${v === 'kick' ? 'kicked' : 'banned'}`, sub: $('#adm-reason').value.trim() || 'No reason given' });
-        setTimeout(() => { this.players = this.players.filter(x => x !== p); this.target = 'me'; this.renderPlayers(); this.setTarget(); }, 260 / S.speed);
+        setTimeout(() => { this.players = this.players.filter(x => x !== p); this.target = null; this.renderPlayers(); this.setTarget(); }, 260 / S.speed);
       });
     }
     if (k === 'tp') { if (p.you) { Snd.error(); return this.status('Pick another player first', false); } pop(); Snd.whoosh(); return Notify.toast({ kind: 'info', title: v === 'to' ? 'Teleported to ' + p.name : p.name + ' was brought to you', icon: 'pk/pin' }); }

@@ -17,8 +17,8 @@ const FXC = {   // per-theme ambient particle recipes. (sys, prefill, front) -> 
 
 const Shop = {
   built: false, sysB: null, sysF: null, rows: [], tab: 'rotating',
-  perm: [{ id: 'satchel', name: 'Bigger Satchel', desc: '+5 egg slots', icon: 'voxel/Satchel', lv: 2, max: 5, price: 50000 }, { id: 'hands', name: 'Quick Hands', desc: 'Hatch 5% faster', icon: 'voxel/PocketWatch', lv: 1, max: 10, price: 25000 },
-    { id: 'luck', name: 'Lucky Charm', desc: '+1% rare chance', icon: 'voxel/Clover_Tier1', lv: 0, max: 8, price: 120000 }, { id: 'thumb', name: 'Green Thumb', desc: '+5% Bioactivity', icon: 'voxel/Seedling', lv: 3, max: 10, price: 80000 }],
+  perm: [{ id: 'satchel', name: 'Bigger Satchel', desc: '+5 egg slots', icon: 'voxel/Satchel', lv: 0, max: 5, price: 50000 }, { id: 'hands', name: 'Quick Hands', desc: 'Hatch 5% faster', icon: 'voxel/PocketWatch', lv: 0, max: 10, price: 25000 },
+    { id: 'luck', name: 'Lucky Charm', desc: '+1% rare chance', icon: 'voxel/Clover_Tier1', lv: 0, max: 8, price: 120000 }, { id: 'thumb', name: 'Green Thumb', desc: '+5% Bioactivity', icon: 'voxel/Seedling', lv: 0, max: 10, price: 80000 }],
   pickItems() {
     const pool = [...SHOP_POOL].sort(() => Math.random() - .5).slice(0, 6);
     return pool.map(it => ({ ...it, stock: it.bd ? 1 : rndi(1, 6) }));

@@ -302,7 +302,7 @@ const Hub = {
           <circle cx="100" cy="100" r="78" fill="none" stroke="url(#gg)" stroke-width="20" stroke-linecap="round" stroke-dasharray="${C * pct} ${C}" transform="rotate(-90 100 100)"/><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8ff6a"/><stop offset="1" stop-color="#4cb81f"/></linearGradient></defs></svg>
           <div class="gnum">${T(String(Math.round(G.bio)), { fs: 78 })}${T('of ' + G.bioMax, { fs: 22, tf: 'cream' })}</div></div>
         <div class="st-r">${T('Bioactivity', { fs: 34, cls: 'l' })}<span class="zchip">${T('THRIVING', { fs: 22, tf: 'green' })}</span>${T('Your terrarium is in a healthy zone. Add more variety to reach Flourishing.', { fs: 19, tf: 'cream', cls: 'l wrap', st: 'width:300px;white-space:normal;line-height:1.1' })}
-          <div class="inc3">${T('Income', { fs: 20, tf: 'cream' })}${T('1.07x', { fs: 36, tf: 'gold' })}</div></div></div>
+          <div class="inc3">${T('Income', { fs: 20, tf: 'cream' })}${T(G.income.toFixed(2) + 'x', { fs: 36, tf: 'gold' })}</div></div></div>
         <div class="st-grid">${tiles.map(([n, ic, v, c], i) => `<div class="st-tile stg" style="--i:${i}">${ic}<div class="st-tt">${T(n, { fs: 26, cls: 'l' })}<div class="bar ${c === 'green' ? 'green-fill' : c === 'blue' ? 'blue-fill' : ''}" style="height:20px"><div class="fill" style="--p:${v}%"></div></div></div>${T(v + '%', { fs: 30, tf: c === 'blue' ? 'blue' : 'gold' })}</div>`).join('')}</div>`;
       f.innerHTML = skin('green', T('Edit Tank', { fs: 30 }), { btn: 1, cls: 'fbtn wide2', attrs: 'data-htab-open="1"' });
       f.querySelector('.fbtn').addEventListener('click', () => Panels.open('edit'));
@@ -329,4 +329,4 @@ const Hub = {
   },
 };
 Panels.register(Hub.def); Panels.register(Edit.def);
-Bus.on('init', () => { G.creatures = [3, 2, 4, 20, 21, 8, 6]; G.holding = [13, 9]; Tank.mount(); });
+Bus.on('init', () => { G.creatures = []; G.holding = []; Tank.mount(); });   // round 24: empty for a new player
