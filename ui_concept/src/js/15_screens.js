@@ -9,7 +9,7 @@ const Guide = {
   sel: 20, filter: 'all',
   def: {
     id: 'guide', color: 'blue', title: 'Field Guide', iconHTML: PK('book', 146), hud: 'tile-guide',
-    head: `<div class="gprog bar green-fill"><div class="fill" id="g-fill" style="--p:47%"></div><div class="content" style="justify-content:center">${T('14 / 30 discovered', { fs: 24 })}</div></div>`,
+    head: `<div class="gprog bar green-fill"><div class="fill" id="g-fill" style="--p:0%"></div><div class="content" style="justify-content:center" id="g-prog">${T('0 / 30 discovered', { fs: 24 })}</div></div>`,
     build() { const cnt = r => { const l = SPECIES.filter(x => r === 'all' || x.rar === r); return l.filter(x => x.found).length + '/' + l.length; }; return `<div class="g-top stg">${['all', ...RAR].map(r => skin(r === 'all' ? 'blue' : 'r-' + r, T((r === 'all' ? 'All' : RNAME[r]) + ' ' + cnt(r), { fs: 17 }), { btn: 1, cls: 'gfil' + (r === 'all' ? ' on' : ''), attrs: `data-gf="${r}"` })).join('')}</div>
       <div class="g-grid scroll stg" id="g-grid"></div><div class="g-det stg" id="g-det"></div><div class="g-ms stg" id="g-ms"></div>`; },
     init(n) { n.addEventListener('click', e => { const v = e.target.closest('[data-view]'); if (v) { CardView.show(SPECIES[+v.dataset.view]); return; } const f = e.target.closest('[data-gf]'); if (f) { Snd.tab(); Guide.filter = f.dataset.gf; n.querySelectorAll('.gfil').forEach(x => x.classList.toggle('on', x === f)); Guide.grid(true); return; } const c = e.target.closest('[data-sp]'); if (c) { Guide.sel = +c.dataset.sp; Snd.pop(); Guide.grid(false); Guide.detail(); return; } const m = e.target.closest('[data-ms]'); if (m && m.classList.contains('ready')) { m.classList.remove('ready'); m.classList.add('got'); Snd.claim(); const [x, y] = centerOf(m); FX.confetti(x, y, ['#ffd54a', '#fff', '#8aff2a'], 20, 160, .6); Cash.add(5000); } }); },
@@ -37,7 +37,10 @@ const Guide = {
     anim(d, [{ transform: 'translateX(20px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { dur: 220, ease: 'back', fill: 'none' });
   },
   ms() {
-    const ms = [['common', 'COMMON 6/8', '5K', 'ready'], ['uncommon', 'UNCOMMON 5/7', '15K', ''], ['rare', 'RARE 3/6', 'Title', ''], ['epic', 'EPIC 0/4', 'Backdrop', ''], ['legendary', 'LEGENDARY 0/2', '250K', ''], ['mythic', 'MYTHIC 0/3', 'Backdrop', '']];
+    // round 24: real counts per rarity (a milestone is ready when every species of that rarity is found)
+    const rw = { common: '5K', uncommon: '15K', rare: 'Title', epic: 'Backdrop', legendary: '250K', mythic: 'Backdrop' };
+    const ms = RAR.map(r => { const all = SPECIES.filter(x => x.rar === r), f = all.filter(x => x.found).length; return [r, `${r.toUpperCase()} ${f}/${all.length}`, rw[r], f === all.length && all.length ? 'ready' : '']; });
+    { const f = SPECIES.filter(x => x.found).length, el = document.querySelector('#g-prog .t'); if (el) setT(el, `${f} / ${SPECIES.length} discovered`); const fl = document.getElementById('g-fill'); if (fl) fl.style.setProperty('--p', Math.round(f / SPECIES.length * 100) + '%'); }
     $('#g-ms').innerHTML = ms.map(([r, l, rw, st]) => `<div class="ms skin r-${r} ${st}" data-ms="1"><div class="content" style="flex-direction:column;gap:0">${T(l, { fs: 15 })}${T(rw, { fs: 24, tf: 'gold' })}</div></div>`).join('');
   },
 };

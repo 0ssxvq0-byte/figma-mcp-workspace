@@ -31,7 +31,7 @@ const STORE = {
 // Starter Pack: a 15-minute, one-time offer. Bought (or received as a gift) once, it's gone for that player.
 // When the clock runs out, nobody can buy or receive it.
 const Starter = {
-  ends: Date.now() + 15 * 60 * 1000, owned: false, giftedTo: new Set(['p4']),   // FernFriend already has it (demo)
+  ends: Date.now() + 15 * 60 * 1000, owned: false, giftedTo: new Set(),
   get left() { return Math.max(0, Math.round((this.ends - Date.now()) / 1000)); },
   get live() { return this.left > 0 && !this.owned; },
   fmt() { const s = this.left, p = n => String(n).padStart(2, '0'); return `${p(Math.floor(s / 60))}:${p(s % 60)}`; },

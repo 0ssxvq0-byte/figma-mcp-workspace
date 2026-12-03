@@ -345,7 +345,7 @@ const Hatch = {
 const Incubators = {
   list: [], node: null,
   // three incubators: no "locked" state any more
-  reset() { this.list = [{ egg: EGGS[3], left: 0, state: 'ready' }, { egg: EGGS[1], left: 94, total: 180, state: 'incubating' }, { egg: null, state: 'empty' }]; },
+  reset() { this.list = [{ egg: null, state: 'empty' }]; },   // round 24: a new player has one empty incubator (more come from Upgrades)
   show() {
     if (!this.list.length) this.reset();
     this.hide(true);
