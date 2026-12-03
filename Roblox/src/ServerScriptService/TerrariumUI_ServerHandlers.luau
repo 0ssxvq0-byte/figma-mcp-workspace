@@ -23,6 +23,7 @@ local currentStock, restockAt = {}, 0 -- Keeper's Shop stock shared by the serve
 
 -- ADMINS: user ids allowed to use the Admin panel. GAME: put your team here (or check a group rank).
 local ADMINS = { [game.CreatorId] = true }
+local IN_STUDIO = game:GetService("RunService"):IsStudio() -- while testing in Studio every player is an admin (so you can give yourself Shillings and eggs)
 -- codes for Settings > Codes. GAME: move these into your own config / DataStore.
 local CODES = {} -- e.g. CODES["RELEASE"] = { shillings = 5000 }
 
@@ -85,7 +86,7 @@ end
 function H.playerAdded(player: Player)
 	local prof = copy(State.DEFAULTS)
 	-- GAME: load the saved profile here and merge it over the defaults
-	prof.isAdmin = ADMINS[player.UserId] == true
+	prof.isAdmin = IN_STUDIO or ADMINS[player.UserId] == true
 	prof.incubators = { { slot = 1 } }
 	prof.starter = { endsAt = os.time() + 15 * 60, owned = false }
 	prof.advent = { today = adventToday(), claimed = {} }
@@ -113,7 +114,7 @@ function H.snapshot(player: Player)
 end
 
 local function isAdmin(player: Player): boolean
-	return ADMINS[player.UserId] == true
+	return IN_STUDIO or ADMINS[player.UserId] == true
 end
 
 local function eggById(id: string)

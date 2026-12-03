@@ -130,9 +130,9 @@ json.dump(sorted(set(images) | set(atlas) | set(tiles)), open(os.path.join(OUT, 
 
 # ---- 5. rbxmx models ---------------------------------------------------------------------------------------
 ref = [0]
-def item(cls, name, src=None, children=''):
+def item(cls, name, src=None, children='', extra=''):
     ref[0] += 1
-    props = f'<string name="Name">{escape(name)}</string>'
+    props = f'<string name="Name">{escape(name)}</string>' + extra
     if src is not None: props += f'<ProtectedString name="Source"><![CDATA[{src.replace("]]>", "]]]]><![CDATA[>")}]]></ProtectedString>'
     return f'<Item class="{cls}" referent="RBX{ref[0]}"><Properties>{props}</Properties>{children}</Item>'
 def tree(d):
@@ -152,6 +152,19 @@ inner = ''.join(item('Folder', f, None, tree(os.path.join(ui, f))) for f in sort
 model('TerrariumUI__put_in_ReplicatedStorage', item('Folder', 'TerrariumUI', None, inner + item('ModuleScript', 'UIController', uimain)))
 model('TerrariumUI_Client__put_in_StarterPlayerScripts', tree(os.path.join(SRC, 'StarterPlayer', 'StarterPlayerScripts')))
 model('TerrariumUI_Server__put_in_ServerScriptService', tree(os.path.join(SRC, 'ServerScriptService')))
+
+# ---- 5b. a complete PLACE file (.rbxlx = the XML form of .rbxl; Studio opens it directly) ----------------------------
+V = lambda n, x, y, z: f'<Vector3 name="{n}"><X>{x}</X><Y>{y}</Y><Z>{z}</Z></Vector3>'
+def part(cls, name, size, pos, color=None):
+    cf = f'<CoordinateFrame name="CFrame"><X>{pos[0]}</X><Y>{pos[1]}</Y><Z>{pos[2]}</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>'
+    col = f'<Color3uint8 name="Color3uint8">{color}</Color3uint8>' if color else ''
+    return item(cls, name, None, '', V('size', *size) + cf + '<bool name="Anchored">true</bool>' + col)
+world = part('Part', 'Baseplate', (512, 16, 512), (0, -8, 0), 4284388440) + part('SpawnLocation', 'SpawnLocation', (12, 1, 12), (0, 0.5, 0))
+body = (item('Workspace', 'Workspace', None, world)
+        + item('ReplicatedStorage', 'ReplicatedStorage', None, item('Folder', 'TerrariumUI', None, inner + item('ModuleScript', 'UIController', uimain)))
+        + item('ServerScriptService', 'ServerScriptService', None, tree(os.path.join(SRC, 'ServerScriptService')))
+        + item('StarterPlayer', 'StarterPlayer', None, item('StarterPlayerScripts', 'StarterPlayerScripts', None, tree(os.path.join(SRC, 'StarterPlayer', 'StarterPlayerScripts')))))
+open(os.path.join(OUT, 'BuildATerrarium_UI.rbxlx'), 'w').write(f'<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" version="4">{body}</roblox>')
 
 # ---- 6. Rojo sources ----------------------------------------------------------------------------------------
 if os.path.exists(os.path.join(OUT, 'src')): shutil.rmtree(os.path.join(OUT, 'src'))
