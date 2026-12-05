@@ -1,0 +1,30 @@
+# Build a Terrarium: UI spec pack (read me first)
+
+This pack is for the Claude that rebuilds the UI 1:1 in Roblox Studio. It cannot see the conversation that produced the UI, so everything is in files. **The final HTML/CSS/JS is the source of truth**; every number in these files was machine-extracted from it (authored CSS values, or computed styles measured in a real browser at 1920x1080), not retyped.
+
+> **Delivery note.** The request asked for "one message per part". The recipient cannot see chat, and the real content is thousands of exact values, so each Part is delivered as its own file instead (split into sub-files where long: Part 3 has one JSON per screen, Part 4 one JSON per screen of measured hover/pressed diffs, Part 5 has separate keyframes/call-site files). Opening this README and reading Part_00 ... Part_10 in order is the same as reading the messages in order.
+
+## Summary of the UI's style and the decisions made in the design conversation
+
+"Build a Terrarium" is a Roblox simulator about hatching eggs into insects, frogs and lizards and keeping them in a terrarium. The UI is a **chunky, glossy, candy-coloured cartoon game UI** on a fixed 1920x1080 canvas: every surface is a *skin*, a rounded rectangle with a 172deg three-stop gradient, a 3 px near-black ink border (#0b0f1d), a hard 3 px ink drop shadow, faceted diagonal highlight bands and a white inner bevel; every text is white-gradient (or gold/green/red/blue/purple/cream gradient) with a thin ink outline and a hard ink drop; icons are pre-rendered 2.5D voxel/flat icons with an ink outline; windows are dark-green studded panels with a coloured header strip, a big header icon that overhangs the top-left corner, and leafy vines that hang over the frame (or, in Christmas mode, a colour-cycling string of lights and holly). Motion is springy (back-ease overshoot ~ cubic-bezier(.3,1.55,.5,1)), snappy (windows open in 190 ms) and always alive (idle bobbing, shine sweeps, drifting particles), and every press squashes. **Decisions made with the user that the code alone would not tell you:** (1) Store and the Incubator pop-ups were signed off "as is"; Upgrades must stay untouched; eggs stay voxel art; the Tutorial (no mascot, a medal-icon tour bar at bottom centre) is liked; Fine-Tune slider overlay is liked. (2) Icon set is a hybrid of flat in-house icons and 3D/voxel icons; large numbers are K/M/B abbreviated. (3) The Field Guide HUD book icon has its angle baked into the image (pitch/spin X 32 / Y -32, no extra tilt) and sits 12 px lower than the original. (4) **Snow:** the user supplied the ice border image (snowframe.png). It is the ONLY snow art allowed: it wraps every window during the Snowfall weather and in Christmas mode, and its top strip (a different stretch per button) is the snow cap on the HUD buttons. Never draw snow caps by hand (the user rejected that), and snow flakes drift over every open window except the Keeper's Shop (which has its own weather). (5) Christmas mode (an Admin toggle) turns "Daily Rewards" into a 24-door Advent Calendar: the user's own 9 wrapped-present paintings are the doors; Day 7 is a 2-column tile, Day 24 a full-width tile; opening a door is a real hinged 3D swing; there is NO idle jiggle; the day number on the calendar icon is live text; HUD calendar icon sits behind the label, faded, tilted 8 deg; window light strings sit upright along each window's top edge and cycle yellow > red > green > blue, one quarter-cycle apart; holly (not mistletoe) in the corners. A past bug where lights lost their colour was caused by shared SVG gradient ids. (6) Cards: only a brand-new Legendary or Mythic species gets the full-screen 3D card reveal (max 5 stacked, escalating screen shake); every other hatch is a coloured toast. (7) The concept starts as a brand-new player (0 money, nothing unlocked, empty tank, empty admin player list, one empty incubator). The "Tend your terrarium [E]" bar was removed (the real game uses ProximityPrompts). Sounds are muted in the concept (the cues are the spec). (8) Rejected along the way: a HUD garland across the tabs (covered labels), hand-drawn snow caps, repeated-strip stretching for wide Advent tiles (banding), bubbles in Store cards, a portrait incubator layout, mistletoe, a Daily header watermark, a Z-axis tilt on the book icon, a tester widget in Admin.
+
+## Files
+| Part | File | Content |
+|---|---|---|
+| 0 | `Part_00_Files/PART_0_FILES.md` + the files | full HTML, CSS, JS, assets with sizes |
+| 1 | `Part_01_Inventory.md` (+ `/inventory.json`) | every screen, window, popup, HUD element, component with ids |
+| 2 | `Part_02_Tokens.md` (+ `/tokens.json`, `/css_rules.json`) | colours, gradients, fonts, borders, radii, shadows, spacing, z-index |
+| 3 | `Part_03_Layout.md` + `Part_03_Layout/screens/*.json|jpg` ({{SCREENS}} screens/states) | absolute + parent-relative boxes, styles, scaling rule |
+| 4 | `Part_04_States.md` + `Part_04_States/interaction/*.json` | hover / pressed / selected / disabled ... |
+| 5 | `Part_05_Animations.md` (+ keyframes.css) | every @keyframes, transitions, JS motion formulas and code |
+| 6 | `Part_06_Effects.md` | effects that do not map 1:1 + the PNG to build each |
+| 7 | `Part_07_Assets.md` | assets, usage, 9-slice |
+| 8 | `Part_08_Behaviour.md` | what each button does, data formats, sounds, window order |
+| 9 | `Part_09_Text.md` | every visible string |
+| 10 | `Part_10_Gotchas.md` | priorities, quirks, rejected ideas, hidden states |
+
+## Rules for using it
+1. Layout truth = `Part_03_Layout/screens/<name>.json` (and the matching .jpg). Build parent Frames from `x,y,w,h`, children from `rx,ry,w,h`.
+2. Where two CSS rules disagree, the **cascade winner is what the JSON shows** (the CSS has older rules that later rules override; do not copy rules from Part 4/5 blindly without checking the computed value in Part 3).
+3. Durations: `ms / --spd` with --spd = 1. Easing names map: back = cubic-bezier(.3,1.55,.5,1), out = (.2,.9,.25,1), in = (.55,0,.9,.5).
+4. Anything drawn in code that Roblox cannot draw is already rendered to a PNG in `Part_00_Files/Art_Rendered/` (Part 6 says which).
