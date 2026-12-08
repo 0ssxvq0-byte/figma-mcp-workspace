@@ -1,0 +1,48 @@
+// Hand-drawn flat icon kit in the style of the existing flat set (gradient fills, ink outline, white gloss).
+const C = { red:'#ef476f', orange:'#ff9f1c', yellow:'#ffd23f', green:'#3ddc63', teal:'#19c3b1', blue:'#2f8cff', purple:'#8b5cf6', pink:'#ff5fa2', grey:'#d6deea', dark:'#5b6577', brown:'#b0713c', cream:'#fff1cf', white:'#ffffff', sky:'#7fd4ff', leaf:'#43c05a', ink:'#0b0f1d' };
+const mix = (h, t) => { const n = parseInt(h.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, k = t > 0 ? 255 : 0, a = Math.abs(t); const m = v => Math.round(v + (k - v) * a); return '#' + [m(r), m(g), m(b)].map(v => v.toString(16).padStart(2, '0')).join(''); };
+let SW = 4;
+const grad = Object.keys(C).filter(k => k !== 'ink').map(k => `<linearGradient id="g_${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mix(C[k], .28)}"/><stop offset=".55" stop-color="${C[k]}"/><stop offset="1" stop-color="${mix(C[k], -.22)}"/></linearGradient>`).join('');
+const f = c => C[c] ? `url(#g_${c})` : c;
+const S = (d, c = 'white', o = {}) => `<path d="${d}" fill="${f(c)}" stroke="${C.ink}" stroke-width="${o.sw === undefined ? SW : o.sw}" stroke-linejoin="round" stroke-linecap="round"${o.t ? ` transform="${o.t}"` : ''}/>`;
+const circ = (x, y, r, c = 'white', o = {}) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f(c)}" stroke="${C.ink}" stroke-width="${o.sw === undefined ? SW : o.sw}"/>`;
+const rect = (x, y, w, h, r, c = 'white', o = {}) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f(c)}" stroke="${C.ink}" stroke-width="${o.sw === undefined ? SW : o.sw}" stroke-linejoin="round"${o.t ? ` transform="${o.t}"` : ''}/>`;
+const line = (d, c, w = 8) => `<path d="${d}" fill="none" stroke="${C.ink}" stroke-width="${w + SW * 1.6}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${C[c] || c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const hi = (d, o = .6) => `<path d="${d}" fill="none" stroke="#fff" stroke-opacity="${o}" stroke-width="${SW * .8}" stroke-linecap="round"/>`;
+const G = (x, y, s, fn) => { const p = SW; SW = 4 / s; const r = `<g transform="translate(${x} ${y}) scale(${s})">${fn()}</g>`; SW = p; return r; };
+const P = (pts, c, o) => S('M' + pts.map(p => p.join(',')).join('L') + 'Z', c, o);
+const star = (r, k = .5, n = 5) => { const a = []; for (let i = 0; i < n * 2; i++) { const R = i % 2 ? r * k : r, t = -Math.PI / 2 + i * Math.PI / n; a.push([+(R * Math.cos(t)).toFixed(1), +(R * Math.sin(t)).toFixed(1)]); } return a; };
+const spark = (x, y, r, c = 'yellow') => G(x, y, 1, () => P(star(r, .38, 4), c, { sw: 2.5 }));
+const gEgg = (c = 'cream', spots = true) => S('M0,-38C20,-38 32,-6 32,12C32,30 18,40 0,40C-18,40 -32,30 -32,12C-32,-6 -20,-38 0,-38Z', c) + (spots ? circ(-8, 8, 5, mix(C.cream, -.18), { sw: 0 }) + circ(10, 20, 4, mix(C.cream, -.18), { sw: 0 }) + circ(8, -6, 3.5, mix(C.cream, -.18), { sw: 0 }) : '') + hi('M-20,2C-18,-14 -12,-26 -6,-30');
+const gCoin = () => circ(0, 0, 34, 'yellow') + circ(0, 0, 23, 'orange', { sw: 3 }) + S('M-9,12C-11,-6 0,-17 13,-17C13,-2 5,10 -9,12Z', 'yellow', { sw: 2 }) + line('M-9,12L4,-4', 'orange', 2.5) + hi('M-24,-10C-20,-22 -12,-27 -4,-28');
+const gPerson = (c = 'blue') => circ(0, -20, 15, 'cream') + S('M-28,38C-28,10 -16,0 0,0C16,0 28,10 28,38Z', c);
+const gBeetle = () => S('M-8,-22L-18,-36M8,-22L18,-36', 'ink', { sw: 3 }) + S('M-30,10C-30,-14 -16,-26 0,-26C16,-26 30,-14 30,10C30,28 16,38 0,38C-16,38 -30,28 -30,10Z', 'green') + S('M0,-26V38', 'ink', { sw: 3 }) + circ(-10, 2, 5, 'yellow', { sw: 2 }) + circ(11, 14, 5, 'yellow', { sw: 2 }) + circ(-12, 22, 4, 'yellow', { sw: 2 }) + circ(0, -30, 11, 'dark') + circ(-4, -32, 2.5, 'white', { sw: 0 }) + circ(5, -32, 2.5, 'white', { sw: 0 }) + hi('M-22,-4C-20,-14 -14,-20 -8,-21');
+const gSprout = () => S('M-6,40C-6,20 -4,10 0,0L6,0C6,12 4,26 4,40Z', 'leaf') + S('M0,6C-30,10 -38,-12 -34,-30C-10,-30 4,-18 0,6Z', 'green') + S('M4,-6C30,-4 38,-24 34,-40C12,-40 -2,-28 4,-6Z', 'leaf') + hi('M-30,-24C-24,-24 -14,-18 -8,-8');
+const gJar = () => rect(-32, -34, 64, 14, 5, 'brown') + S('M-28,-20H28L32,34C32,40 28,42 24,42H-24C-28,42 -32,40 -32,34Z', 'sky') + S('M-22,30C-22,10 -12,2 -2,0C0,14 -4,26 -4,34Z', 'leaf', { sw: 3 }) + S('M2,34C2,18 12,8 24,10C24,24 16,32 12,34Z', 'green', { sw: 3 }) + hi('M-24,-12L-22,28', .7);
+const gBox = (c = 'brown') => P([[-34, -14], [0, -30], [34, -14], [34, 22], [0, 40], [-34, 22]], c) + P([[-34, -14], [0, 2], [0, 40], [-34, 22]], c === 'brown' ? '#8d5a2e' : c, { sw: 0 }) + S('M-34,-14L0,2L34,-14M0,2V40', 'none', { sw: 3 });
+const gClock = () => circ(0, 0, 34, 'white') + circ(0, 0, 27, 'cream', { sw: 0 }) + line('M0,-16V0L12,8', 'red', 6) + circ(0, 0, 4, 'ink', { sw: 0 });
+const gGlobe = () => circ(0, 0, 34, 'blue') + S('M-24,-14C-12,-26 4,-20 2,-8C0,2 -14,0 -16,12C-18,22 -30,10 -24,-14Z', 'leaf', { sw: 2.5 }) + S('M10,6C20,2 30,10 28,20C24,32 12,32 8,22C6,16 6,10 10,6Z', 'leaf', { sw: 2.5 }) + hi('M-22,-20C-16,-28 -8,-30 0,-30');
+const gArrowC = (c = 'green', w = 9) => line('M26,-12A30,30 0 1 0 28,10', c, w) + P([[16, -26], [38, -22], [26, -2]], c, { sw: 3 });
+const gServer = (c = 'dark') => [-34, -8, 18].map((y, i) => rect(-34, y, 68, 22, 6, c) + circ(-22, y + 11, 3.5, i % 2 ? 'yellow' : 'green', { sw: 0 }) + rect(-8, y + 8, 30, 6, 3, mix(C[c], -.3), { sw: 0 })).join('');
+const gPotion = (c = 'green') => rect(-9, -38, 18, 12, 3, 'brown') + S('M-8,-28H8V-14L28,22C32,32 26,40 16,40H-16C-26,40 -32,32 -28,22L-8,-14Z', 'sky') + S('M-20,16H20L28,26C30,34 26,38 16,38H-16C-26,38 -30,34 -28,26Z', c, { sw: 2.5 }) + hi('M-4,-22V-12', .7);
+const gClover = (c = 'leaf') => line('M0,10C2,24 -2,32 -8,40', 'green', 6) + [[0, -17], [17, 0], [0, 17], [-17, 0]].map(([x, y]) => circ(x, y, 17, c)).join('') + circ(0, 0, 8, mix(C[c], .25), { sw: 0 });
+const gDoc = () => S('M-24,-38H10L28,-20V38H-24Z', 'white') + S('M10,-38V-20H28', 'grey', { sw: 3 }) + line('M-14,-4H18M-14,8H18M-14,20H6', 'dark', 4);
+const gCal = () => rect(-34, -28, 68, 64, 9, 'white') + S('M-34,-8V-19C-34,-24 -30,-28 -25,-28H25C30,-28 34,-24 34,-19V-8Z', 'red') + rect(-22, -38, 8, 18, 4, 'dark', { sw: 3 }) + rect(14, -38, 8, 18, 4, 'dark', { sw: 3 });
+const gShield = (c = 'blue') => S('M0,-38L32,-26V0C32,22 16,34 0,42C-16,34 -32,22 -32,0V-26Z', c) + S('M0,-26L20,-18V0C20,14 10,22 0,28Z', mix(C[c], .3), { sw: 0 }) + hi('M-24,-18L-24,0');
+const gMag = () => circ(-8, -8, 22, 'sky') + line('M8,8L34,34', 'brown', 9) + hi('M-22,-12C-20,-20 -14,-24 -6,-26');
+const gBell = () => S('M0,-34C16,-34 24,-20 24,-4C24,12 30,18 34,24H-34C-30,18 -24,12 -24,-4C-24,-20 -16,-34 0,-34Z', 'yellow') + S('M-9,28A9,9 0 0 0 9,28Z', 'orange', { sw: 3 }) + circ(0, -38, 5, 'yellow', { sw: 3 }) + hi('M-16,-8C-16,-20 -10,-26 -4,-28');
+const gCylinder = (c = 'blue') => S('M-30,-26V26C-30,38 30,38 30,26V-26', c) + S('M-30,-26C-30,-14 30,-14 30,-26C30,-38 -30,-38 -30,-26Z', mix(C[c], .3)) + S('M-30,0C-30,12 30,12 30,0', 'none', { sw: 3 });
+const gSnow = () => [0, 60, 120].map(a => `<g transform="rotate(${a})">${line('M0,-34V34', 'sky', 7)}${line('M-9,-24L0,-14L9,-24M-9,24L0,14L9,24', 'sky', 5)}</g>`).join('');
+const bPlus = () => circ(0, 0, 17, 'green') + line('M-8,0H8M0,-8V8', 'white', 5);
+const bMinus = () => circ(0, 0, 17, 'red') + line('M-8,0H8', 'white', 5);
+const bX = () => circ(0, 0, 17, 'red') + line('M-7,-7L7,7M7,-7L-7,7', 'white', 5);
+const bEq = () => circ(0, 0, 17, 'blue') + line('M-8,-4H8M-8,5H8', 'white', 4.5);
+const bQ = () => circ(0, 0, 17, 'orange') + `<text x="0" y="8" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="24" text-anchor="middle" fill="#fff" stroke="${C.ink}" stroke-width="1.2">?</text>`;
+const bEx = () => circ(0, 0, 17, 'red') + line('M0,-9V3', 'white', 5) + circ(0, 9, 2.6, 'white', { sw: 0 });
+const bGlob = () => circ(0, 0, 17, 'blue') + G(0, 0, .5, gGlobe);
+const badge = (fn, x = 30, y = 30) => G(x, y, 1, fn);
+const sc = (fn, x = 0, y = 0, s = 1) => G(x, y, s, fn);
+const icon = body => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="256" height="256"><defs>${grad}</defs><g transform="translate(60 60)">${body}</g></svg>`;
+module.exports = { C, mix, S, circ, rect, line, hi, G, P, star, spark, sc, badge, icon, f,
+  gEgg, gCoin, gPerson, gBeetle, gSprout, gJar, gBox, gClock, gGlobe, gArrowC, gServer, gPotion, gClover, gDoc, gCal, gShield, gMag, gBell, gCylinder, gSnow,
+  bPlus, bMinus, bX, bEq, bQ, bEx, bGlob, getSW: () => SW };
