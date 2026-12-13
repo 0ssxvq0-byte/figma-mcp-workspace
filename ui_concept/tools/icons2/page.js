@@ -6,64 +6,65 @@
   const ell = (cx, cy, rx, ry) => `M${cx - rx},${cy}a${rx},${ry} 0 1 0 ${2 * rx},0a${rx},${ry} 0 1 0 ${-2 * rx},0Z`;
   // ---- layers: an existing icon (pk/..., voxel/..., misc/...) or a freshly drawn def, placed on the 120 grid ----
   const IMG = (a, x, y, w, rot = 0) => `<image href="${el(a)}" x="${x}" y="${y}" width="${w}" height="${w}"${rot ? ` transform="rotate(${rot} ${x + w / 2} ${y + w / 2})"` : ''}/>`;
-  const DEF = (def, x, y, w) => {   // nest a drawn icon, renaming its mask ids so they never collide
-    const id = 'n' + (uid++); const svg = iconSVG2(def).replace(/(id="|url\(#)k(\d+)/g, `$1${id}k$2`);
+  const chunk = def => def.map(pt => { const q = { ...pt }; if (q.z !== 0) q.z = (q.z ?? 9) * 1.35; if (q.poly && q.inset) q.inset *= 1.12; if (q.bev) q.bev *= 1.3; return q; });
+  const DEF = (def, x, y, w, raw) => {   // nest a drawn icon, renaming its mask ids so they never collide
+    const id = 'n' + (uid++); const svg = iconSVG2(raw ? def : chunk(def)).replace(/(id="|url\(#)k(\d+)/g, `$1${id}k$2`);
     const inner = svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
     return `<g transform="translate(${x} ${y}) scale(${w / 120})">${inner}</g>`;
   };
   // ---- badges (round pack-style buttons in the lower-right corner) ----
-  const B = (p, sym) => DEF([{ s: IP.c(60, 54, 50), p, z: 11, sym: [{ s: sym, p: 'white' }] }], 74, 70, 46);
-  const bPlus = () => B('green', { l: 'M60,30v48M36,54h48', w: 17, cap: 'butt' });
-  const bMinus = () => B('red', { l: 'M36,54h48', w: 17, cap: 'butt' });
-  const bX = () => B('red', { l: 'M41,35l38,38M79,35l-38,38', w: 17, cap: 'butt' });
-  const bEq = () => B('blue', { l: 'M36,42h48M36,68h48', w: 13, cap: 'butt' });
-  const bEx = () => B('red', [IP.rr(52, 24, 16, 40, 5), IP.c(60, 79, 8.5)]);
-  const bInfo = () => B('blue', [IP.c(60, 31, 8.5), IP.rr(52, 45, 16, 38, 4)]);
-  const bChk = () => B('green', { l: 'M34,55l17,17l34,-34', w: 16, cap: 'butt', join: 'miter' });
-  const bQ = () => B('gold', [{ l: 'M44,38C44,22 76,22 76,40C76,52 60,52 60,64', w: 11 }, IP.c(60, 82, 7)]);
-  const bUp = () => B('green', { l: 'M60,76V34M40,52L60,32L80,52', w: 14 });
-  const bPlay = () => B('green', 'M46,32L84,54L46,76Z');
+  const B = (p, sym) => DEF([{ poly: PG.circ(60, 54, 50, 18), p, z: 10, inset: 8, ag: 1, sym: [{ s: sym, p: 'white' }] }], 62, 58, 62);
+  const bPlus = () => B('green', { l: 'M60,26v56M32,54h56', w: 19, cap: 'butt' });
+  const bMinus = () => B('red', { l: 'M32,54h56', w: 19, cap: 'butt' });
+  const bX = () => B('red', { l: 'M38,32l44,44M82,32l-44,44', w: 18, cap: 'butt' });
+  const bEq = () => B('blue', { l: 'M34,40h52M34,68h52', w: 14, cap: 'butt' });
+  const bEx = () => B('red', [IP.rr(51, 22, 18, 42, 6), IP.c(60, 80, 9.5)]);
+  const bInfo = () => B('blue', [IP.c(60, 29, 9.5), IP.rr(51, 44, 18, 42, 5)]);
+  const bQ = () => B('gold', [{ l: 'M42,40C42,18 80,18 80,40C80,54 60,54 60,68', w: 12 }, IP.c(60, 86, 8)]);
   const spark = (x, y, r) => `<path d="${SPK(x, y, r)}" fill="#fff" stroke="#ffc41d" stroke-width="1.5" stroke-linejoin="round"/>`;
   const txt = (t, x, y, fs, fill) => `<text x="${x}" y="${y}" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="${fs}" text-anchor="middle" fill="${fill}" stroke="#2a2346" stroke-width="${fs * .2}" paint-order="stroke" stroke-linejoin="round">${t}</text>`;
   const SK = (x, y, s) => DEF([{ s: IP.rp([[10, 14], [60, 54], [10, 94]], 4), p: 'paper', z: 8 }, { s: IP.rp([[58, 14], [108, 54], [58, 94]], 4), p: 'paper', z: 8 }], x, y, s);
 
   // ---- new drawn glyphs in the pack's own parts engine ----
   const G = {};
-  G.server = [14, 42, 70].map((y, i) => ({ s: IP.rr(10, y - 4, 100, 30, 9), p: 'steel', z: 6, bev: 2.5, sym: [{ s: IP.c(26, y + 11, 5), p: i % 2 ? 'gold' : 'green', k: 'flat' }, { s: IP.rr(44, y + 7, 52, 8, 4), p: 'steel', k: 'sink' }] }));
-  G.snow = [{ s: { l: 'M60,8V100M20,31L100,77M20,77L100,31', w: 10 }, p: 'glass', z: 7, bev: 2 }, { s: { l: 'M48,20L60,32L72,20M48,88L60,76L72,88M24,46L40,48L36,32M96,62L80,60L84,76M24,62L40,60L36,76M96,46L80,48L84,32', w: 6 }, p: 'glass', z: 5 }, { s: IP.c(60, 54, 11), p: 'paper', z: 4, bev: 2 }];
-  G.jail = [{ s: IP.rr(12, 10, 96, 92, 10), p: 'obsidian', z: 8 }, { s: [28, 48, 68, 88].map(x => IP.rr(x - 5, 6, 10, 100, 3)), p: 'grey', z: 5, bev: 1.5 }, { s: [IP.rr(8, 8, 104, 14, 5), IP.rr(8, 88, 104, 14, 5)], p: 'steel', z: 6, bev: 2.5 }];
-  G.kick = [{ s: IP.rr(8, 8, 56, 98, 6), p: 'brown', z: 8, bev: 3, sym: [{ s: IP.c(52, 60, 6), p: 'gold', k: 'raise' }] }, { s: { l: 'M56,56H104M84,34L108,56L84,78', w: 15 }, p: 'red', z: 6, bev: 2 }];
-  G.boot = [{ poly: [[22, 8], [60, 8], [60, 46], [84, 60], [108, 74], [108, 96], [16, 96], [16, 8]].map(p => p), p: 'green', z: 8, inset: 5 }, { s: IP.rr(10, 88, 104, 20, 8), p: 'paper', z: 6, bev: 2.5 }, { s: { l: 'M30,26H48M30,40H48', w: 6 }, p: 'paper', z: 0, band: 0 }];
-  G.jump = [{ s: { l: 'M28,106H92M28,92H92M28,78H92', w: 8 }, p: 'steel', z: 5 }, { s: IP.rp([[60, 4], [104, 48], [78, 48], [78, 68], [42, 68], [42, 48], [16, 48]], 6), p: 'green', z: 8, bev: 3 }];
-  G.magnet = [{ s: { l: 'M30,96V50A30,30 0 0 1 90,50V96', w: 22, cap: 'butt' }, p: 'red', z: 8, bev: 3 }, { s: [IP.rr(19, 80, 22, 24, 3), IP.rr(79, 80, 22, 24, 3)], p: 'paper', z: 5 }];
-  G.bell = [{ s: IP.rp([[60, 8], [84, 24], [88, 62], [108, 88], [12, 88], [32, 62], [36, 24]], 12), p: 'gold', z: 8, bev: 3 }, { s: IP.c(60, 98, 10), p: 'orange', z: 4 }, { s: IP.c(60, 8, 8), p: 'orange', z: 3 }];
-  G.hammer = [{ s: { l: 'M44,50L22,100', w: 15 }, p: 'brown', z: 6 }, { s: IP.rr(26, 8, 86, 38, 8), p: 'grey', z: 8, bev: 3, tf: 'rotate(26 69 27)' }];
-  G.doc = [{ s: IP.rp([[24, 6], [74, 6], [98, 30], [98, 104], [24, 104]], 8), p: 'paper', z: 8, bev: 3, sym: [{ s: { l: 'M38,50H84M38,66H84M38,82H66', w: 7 }, p: 'grey', k: 'sink' }] }, { s: IP.rp([[74, 6], [74, 30], [98, 30]], 3), p: 'grey', z: 0, band: 0 }];
-  G.db = [8, 36, 64].map((y, i) => ({ s: IP.rr(10, y, 100, 36, 17), p: 'blue', z: 6, bev: 2.5, sym: [{ s: IP.c(86, y + 18, 5), p: i === 1 ? 'gold' : 'green', k: 'flat' }, { s: IP.rr(26, y + 14, 40, 8, 4), p: 'blue', k: 'sink' }] }));
-  G.box = [{ poly: [[10, 36], [60, 12], [110, 36], [110, 84], [60, 108], [10, 84]], p: 'brown', z: 6, inset: 5, faces: [[[[60, 60], [10, 36], [10, 84], [60, 108]], PAL.brown[2]]] }, { s: { l: 'M12,38L60,62L108,38M60,62V106', w: 4 }, c: PAL.brown[4], p: 'brown', z: 0, band: 0 }];
-  G.tag = [{ poly: [[8, 56], [52, 10], [108, 10], [108, 66], [62, 110]], p: 'red', z: 9, inset: 6, sym: [{ s: IP.c(86, 32, 9), c: '#ffffff' }, { s: { l: 'M44,76L82,38', w: 9 }, p: 'white' }, { s: [IP.c(48, 52, 6), IP.c(78, 82, 6)], p: 'white' }] }];
-  G.tent = [{ s: IP.rr(20, 56, 80, 50, 4), p: 'cream', z: 7, bev: 2.5, sym: [{ s: IP.rr(48, 70, 24, 36, 4), p: 'brown', k: 'sink' }] }, { poly: [[6, 60], [60, 14], [114, 60]], p: 'red', z: 8, inset: 5, faces: [[[[34, 36], [60, 14], [60, 60], [34, 60]], '#ffffff'], [[[86, 36], [60, 14], [60, 60], [86, 60]], '#ffffff']] }, { s: IP.rp([[60, 14], [60, 2], [82, 8], [60, 14]], 1), p: 'gold', z: 2 }];
-  G.portal = [{ s: ell(60, 56, 38, 50), p: 'purple', z: 9, bev: 3 }, { s: ell(60, 56, 26, 38), p: 'glass', z: 0, inner: 4, innerC: '#3c24c0' }, { s: ell(60, 56, 12, 20), p: 'white', z: 0, band: 0 }];
-  const FP = P => PG.mv(P, 14, 6, .62, 60, 54);
-  G.fish = [{ poly: FP([[10, 56], [34, 28], [74, 26], [96, 56], [74, 86], [34, 84]]), p: 'orange', z: 5, inset: 3.5 }, { poly: FP([[92, 56], [114, 32], [114, 80]]), p: 'gold', z: 4, inset: 2.5 }];
-  G.palm = [{ s: { l: 'M52,108C54,78 56,52 60,30', w: 11 }, p: 'brown', z: 5 }, { poly: [[60, 34], [28, 14], [8, 28], [34, 36]], p: 'green', z: 5, inset: 3.5 }, { poly: [[60, 34], [92, 14], [112, 28], [86, 36]], p: 'green', z: 5, inset: 3.5 }, { poly: [[60, 36], [40, 48], [64, 60], [84, 48]], p: 'forest', z: 5, inset: 3.5 }];
-  G.dome = [{ s: 'M16,100V56C16,26 36,8 60,8C84,8 104,26 104,56V100Z', p: 'glass', z: 8, bev: 3 }, { s: IP.rr(6, 92, 108, 18, 8), p: 'steel', z: 6, bev: 2.5, sym: [{ s: IP.c(98, 101, 3.5), p: 'green', k: 'flat' }] }];
-  G.cracked = [{ poly: [[12, 50], [28, 62], [40, 44], [56, 62], [70, 44], [84, 62], [108, 50], [104, 84], [84, 104], [36, 104], [16, 84]], p: 'cream', z: 8, inset: 5 }];
+  const R_ = (x, y, w, h, c = 6) => PG.rect(x, y, w, h, c);
+  const ringSeg = (cx, cy, ro, ri, a0, a1, n = 14) => { const o = [], i = []; for (let k = 0; k <= n; k++) { const t = (a0 + (a1 - a0) * k / n) * Math.PI / 180; o.push([cx + ro * Math.cos(t), cy + ro * Math.sin(t)]); i.push([cx + ri * Math.cos(t), cy + ri * Math.sin(t)]); } return o.concat(i.reverse()); };
+  G.server = [8, 38, 68].map((y, i) => ({ poly: R_(8, y, 104, 32, 9), p: 'steel', z: 9, inset: 5, sym: [{ s: IP.c(28, y + 16, 6), c: i === 1 ? PAL.gold[1] : PAL.green[1] }, { s: IP.rr(46, y + 12, 54, 9, 4.5), c: PAL.steel[4] }] }));
+  G.snow = [{ poly: [[54, 4], [66, 4], [66, 104], [54, 104]], p: 'glass', z: 7, inset: 3 }, { poly: PG.rot([[54, 4], [66, 4], [66, 104], [54, 104]], 60, 60, 54), p: 'glass', z: 7, inset: 3 }, { poly: PG.rot([[54, 4], [66, 4], [66, 104], [54, 104]], -60, 60, 54), p: 'glass', z: 7, inset: 3 },
+    { poly: PG.circ(60, 54, 15, 6), p: 'paper', z: 6, inset: 3.5 }, { poly: [PG.rot([[44, 14], [60, 30], [76, 14], [76, 22], [60, 38], [44, 22]], 0, 60, 54), PG.rot([[44, 14], [60, 30], [76, 14], [76, 22], [60, 38], [44, 22]], 180, 60, 54)], p: 'glass', z: 5, inset: 2 }];
+  G.jail = [{ poly: R_(10, 10, 100, 92, 10), p: 'obsidian', z: 8, inset: 5 }, { poly: [24, 44, 64, 84].map(x => R_(x - 5, 6, 10, 100, 4)), p: 'grey', z: 6, inset: 2.5 }, { poly: [R_(4, 4, 112, 18, 7), R_(4, 88, 112, 18, 7)], p: 'steel', z: 9, inset: 4.5 }];
+  G.kick = [{ poly: R_(6, 6, 60, 102, 8), p: 'brown', z: 11, inset: 6, sym: [{ s: IP.c(52, 58, 7), c: PAL.gold[1] }, { s: IP.rr(16, 18, 34, 36, 4), c: PAL.brown[3] }] }, { poly: [[50, 42], [82, 42], [82, 24], [114, 58], [82, 92], [82, 74], [50, 74]], p: 'red', z: 10, inset: 6 }];
+  G.boot = [{ poly: [[24, 6], [66, 6], [66, 44], [90, 56], [112, 70], [112, 94], [12, 94], [12, 6]], p: 'green', z: 11, inset: 7, sym: [{ s: [IP.rr(28, 20, 22, 7, 3.5), IP.rr(28, 34, 22, 7, 3.5)], p: 'white' }] }, { poly: R_(6, 86, 114, 22, 9), p: 'paper', z: 8, inset: 5 }];
+  G.jump = [{ poly: [R_(26, 100, 68, 10, 4), R_(26, 86, 68, 10, 4), R_(26, 72, 68, 10, 4)], p: 'steel', z: 6, inset: 3 }, { poly: [[60, 2], [108, 50], [80, 50], [80, 68], [40, 68], [40, 50], [12, 50]], p: 'green', z: 12, inset: 7 }];
+  G.magnet = [{ poly: [[10, 94], [10, 52], ...ringSeg(60, 52, 50, 24, 180, 360, 16).slice(0, 17), [110, 52], [110, 94], [84, 94], [84, 52], ...ringSeg(60, 52, 50, 24, 180, 360, 16).slice(17).reverse().reverse(), [36, 52], [36, 94]].filter(Boolean), p: 'red', z: 12, inset: 7 }, { poly: [R_(8, 70, 32, 30, 5), R_(80, 70, 32, 30, 5)], p: 'paper', z: 10, inset: 5 }];
+  G.bell = [{ poly: [[60, 8], [88, 24], [92, 62], [112, 90], [8, 90], [28, 62], [32, 24]], p: 'gold', z: 11, inset: 7 }, { poly: PG.circ(60, 100, 11, 10), p: 'orange', z: 6, inset: 4 }, { poly: PG.circ(60, 8, 9, 8), p: 'orange', z: 4, inset: 3 }];
+  G.hammer = [{ poly: PG.rot(R_(48, 40, 22, 74, 6), 24, 60, 60), p: 'brown', z: 9, inset: 5 }, { poly: PG.rot(R_(10, 8, 100, 42, 10), 24, 60, 28), p: 'grey', z: 12, inset: 7 }];
+  G.doc = [{ poly: [[22, 4], [76, 4], [102, 30], [102, 108], [22, 108]], p: 'paper', z: 11, inset: 6, sym: [{ s: { l: 'M38,54H86M38,70H86M38,86H66', w: 8 }, p: 'grey', k: 'sink' }] }, { poly: [[76, 4], [76, 30], [102, 30]], p: 'grey', z: 0, inset: 3, ag: 0 }];
+  G.db = [4, 38, 72].map((y, i) => ({ poly: R_(8, y, 104, 36, 14), p: 'blue', z: 8, inset: 5, sym: [{ s: IP.c(90, y + 18, 6), c: i === 1 ? PAL.gold[1] : PAL.green[1] }, { s: IP.rr(26, y + 14, 44, 9, 4.5), c: PAL.blue[4] }] }));
+  G.box = [{ poly: [[8, 34], [60, 8], [112, 34], [112, 86], [60, 112], [8, 86]], p: 'brown', z: 8, inset: 6, faces: [[[[60, 60], [8, 34], [8, 86], [60, 112]], PAL.brown[2]]] }, { poly: [R_(46, 6, 28, 18, 3)], p: 'gold', z: 0, inset: 2, ag: 0 }];
+  G.tag = [{ poly: [[6, 56], [52, 8], [112, 8], [112, 68], [64, 114]], p: 'red', z: 12, inset: 7, sym: [{ s: IP.c(88, 32, 10), c: '#ffffff' }, { s: { l: 'M42,80L84,38', w: 10 }, p: 'white' }, { s: [IP.c(46, 52, 7), IP.c(80, 86, 7)], p: 'white' }] }];
+  G.tent = [{ poly: R_(18, 54, 84, 54, 5), p: 'cream', z: 10, inset: 6, sym: [{ s: IP.rr(46, 68, 28, 40, 5), p: 'brown', k: 'sink' }] }, { poly: [[4, 62], [60, 12], [116, 62]], p: 'red', z: 11, inset: 6, faces: [[[[32, 38], [60, 12], [60, 62], [32, 62]], '#ffffff'], [[[88, 38], [60, 12], [60, 62], [88, 62]], '#ffffff']] }, { poly: PG.rot([[58, 14], [58, 0], [86, 7], [58, 14]], 0, 60, 7), p: 'gold', z: 3, inset: 2, ag: 0 }];
+  G.portal = [{ poly: { }, p: 'purple', z: 0 }].slice(1).concat([{ poly: PG.circ(60, 56, 40, 24, 0, 52), p: 'purple', z: 12, inset: 8, holes: [PG.circ(60, 56, 26, 20, 0, 38)], hd: 5, holeC: PAL.glass[1] }, { poly: PG.circ(60, 56, 13, 14, 0, 22), p: 'white', z: 0, inset: 0, ag: 0 }]);
+  G.fish = [{ poly: PG.mv([[10, 56], [34, 28], [74, 26], [96, 56], [74, 86], [34, 84]], 14, 6, .62, 60, 54), p: 'orange', z: 8, inset: 4.5 }, { poly: PG.mv([[92, 56], [114, 32], [114, 80]], 14, 6, .62, 60, 54), p: 'gold', z: 6, inset: 3 }];
+  G.palm = [{ poly: [[48, 108], [66, 108], [66, 40], [54, 40]], p: 'brown', z: 6, inset: 3 }, { poly: [[60, 38], [24, 14], [6, 30], [34, 42]], p: 'green', z: 6, inset: 4 }, { poly: [[60, 38], [96, 14], [114, 30], [86, 42]], p: 'green', z: 6, inset: 4 }, { poly: [[60, 40], [38, 56], [64, 68], [88, 54]], p: 'forest', z: 6, inset: 4 }];
+  G.dome = [{ poly: [[12, 100], [12, 58], [24, 28], [60, 8], [96, 28], [108, 58], [108, 100]], p: 'glass', z: 9, inset: 6 }, { poly: R_(4, 90, 112, 22, 9), p: 'steel', z: 9, inset: 5, sym: [{ s: IP.c(98, 101, 4), c: PAL.green[1] }, { s: IP.rr(14, 98, 40, 7, 3.5), c: PAL.steel[4] }] }];
+  G.cracked = [{ poly: [[10, 52], [28, 66], [40, 44], [58, 66], [72, 44], [88, 66], [110, 52], [106, 88], [86, 108], [34, 108], [14, 88]], p: 'cream', z: 10, inset: 6 }];
+  G.potCrate = [{ poly: R_(6, 46, 108, 62, 9), p: 'brown', z: 11, inset: 7, sym: [{ s: [IP.rr(14, 66, 92, 5, 2.5), IP.rr(14, 84, 92, 5, 2.5)], c: PAL.brown[4] }] }];
   G.panel = (p, cl) => [{ s: IP.rr(8, 12, 104, 88, 14), p, z: 8, bev: 3 }, ...(cl ? [{ s: IP.rr(8, 12, 104, 88, 14), p, z: 0, band: 0, cl: IP.rr(8, 12, 104, 88, 14), raw: cl }] : [])];
 
   // ---- compose each icon ----
-  const add = (key, name, group, body) => out.push({ key, name, group, svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="256" height="256">${body}</svg>` });
+  const add = (key, name, group, body) => out.push({ key, name, group, svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="256" height="256"><defs><filter id="ds" x="-10%" y="-10%" width="125%" height="130%"><feDropShadow dx="0" dy="2.5" stdDeviation="2" flood-color="#06101a" flood-opacity=".38"/></filter></defs><g filter="url(#ds)">${body}</g></svg>` });
   const pk = (n, x = 0, y = 0, w = 100) => IMG('pk/' + n, x, y, w), vx = (n, x = 0, y = 0, w = 100) => IMG('voxel/' + n, x, y, w), ms = (n, x = 0, y = 0, w = 100) => IMG('misc/' + n, x, y, w);
   const egg = (n = 'Egg_Moss', x = 4, y = 4, w = 92) => vx(n, x, y, w);
 
   add('egg_radar', 'Egg Radar (pass)', 'Store', egg('Egg_Pebble', 2, 10, 84) + DEF([{ s: { l: 'M24,86A58,58 0 0 1 88,50', w: 9 }, p: 'glass', z: 4 }, { s: { l: 'M24,60A34,34 0 0 1 64,38', w: 9 }, p: 'glass', z: 4 }], 40, -6, 80) + spark(100, 20, 9));
-  add('auto_collect', 'Auto Collect (pass)', 'Store', DEF(G.magnet, 2, 0, 96) + pk('coin', 66, 62, 52));
-  add('potion_pack', 'Potion Pack', 'Store', pk('potion_purple', -2, 28, 62) + pk('potion_blue', 60, 28, 62) + pk('potion', 20, 4, 80));
+  add('auto_collect', 'Auto Collect (pass)', 'Store', DEF(G.magnet, 0, -6, 120) + pk('coin', 34, 50, 52) + spark(102, 16, 11) + spark(12, 22, 8));
+  add('potion_pack', 'Potion Pack', 'Store', pk('potion_purple', 4, 6, 60) + pk('potion_blue', 56, 6, 60) + pk('potion', 28, -4, 66) + DEF(G.potCrate, 0, 6, 120));
   add('double_luck', 'Event: Double Luck', 'Events', pk('clover', 0, 0, 98) + txt('x2', 88, 112, 40, '#ffd94a'));
   add('double_income', 'Event: Double Income', 'Events', pk('coin', 0, 0, 98) + txt('x2', 88, 112, 40, '#6be86f'));
   add('fast_hatch', 'Event: Fast Hatch', 'Events', egg('Egg_Fern', 0, 4, 92) + pk('lightning', 62, 44, 62));
   add('bloom_hour', 'Event: Bloom Hour', 'Events', pk('ev_blossom', 0, 0, 98) + pk('clock', 62, 62, 56));
-  add('lost_hatchling', 'Event: Lost Hatchling', 'Events', vx('Creature_StagBeetle', 0, 8, 96) + bQ());
+  add('lost_hatchling', 'Event: Lost Hatchling', 'Events', IMG('voxel/Creature_StagBeetle', -6, 0, 112, -14) + bQ());
   add('guardian_slumber', 'Event: Guardian Slumber', 'Events', pk('shield', 0, 4, 96) + txt('Z', 76, 62, 44, '#ffffff') + txt('z', 100, 30, 26, '#ffffff'));
   add('keepers_clearance', "Event: Keeper's Clearance", 'Events', DEF(G.tag, 0, 0, 120));
   add('terrarium_fair', 'Event: Terrarium Fair (weekly)', 'Events', DEF(G.tent, 0, 0, 120));
