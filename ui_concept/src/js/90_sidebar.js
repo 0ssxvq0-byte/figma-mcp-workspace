@@ -18,7 +18,7 @@ const Sidebar = {
     sb.innerHTML = `
       <h1>UI CONCEPT · TEST PANEL</h1><div class="sub">Click anything in the game, or use this panel to open screens and trigger states. <kbd>Esc</kbd> closes a panel, <kbd>E</kbd> uses the prompt.</div>
       <h2>Screens</h2><div class="grid" id="sb-screens">
-        ${[['daily', 'Daily Rewards'], ['keeper', "Keeper's Shop"], ['store', 'Store (Robux)'], ['guide', 'Field Guide'], ['upgrades', 'Upgrades'], ['eggs', 'Egg Inventory'], ['hub', 'My Terrarium'], ['edit', 'Edit Terrarium'], ['settings', 'Settings + Codes'], ['rebirth', 'Rebirth'], ['admin', 'Admin Panel']].map(([id, l]) => `<button class="sb" data-screen="${id}">${l}</button>`).join('')}
+        ${[['daily', 'Daily Rewards'], ['keeper', "Keeper's Shop"], ['store', 'Store (Robux)'], ['guide', 'Field Guide'], ['upgrades', 'Upgrades'], ['eggs', 'Egg Inventory'], ['hub', 'My Terrarium'], ['edit', 'Edit Terrarium'], ['settings', 'Settings + Codes'], ['rebirth', 'Rebirth'], ['admin', 'Admin Panel'], ['admin2', 'Beta Admin Panel']].map(([id, l]) => `<button class="sb" data-screen="${id}">${l}</button>`).join('')}
         <button class="sb" data-act="welcome">Welcome Back</button><button class="sb accent" data-act="tutorial">First-time Tutorial</button><button class="sb accent" data-screen="library">Component Library</button></div>
       <h2>Hatch reveal (3D card)</h2>
       <div class="grid three">${RAR.map(r => `<button class="sb" data-hatch="${r}" style="border-left:4px solid ${RCOL[r]}">${RNAME[r]}</button>`).join('')}</div>
@@ -34,7 +34,7 @@ const Sidebar = {
         ${btn('+ Shillings', 'n-plus')}${btn('- Shillings', 'n-minus')}${btn('+ Bioactivity', 'n-bio')}${btn('Toast spam (merge)', 'n-spam')}${btn('Daily: unlock next day', 'n-day')}</div>
       <h2>Area (section indicator)</h2><div class="grid">${Object.keys(AREAS).map(a => `<button class="sb" data-area="${a}">${AREAS[a].name.replace('The ', '')}</button>`).join('')}</div>
       <h2>Weather theme (shop + world)</h2><div class="grid">${Object.keys(THEMES).map(t => `<button class="sb ${t === 'day' ? 'on' : ''}" data-theme="${t}">${THEMES[t].name}</button>`).join('')}</div>
-      <div class="grid one" style="margin-top:5px">${btn('Force Keeper restock', 'restock')}</div>
+      <div class="grid one" style="margin-top:5px">${btn('Force Keeper restock', 'restock')}${btn('Beta Admin: toggle sample players', 'a2players')}</div>
       <h2>Feel</h2>
       <label class="row"><span>Animation speed <b id="sb-spd">1.0x</b></span><input type="range" id="sb-speed" min="50" max="250" value="100"></label>
       <label class="row"><span>Sound</span><input type="checkbox" id="sb-sound" checked></label>
@@ -84,6 +84,7 @@ const Sidebar = {
       'n-day': () => Daily.nextDay(),
       'n-spam': () => { for (let i = 0; i < 4; i++) setTimeout(() => Notify.toast({ kind: 'egg', title: 'Your Moss Egg is ready!', sub: 'Head to your incubator to hatch it', icon: 'voxel/Egg_Moss', key: 'egg-spam' }), i * 240); },
       restock: () => { G.keeperEnds = Date.now() + 1200; },
+      a2players: () => Admin2.sample(),
       reset: () => location.reload(),
     }[a] || (() => { }))();
   },
