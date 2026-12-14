@@ -1504,6 +1504,132 @@ path.tw { animation: twk calc(2.4s / var(--spd)) ease-in-out infinite; animation
 .a2haz .bd > div > .t, .a2dev .hd .t, .a2hero .t { display: block; }
 .a2term { height: 140px; }
 .a2it { height: 150px; } .a2it .t, .a2it .t .o, .a2it .t .f { white-space: normal; text-align: center; line-height: 1.02; }
+/* ---- R28: item picker PAGE (replaces the page content), polls, CMDR suggestions ---- */
+.a2pgp { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 4px; animation: a2in calc(260ms / var(--spd)) var(--e-out); }
+.a2pgp-top { flex: none; display: flex; align-items: center; gap: 14px; padding: 2px 0 6px; } .a2pgp-top .ainput { width: 300px; height: 48px; flex: none; }
+.a2backbtn { min-width: 130px !important; width: 130px; } .a2backbtn .content { gap: 6px; }
+.a2back { width: 14px; height: 14px; border-left: 5px solid #fff; border-bottom: 5px solid #fff; transform: rotate(45deg); margin-left: 6px; filter: drop-shadow(0 2px 0 rgba(0,0,0,.4)); }
+.a2pgp .a2pk-cats, .a2pgp .a2pk-rar { padding: 0 0 8px; } .a2pgp .a2pk-grid { flex: 1; min-height: 0; padding: 6px 8px 12px 2px; grid-template-columns: repeat(6, 1fr); }
+.a2pgp-bar { flex: none; min-height: 92px; display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-radius: 14px; border: 3px solid var(--ink); background: linear-gradient(180deg, rgba(30,44,86,.72), rgba(14,22,48,.8)); box-shadow: 0 3px 0 var(--ink), 0 -6px 16px rgba(0,0,0,.25); }
+.a2pgp-bar.on { background: linear-gradient(180deg, rgba(40,70,140,.8), rgba(18,30,70,.85)); } .a2pgp-hint { flex: 1; text-align: center; }
+.a2pkb.static { cursor: default; } .a2pkb.static:hover { transform: none; filter: none; }
+.a2cl { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.a2cat { height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 14px; border: 3px solid var(--ink); background: linear-gradient(180deg, rgba(60,80,138,.55), rgba(26,38,84,.65)); box-shadow: 0 3px 0 var(--ink); transition: transform calc(200ms / var(--spd)) var(--e-back), filter var(--d-hover); }
+.a2cat:hover { transform: translateY(-4px); filter: brightness(1.15); } .a2cat img { filter: drop-shadow(0 3px 0 rgba(0,0,0,.35)); transition: transform calc(220ms / var(--spd)) var(--e-back); } .a2cat:hover img { transform: scale(1.1) rotate(-4deg); }
+.a2vote { position: relative; } .a2vote > * { position: relative; } .a2vote > .vbar { position: absolute; left: 0; top: 0; bottom: 0; width: var(--w); background: linear-gradient(90deg, color-mix(in srgb, var(--c) 70%, transparent), color-mix(in srgb, var(--c) 30%, transparent)); border-right: 3px solid color-mix(in srgb, var(--c) 80%, #fff); transition: width calc(700ms / var(--spd)) var(--e-out); }
+.a2vote.win { box-shadow: 0 0 0 3px #ffd54a; } .a2or { flex: none; }
+.a2cmd-wrap { position: relative; flex: none; } .a2sug { position: absolute; left: 0; right: 0; top: 70px; z-index: 25; }
+.a2sug-in { border-radius: 12px; border: 3px solid var(--ink); background: rgba(10,14,34,.98); box-shadow: 0 10px 24px rgba(0,0,0,.5); overflow: hidden; animation: a2in calc(180ms / var(--spd)) var(--e-out); }
+.a2sg { width: 100%; height: 54px; display: flex; align-items: center; gap: 12px; padding: 0 14px 0 8px; text-align: left; transition: background var(--d-hover); } .a2sg:hover { background: rgba(255,255,255,.08); } .a2sg.first { background: rgba(95,208,242,.16); }
+.a2sg .ci { width: 38px; height: 38px; flex: none; border-radius: 8px; border: 2.5px solid var(--ink); display: flex; align-items: center; justify-content: center; } .a2sg .ci img { width: 28px; height: 28px; object-fit: contain; }
+.a2tab-hint { height: 26px; padding: 0 10px; border-radius: 6px; border: 2.5px solid var(--ink); background: linear-gradient(180deg, #fff, #cfd8e6); display: flex; align-items: center; }
+.a2sug-ft { padding: 6px 14px; border-top: 2px solid rgba(255,255,255,.08); text-align: right; } .a2sug-none { display: flex; align-items: center; gap: 10px; padding: 14px; }
+.a2cm-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px; } .a2cm-body .a2term { height: auto; min-height: 0; } .a2cm-body .a2cmd-list { min-height: 0; }
+.a2cm-body .a2cmd { height: 64px; } .a2cm-body .a2cmd .nm { width: 250px; } .a2cm-body .a2cmd .ds { display: none; }
+.a2pgp-bar .a2btn { min-width: 190px; }
+
+/* ---- css/64_screens2.css ---- */
+/* ======================================================================
+   ROUND 28 SCREENS: driftwood 3-point tool, walkspeed cap, poll card, loading screen, cmdr classic
+   ====================================================================== */
+/* ---- A1 Driftwood Fine-Tune + 3-point tool ---- */
+.ft-panel.dw { max-height: 600px; overflow-y: auto; padding-right: 8px; gap: 2px; }
+.ft-panel.dw .dw-sl .sl { padding: 0 0 6px; } .ft-panel.dw .dw-sl .sl-top { margin-bottom: 2px; } .ft-panel.dw .dw-sl .sl-top .t { --fs: 21px; }
+.dw-acts { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.dw-btn { height: 54px; position: relative; } .dw-btn.big { height: 64px; } .dw-btn .content { gap: 8px; }
+#dw-3pt { box-shadow: 0 3px 0 var(--ink), 0 0 0 3px rgba(255,255,255,.55), 0 0 18px rgba(200,120,255,.55); animation: dwglow calc(1.6s / var(--spd)) ease-in-out infinite; }
+@keyframes dwglow { 50% { box-shadow: 0 3px 0 var(--ink), 0 0 0 3px #fff, 0 0 26px rgba(200,120,255,.9); } }
+.dw-note { text-align: center; margin-top: 6px; }
+body.dw3-on .ft-panel { pointer-events: none; opacity: .5; filter: saturate(.6); transition: opacity .2s; }
+.prop[data-bark="1"] .icon { filter: url(#outline-sm) drop-shadow(0 10px 6px rgba(0,0,0,.35)) brightness(1.25) saturate(.8); }
+.prop[data-bark="3"] .icon { filter: url(#outline-sm) drop-shadow(0 10px 6px rgba(0,0,0,.35)) brightness(.8); }
+.prop[data-bark="4"] .icon { filter: url(#outline-sm) drop-shadow(0 10px 6px rgba(0,0,0,.35)) brightness(.55) contrast(1.1); }
+#dw3 { position: absolute; left: 400px; top: 196px; width: 800px; height: 560px; z-index: 46; opacity: 0; transition: opacity calc(200ms / var(--spd)); border-radius: 8px; cursor: crosshair; }
+#dw3.in { opacity: 1; } #dw3.busy { cursor: progress; }
+.dw3-surface { position: absolute; inset: 0; border-radius: 8px; background: linear-gradient(180deg, rgba(5,10,28,.28), rgba(5,10,28,.28)); box-shadow: inset 0 0 0 4px rgba(255,255,255,.55); }
+.dw3-surface::after { content: ""; position: absolute; left: 14px; right: 14px; top: 424px; height: 104px; border-radius: 8px; border: 3px dashed rgba(255,255,255,.75); background: repeating-linear-gradient(135deg, rgba(138,231,18,.25) 0 14px, rgba(138,231,18,.12) 14px 28px); animation: dwband calc(1.6s / var(--spd)) ease-in-out infinite; }
+@keyframes dwband { 50% { border-color: #8af02a; background-position: 28px 0; } }
+.dw3-svg { position: absolute; inset: 0; width: 800px; height: 560px; pointer-events: none; overflow: visible; }
+#dw3-line { fill: none; stroke: #fff; stroke-width: 4; stroke-dasharray: 10 8; stroke-linecap: round; filter: drop-shadow(0 2px 0 #0b0f1d); animation: ringmarch calc(1.2s / var(--spd)) linear infinite; }
+#dw3-curve { fill: none; stroke: #c9a46a; stroke-width: 22; stroke-linecap: round; opacity: .9; filter: drop-shadow(0 3px 0 #0b0f1d); }
+.dw3-pin { position: absolute; width: 44px; height: 44px; margin: -58px 0 0 -22px; pointer-events: none; animation: dwpin calc(360ms / var(--spd)) var(--e-back); }
+.dw3-pin b { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0 12%, var(--c) 55%); border: 3.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); display: flex; align-items: center; justify-content: center; font: 900 24px "CNA", sans-serif; color: #fff; text-shadow: 0 2px 0 var(--ink), 0 0 3px var(--ink); }
+.dw3-pin::after { content: ""; position: absolute; left: 50%; bottom: -12px; margin-left: -9px; border: 9px solid transparent; border-top: 14px solid var(--ink); }
+.dw3-pin::before { content: ""; position: absolute; left: 50%; bottom: -26px; width: 26px; height: 10px; margin-left: -13px; border-radius: 50%; background: rgba(0,0,0,.35); }
+@keyframes dwpin { from { transform: translateY(-40px) scale(.4); opacity: 0; } }
+#dw3-hint { position: absolute; left: 380px; top: 130px; width: 1030px; height: 84px; z-index: 47; display: flex; align-items: center; gap: 22px; padding: 0 16px 0 22px; border-radius: 16px; border: 3.5px solid var(--ink); background: linear-gradient(180deg, rgba(30,24,70,.96), rgba(18,14,46,.97)); box-shadow: 0 5px 0 var(--ink), 0 14px 26px rgba(0,0,0,.4); opacity: 0; transform: translateY(-24px) scale(.96); transition: opacity calc(200ms / var(--spd)), transform calc(260ms / var(--spd)) var(--e-back); }
+#dw3-hint.in { opacity: 1; transform: none; } #dw3-hint.shake { animation: shake calc(380ms / var(--spd)); }
+.dw3-steps { display: flex; gap: 10px; flex: none; }
+.dw3-st { display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 14px 0 6px; border-radius: 23px; background: rgba(255,255,255,.08); border: 2.5px solid rgba(255,255,255,.14); opacity: .6; transition: all calc(200ms / var(--spd)) var(--e-back); }
+.dw3-st i { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--ink); background: #46557e; display: flex; align-items: center; justify-content: center; font: 900 20px "CNA", sans-serif; color: #fff; font-style: normal; }
+.dw3-st.now { opacity: 1; background: rgba(255,200,40,.2); border-color: #ffc10a; transform: scale(1.06); } .dw3-st.now i { background: linear-gradient(180deg, #ffec30, #ff9000); color: #0b0f1d; }
+.dw3-st.done { opacity: 1; border-color: #8af02a; } .dw3-st.done i { background: linear-gradient(180deg, #b8f82e, #2ea60c); }
+.dw3-msg { flex: 1; min-width: 0; } .dw3-cancel { width: 160px; height: 54px; flex: none; }
+/* ---- A2 WalkSpeed cap ---- */
+.wscap { position: absolute; left: 1700px; top: 756px; width: 200px; z-index: 6; border-radius: 12px; border: 3px solid var(--ink); background: linear-gradient(180deg, rgba(58,46,16,.96), rgba(30,24,10,.97)); box-shadow: 0 4px 0 var(--ink), 0 10px 16px rgba(0,0,0,.35); overflow: hidden; transform: translateX(260px); opacity: 0; pointer-events: none; transition: transform calc(380ms / var(--spd)) var(--e-back), opacity calc(200ms / var(--spd)), box-shadow calc(240ms / var(--spd)); }
+.wscap.show { transform: none; opacity: 1; pointer-events: auto; } .wscap.shake { animation: shake calc(380ms / var(--spd)); }
+.wscap.capped { box-shadow: 0 4px 0 var(--ink), 0 0 0 3px #8aff2a, 0 0 18px rgba(138,255,42,.35); }
+.wsc-h { display: flex; align-items: center; gap: 4px; height: 46px; padding: 0 10px 0 8px; background: linear-gradient(172deg, #ffec30, #ffc10a 50%, #ff9000); border-bottom: 3px solid var(--ink); position: relative; }
+.wsc-h .pk { filter: drop-shadow(0 2px 0 rgba(0,0,0,.35)); } .wsc-chip { margin-left: auto; height: 24px; padding: 0 8px; border-radius: 12px; border: 2.5px solid var(--ink); background: rgba(0,0,0,.35); display: flex; align-items: center; } .wsc-chip.on { background: rgba(40,110,20,.8); }
+.wsc-row { display: flex; align-items: center; gap: 6px; padding: 10px 10px 4px; } .wsc-row input { flex: 1; min-width: 0; width: 100%; height: 46px; border-radius: 10px; border: 3px solid var(--ink); background: #f2f5ee; box-shadow: inset 0 3px 5px rgba(0,0,0,.2); padding: 0 10px; color: #243022; font: 800 26px "CNA", sans-serif; text-align: center; outline: none; }
+.wsc-row input:focus { box-shadow: inset 0 3px 5px rgba(0,0,0,.2), 0 0 0 4px #ffc10a; } .wsc-row input::placeholder { color: #98a294; } .wsc-unit { flex: none; width: 46px; line-height: 1; text-align: left; }
+.wsc-hint { padding: 0 10px 10px; text-align: center; } .wsc-hint.err .t .f { background: var(--tf-red); -webkit-background-clip: text; background-clip: text; }
+/* ---- A3 Poll card ---- */
+#stage .pollcard { position: absolute; left: 590px; top: 124px; width: 740px; z-index: 38; border-radius: 16px; border: 3.5px solid var(--ink); background: linear-gradient(180deg, rgba(40,28,92,.96), rgba(20,14,54,.97)); box-shadow: 0 5px 0 var(--ink), 0 16px 28px rgba(0,0,0,.45); overflow: hidden; opacity: 0; transform: translateY(-40px) scale(.94); pointer-events: none; transition: transform calc(300ms / var(--spd)) var(--e-back), opacity calc(200ms / var(--spd)); }
+#stage .pollcard.open { opacity: 1; transform: none; pointer-events: auto; } #stage .pollcard.gone { opacity: 0; transform: translateY(-30px) scale(.96); }
+.pc-h { display: flex; align-items: center; gap: 10px; height: 58px; padding: 0 16px 0 12px; background: linear-gradient(172deg, #e865ff, #b133fa 50%, #7818e2); border-bottom: 3.5px solid var(--ink); position: relative; }
+.pc-h::before { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 0 16%, rgba(255,255,255,.18) 16% 30%, transparent 30% 46%, rgba(255,255,255,.1) 72% 84%, transparent 84%); } .pc-h > * { position: relative; }
+.pc-time { margin-left: auto; height: 36px; padding: 0 14px; border-radius: 18px; border: 3px solid var(--ink); background: rgba(8,6,28,.6); display: flex; align-items: center; }
+.pc-q { padding: 14px 20px 6px; text-align: center; } .pc-q .t { white-space: normal; }
+.pc-a { display: flex; flex-direction: column; gap: 8px; padding: 6px 18px 10px; }
+.pc-row { position: relative; height: 62px; display: flex; align-items: center; gap: 12px; padding: 0 14px 0 10px; border-radius: 12px; border: 3px solid var(--ink); background: rgba(8,6,28,.55); box-shadow: 0 3px 0 var(--ink); overflow: hidden; text-align: left; transition: transform calc(200ms / var(--spd)) var(--e-back), filter var(--d-hover), opacity var(--d-hover); }
+.pc-row:not(.locked):hover { transform: translateY(-2px) scale(1.012); filter: brightness(1.15); }
+.pc-bar { position: absolute; left: 0; top: 0; bottom: 0; width: var(--w); background: linear-gradient(90deg, color-mix(in srgb, var(--c) 70%, transparent), color-mix(in srgb, var(--c) 35%, transparent)); transition: width calc(700ms / var(--spd)) var(--e-out); border-right: 3px solid color-mix(in srgb, var(--c) 80%, #fff); }
+.pc-row > :not(.pc-bar) { position: relative; } .pc-l { width: 38px; height: 38px; flex: none; border-radius: 50%; border: 3px solid var(--ink); background: var(--c); display: flex; align-items: center; justify-content: center; } .pc-t { flex: 1; min-width: 0; }
+.pc-n { display: flex; align-items: baseline; gap: 8px; flex: none; } .pc-ck { width: 34px; flex: none; }
+.pc-row.locked:not(.mine) { opacity: .75; cursor: default; } .pc-row.mine { box-shadow: 0 3px 0 var(--ink), 0 0 0 3px #fff, 0 0 18px rgba(255,255,255,.4); }
+.pc-f { display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 20px; border-top: 2px solid rgba(255,255,255,.1); } .pc-vc { margin-left: auto; }
+.pc-auto { height: 8px; background: rgba(0,0,0,.4); } .pc-auto i { display: block; height: 100%; width: 100%; transform-origin: left; background: linear-gradient(90deg, #c78af0, #e865ff); }
+#stage .polltab { position: absolute; left: 1856px; top: 168px; width: 64px; height: 180px; z-index: 38; transform: translateX(80px); transition: transform calc(320ms / var(--spd)) var(--e-back); pointer-events: none; }
+#stage .polltab.show { transform: none; pointer-events: auto; } .polltab .skin { position: absolute; inset: 0; border-radius: 14px 0 0 14px; border-right: 0; } .polltab .content { flex-direction: column; gap: 6px; padding: 8px 0; }
+.polltab .pt-t { writing-mode: vertical-rl; transform: rotate(180deg); } #stage .polltab.show:hover { transform: translateX(-6px); } .pt-n { position: absolute; bottom: 8px; }
+/* ---- A11 Loading screen ---- */
+#loading { position: absolute; inset: 0; z-index: 2000; overflow: hidden; opacity: 0; transition: opacity calc(300ms / var(--spd)); background: linear-gradient(180deg, #5ec1ff 0%, #a9e6ff 55%, #d8f6c8 100%); }
+#loading.in { opacity: 1; } #loading.out { opacity: 0; transition-duration: 500ms; }
+.ld-sky::before { content: ""; position: absolute; left: 160px; top: 90px; width: 200px; height: 200px; border-radius: 50%; background: radial-gradient(circle, #fffbd0 0 42%, rgba(255,240,150,.5) 43% 60%, transparent 62%); animation: ldsun 8s ease-in-out infinite; }
+@keyframes ldsun { 50% { transform: scale(1.06); } }
+.ld-hills i { position: absolute; left: -40px; right: -40px; bottom: 0; height: 360px; background: #4fae3a; clip-path: polygon(0 60%, 8% 50%, 16% 56%, 26% 40%, 36% 48%, 46% 34%, 58% 46%, 68% 36%, 80% 50%, 90% 42%, 100% 52%, 100% 100%, 0 100%); }
+.ld-hills i:first-child { background: #7ac95a; height: 440px; clip-path: polygon(0 40%, 12% 30%, 24% 44%, 34% 28%, 48% 40%, 60% 26%, 72% 40%, 86% 30%, 100% 42%, 100% 100%, 0 100%); }
+.ld-hills i:last-child { background: linear-gradient(180deg, #46a336, #2c7a2a); box-shadow: inset 0 6px 0 rgba(255,255,255,.2); }
+.ld-leaf { position: absolute; width: 60px; height: 60px; background: radial-gradient(ellipse at 30% 30%, #8ae712, #2fa835); border-radius: 0 100% 0 100%; border: 3px solid #0b0f1d; animation: ldleaf 7s linear infinite; opacity: .9; }
+.ld-leaf.l1 { left: 12%; top: -80px; animation-delay: 0s; } .ld-leaf.l2 { left: 54%; top: -80px; animation-delay: -3s; transform: scale(.7); } .ld-leaf.l3 { left: 84%; top: -80px; animation-delay: -5s; transform: scale(1.1); }
+@keyframes ldleaf { to { transform: translate(-160px, 1200px) rotate(540deg); } }
+.ld-logo { position: absolute; left: 0; right: 0; top: 70px; display: flex; align-items: center; justify-content: center; gap: 20px; text-align: center; filter: drop-shadow(0 8px 0 rgba(0,0,0,.25)); animation: ldlogo 3.6s ease-in-out infinite; }
+@keyframes ldlogo { 50% { transform: translateY(-8px) rotate(-.6deg); } }
+.ld-logo > div { display: flex; flex-direction: column; align-items: center; line-height: .9; } .ld-logo .pk { filter: drop-shadow(0 5px 0 rgba(0,0,0,.35)); }
+.ld-egg { position: absolute; left: 790px; top: 330px; width: 340px; height: 340px; display: flex; align-items: center; justify-content: center; cursor: pointer; transform-origin: 50% 90%; animation: ldwob 2.4s ease-in-out infinite; }
+.ld-egg .icon { position: relative; z-index: 2; width: 300px !important; height: 300px !important; filter: url(#outline-sm) drop-shadow(0 16px 8px rgba(0,0,0,.3)); }
+.ld-glow { position: absolute; inset: -30px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,160,.7), transparent 65%); opacity: .5; animation: ldglow 2s ease-in-out infinite; } @keyframes ldglow { 50% { opacity: .9; transform: scale(1.08); } }
+@keyframes ldwob { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg) translateY(-6px); } }
+.ld-egg.tap { animation: ldtap calc(480ms / var(--spd)) var(--e-back); } @keyframes ldtap { 0% { transform: scale(1.14, .86); } 40% { transform: scale(.9, 1.16) translateY(-26px); } 100% { transform: none; } }
+.ld-egg[data-stage="1"] { animation-duration: 1.8s; } .ld-egg[data-stage="2"] { animation-duration: 1.1s; } .ld-egg[data-stage="3"] { animation-duration: .5s; }
+.ld-crack { position: absolute; z-index: 3; left: 50%; top: 50%; width: 220px; height: 240px; margin: -120px 0 0 -110px; pointer-events: none; opacity: 0; transition: opacity .3s; background: no-repeat center / contain url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 240'><path d='M60 50 L90 80 L70 104 L110 130 L92 160 L130 190 M150 70 L128 96 L160 124' fill='none' stroke='%230b0f1d' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/><path d='M60 50 L90 80 L70 104 L110 130 L92 160 L130 190 M150 70 L128 96 L160 124' fill='none' stroke='%23fff6c0' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/></svg>"); }
+.ld-egg:not([data-stage="0"]) .ld-crack { opacity: calc(var(--p) * 1.2); } .ld-egg[data-stage="3"] .ld-crack { filter: drop-shadow(0 0 10px #fff6a0); }
+.ld-egg.hatch { animation: ldhatch calc(800ms / var(--spd)) var(--e-back) forwards; } @keyframes ldhatch { 30% { transform: scale(1.25, .8); } 60% { transform: scale(1.6) rotate(10deg); opacity: 1; } 100% { transform: scale(2.2) rotate(-6deg); opacity: 0; } }
+.ld-taps { position: absolute; left: 0; right: 0; top: 686px; text-align: center; opacity: 0; transform: translateY(8px); transition: all calc(240ms / var(--spd)) var(--e-back); } .ld-taps.on { opacity: 1; transform: none; }
+.ld-bar { position: absolute; left: 410px; top: 806px; width: 1100px; height: 54px; border-radius: 27px; border: 5px solid var(--ink); background: linear-gradient(180deg, #0a1410, #1f3a26); box-shadow: inset 0 5px 8px rgba(0,0,0,.6), 0 5px 0 var(--ink), 0 12px 18px rgba(0,0,0,.25); }
+.ld-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 22px; background: linear-gradient(180deg, #d8ff6a, #8ae712 50%, #4aa512); box-shadow: inset 0 4px 0 rgba(255,255,255,.45); overflow: hidden; }
+.ld-fill::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(115deg, rgba(255,255,255,.22) 0 14px, transparent 14px 34px); animation: a2stripe 1s linear infinite; background-size: 48px 100%; }
+.ld-bug { position: absolute; top: -48px; left: 0; width: 96px; height: 96px; margin-left: -48px; animation: ldbug .5s ease-in-out infinite; filter: drop-shadow(0 4px 0 rgba(0,0,0,.35)); } @keyframes ldbug { 50% { transform: translateY(-5px) rotate(4deg); } }
+.ld-row { position: absolute; left: 410px; width: 1100px; top: 876px; display: flex; justify-content: space-between; }
+.ld-tip { position: absolute; left: 0; right: 0; top: 960px; text-align: center; } .ld-tip.sw { animation: a2in calc(360ms / var(--spd)) var(--e-out); }
+/* ---- B3 classic Cmdr ---- */
+.cmdrbtn { position: absolute; left: 1778px; top: 102px; width: 102px; height: 44px; z-index: 7; } .cmdrbtn .skin { position: absolute; inset: 0; } .cmdrbtn .content { gap: 4px; } .cmdrbtn.sel .skin { box-shadow: 0 3px 0 var(--ink), 0 0 0 3px #fff, 0 0 14px rgba(255,255,255,.5); }
+#cmdr-classic { position: absolute; left: 0; right: 0; top: 0; height: 380px; z-index: 905; background: rgba(8,10,16,.94); border-bottom: 4px solid #0b0f1d; box-shadow: 0 10px 24px rgba(0,0,0,.5); display: flex; flex-direction: column; transform: translateY(-100%); transition: transform calc(260ms / var(--spd)) var(--e-out); font: 700 22px "CNA", monospace; color: #cfd8e6; }
+#cmdr-classic.in { transform: none; } .cc-h { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 20px; background: #1a2232; border-bottom: 2px solid #0b0f1d; } .cc-log { flex: 1; overflow-y: auto; padding: 10px 20px; display: flex; flex-direction: column; gap: 2px; } .cc-log .dim { color: #7d8aa8; } .cc-log .in { color: #fff; }
+.cc-in { display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 20px; border-top: 2px solid #0b0f1d; background: #10161f; color: #8af02a; } .cc-in input { flex: 1; background: transparent; border: 0; outline: 0; color: #fff; font: inherit; }
+
+.dw-top { position: sticky; top: 0; z-index: 3; padding-bottom: 6px; background: linear-gradient(180deg, rgba(13,27,18,.98) 75%, transparent); } .dw-top .dw-acts { margin-top: 4px; flex-direction: row; } .dw-top .dw-btn { flex: 1; min-width: 0; } .dw-top .dw-btn.big { flex: 1.5; } .dw-top .dw-btn .t { --fs: 21px; } .dw-top .dw-note { margin-top: 2px; }
 
 /* ---- css/70_daily.css ---- */
 /* ======================================================================
@@ -5973,28 +6099,32 @@ const A2CATS = (() => {
     { id: 'backdrop', name: 'Backdrops', icon: 'fluent/framed_picture', items: mk('backdrop', BACKDROPS.map(b => ({ name: b.name, rar: b.rar, icon: 'fluent/framed_picture' }))) },
     { id: 'potion', name: 'Potions', icon: 'pk/potion', items: mk('potion', [{ name: 'Luck Potion', rar: 'rare', icon: 'pk/potion' }, { name: 'Cash Potion', rar: 'rare', icon: 'pk/potion_blue' }, { name: 'Hatch Potion', rar: 'epic', icon: 'pk/potion_purple' }]) },
     { id: 'boost', name: 'Boosts', icon: 'voxel/Clover_Tier1', items: mk('boost', [{ name: 'Server Luck x2', rar: 'rare', icon: 'voxel/Clover_Tier1' }, { name: 'Server Luck x3', rar: 'epic', icon: 'voxel/Clover_Tier2' }, { name: 'Server Luck x8', rar: 'legendary', icon: 'voxel/Clover_Tier3' }, { name: 'Income Rush x2', rar: 'rare', icon: 'pk/lightning' }, { name: 'Hatch Speed x2', rar: 'rare', icon: 'pk/skip' }]) },
-    { id: 'pass', name: 'Passes', icon: 'voxel/VIP_Crown', items: mk('pass', [{ name: 'VIP', rar: 'legendary', icon: 'voxel/VIP_Crown' }, { name: 'Egg Radar', rar: 'epic', icon: 'pk/search' }, { name: 'Auto Collect', rar: 'epic', icon: 'pk/shield' }, { name: 'Hatch Skip', rar: 'rare', icon: 'pk/skip' }]) },
-    { id: 'currency', name: 'Currency', icon: 'voxel/Shilling', items: mk('currency', [{ name: 'Shillings', rar: 'common', icon: 'voxel/Shilling' }, { name: 'Rebirth Token', rar: 'epic', icon: 'misc/rebirth' }, { name: 'Robux Voucher', rar: 'mythic', icon: 'pk/robux_flat' }]) },
+    { id: 'shillings', name: 'Shillings', icon: 'voxel/Shilling', items: mk('shillings', [{ name: 'Shillings', rar: 'common', icon: 'voxel/Shilling' }]) },
+    { id: 'upgrade', name: 'Upgrades', icon: 'misc/upgrade', items: mk('upgrade', ['Tank Tier', 'Incubator Slot', 'Satchel Size', 'Faster Hatching', 'Keeper Discount', 'Compost Bin'].map(n => ({ name: n, rar: 'common', icon: 'misc/upgrade' }))) },
   ];
 })();
 const a2cat = id => A2CATS.find(c => c.id === id);
 const a2Items = cats => cats.flatMap(c => a2cat(c).items);
 const A2UPG = ['Tank Tier', 'Incubator Slot', 'Satchel Size', 'Faster Hatching', 'Keeper Discount', 'Compost Bin'];
-const A2CMDS = [   // [name, args, description, icon, category, colour]
-  ['event', '<id> [mult] [mins]', 'Start a server event', 'pk/lightning', 'Admin Events', 'orange'], ['stopevents', '', 'Stop every running event', 'pk/close', 'Admin Events', 'red'], ['luck', '<x2|x3|x5> [mins]', 'Start Server Luck', 'voxel/Clover_Tier1', 'Admin Events', 'green'],
-  ['give cash', '<amount> [player]', 'Give Shillings', 'voxel/Shilling', 'Economy', 'gold'], ['take cash', '<amount> [player]', 'Take Shillings', 'pk/minus', 'Economy', 'red'], ['income', '<x> [player]', 'Set income multiplier', 'pk/lightning', 'Economy', 'green'], ['rebirth', '<n> [player]', 'Set rebirths', 'misc/rebirth', 'Economy', 'purple'],
-  ['give egg', '<name> [player]', 'Give an egg', 'voxel/Egg_Moss', 'Players', 'green'], ['give creature', '<name> [player]', 'Give a creature', 'voxel/Creature_StagBeetle', 'Players', 'blue'], ['heal', '[player]', 'Heal a player', 'pk/heart', 'Players', 'red'], ['respawn', '[player]', 'Respawn a player', 'pk/rotate', 'Players', 'purple'], ['players', '', 'List players in the server', 'pk/person', 'Players', 'blue'],
-  ['warn', '<player> <reason>', 'Send a warning', 'pk/warn', 'Moderation', 'gold'], ['mute', '<player> <mins>', 'Mute a player', 'pk/sound', 'Moderation', 'blue'], ['kick', '<player> [reason]', 'Kick from this server', 'pk/close', 'Moderation', 'orange'], ['ban', '<player> <duration>', 'Ban a player', 'pk/skull', 'Moderation', 'red'], ['jail', '<player>', 'Jail a player', 'pk/lock', 'Moderation', 'purple'],
-  ['tp', '<area>', 'Teleport yourself to an area', 'pk/pin', 'Teleport', 'emerald'], ['goto', '<player>', 'Go to a player', 'pk/send', 'Teleport', 'blue'], ['bring', '<player>', 'Bring a player to you', 'pk/home', 'Teleport', 'blue'],
-  ['announce', '<message>', 'Send a server banner', 'pk/megaphone', 'Server', 'orange'], ['weather', '<name>', 'Change the weather', 'pk/ev_snow', 'Server', 'blue'], ['time', '<hour 0-24>', 'Set the time of day', 'pk/ev_day', 'Server', 'gold'], ['restock', '', 'Restock the Keeper', 'pk/cart', 'Server', 'gold'], ['uptime', '', 'Show server uptime', 'pk/clock', 'Server', 'blue'],
-  ['confetti', '', 'Shoot confetti (custom)', 'pk/gift', 'Custom', 'purple'], ['hello', '[player]', 'Greeting toast (custom)', 'pk/star', 'Custom', 'gold'], ['clear', '', 'Clear the console', 'pk/trash', 'Custom', 'gray'], ['help', '', 'Show this list', 'pk/question', 'Custom', 'blue'],
+const A2CMDS = [   // [name, args, description, icon, category, colour, custom?]  (custom = game commands, false = Cmdr built-ins)
+  ['help', '[command]', 'List commands or explain one', 'pk/question', 'Built-in', 'blue', false], ['clear', '', 'Clear the console', 'pk/trash', 'Built-in', 'gray', false], ['echo', '<text>', 'Print text', 'pk/megaphone', 'Built-in', 'blue', false], ['history', '', 'Show command history', 'pk/clock', 'Built-in', 'blue', false],
+  ['hide', '', 'Hide the console', 'pk/close', 'Built-in', 'gray', false], ['alias', '<name> <command>', 'Create a shortcut', 'pk/star', 'Built-in', 'purple', false], ['bind', '<key> <command>', 'Run a command on a key', 'pk/send', 'Built-in', 'purple', false], ['unbind', '<key>', 'Remove a key binding', 'pk/minus', 'Built-in', 'gray', false],
+  ['run', '<command>', 'Run a command string', 'pk/send', 'Built-in', 'green', false], ['runlines', '<text>', 'Run many commands', 'pk/send', 'Built-in', 'green', false], ['replace', '<a> <b>', 'Replace text in a string', 'pk/rotate', 'Built-in', 'gray', false], ['math', '<a> <op> <b>', 'Calculate', 'pk/plus', 'Built-in', 'blue', false],
+  ['kill', '<player>', 'Kill a player', 'pk/skull', 'Built-in', 'red', false], ['teleport', '<from> <to>', 'Teleport a player to another', 'pk/pin', 'Built-in', 'emerald', false], ['to', '<player>', 'Teleport yourself to a player', 'pk/pin', 'Built-in', 'emerald', false], ['bring', '<player>', 'Bring a player to you', 'pk/home', 'Built-in', 'emerald', false],
+  ['event', '<id> [mult] [mins]', 'Start a server event', 'pk/lightning', 'Admin Events', 'orange', true], ['stopevents', '', 'Stop every running event', 'pk/close', 'Admin Events', 'red', true], ['luck', '<x2|x3|x5> [mins]', 'Start Server Luck', 'voxel/Clover_Tier1', 'Admin Events', 'green', true], ['income', '<x> [mins]', 'Start an income boost', 'pk/coin', 'Admin Events', 'gold', true],
+  ['hatchspeed', '<x> [mins]', 'Start a hatch speed boost', 'pk/skip', 'Admin Events', 'blue', true], ['bloom', '[mins]', 'Start Bloom Hour', 'voxel/Event_Blossom', 'Admin Events', 'red', true], ['fair', '[mins]', 'Start the Terrarium Fair', 'pk/star', 'Admin Events', 'gold', true], ['clearance', '<-20|-35|-50> [mins]', 'Keeper clearance sale', 'pk/cart', 'Admin Events', 'purple', true],
+  ['give cash', '<amount> [player]', 'Give Shillings (K M B T inf)', 'voxel/Shilling', 'Economy', 'gold', true], ['take cash', '<amount> [player]', 'Take Shillings', 'pk/minus', 'Economy', 'red', true], ['setcash', '<amount> [player]', 'Set a Shilling balance', 'pk/coin', 'Economy', 'gold', true], ['rebirth', '<n> [player]', 'Set rebirths', 'misc/rebirth', 'Economy', 'purple', true], ['upgrade', '<name> <level|max> [player]', 'Set an upgrade level', 'misc/upgrade', 'Economy', 'blue', true],
+  ['give egg', '<name> [amount] [player]', 'Give eggs', 'voxel/Egg_Moss', 'Players', 'green', true], ['give creature', '<name> [amount] [player]', 'Give a creature', 'voxel/Creature_StagBeetle', 'Players', 'blue', true], ['give plant', '<name> [player]', 'Give a plant or decor', 'voxel/Seedling', 'Players', 'emerald', true], ['give potion', '<name> [amount] [player]', 'Give potions', 'pk/potion', 'Players', 'red', true], ['give backdrop', '<name> [player]', 'Give a backdrop', 'fluent/framed_picture', 'Players', 'purple', true],
+  ['heal', '[player]', 'Heal a player', 'pk/heart', 'Players', 'red', true], ['respawn', '[player]', 'Respawn a player', 'pk/rotate', 'Players', 'purple', true], ['players', '', 'List players in the server', 'pk/person', 'Players', 'blue', true], ['speed', '<n> [player]', 'Set WalkSpeed', 'pk/lightning', 'Players', 'gold', true],
+  ['warn', '<player> <reason>', 'Send a warning', 'pk/warn', 'Moderation', 'gold', true], ['mute', '<player> <mins>', 'Mute a player', 'pk/sound', 'Moderation', 'blue', true], ['kick', '<player> [reason]', 'Kick from this server', 'pk/close', 'Moderation', 'orange', true], ['ban', '<player> <duration>', 'Ban a player', 'pk/skull', 'Moderation', 'red', true], ['jail', '<player>', 'Jail a player', 'pk/lock', 'Moderation', 'purple', true],
+  ['announce', '<message>', 'Send a server banner', 'pk/megaphone', 'Server', 'orange', true], ['weather', '<name>', 'Change the weather', 'pk/ev_snow', 'Server', 'blue', true], ['time', '<hour 0-24>', 'Set the time of day', 'pk/ev_day', 'Server', 'gold', true], ['restock', '', 'Restock the Keeper', 'pk/cart', 'Server', 'gold', true], ['uptime', '', 'Show server uptime', 'pk/clock', 'Server', 'blue', true], ['poll', '<question>', 'Open the Polls tab', 'pk/check', 'Server', 'blue', true], ['confetti', '', 'Shoot confetti', 'pk/gift', 'Custom', 'purple', true],
 ];
-const A2CMDCATS = ['All', 'Admin Events', 'Economy', 'Players', 'Moderation', 'Teleport', 'Server', 'Custom'];
+const A2CMDCATS = ['All', 'Built-in', 'Admin Events', 'Economy', 'Players', 'Moderation', 'Server', 'Custom'];
 const rcol = r => RCOL[r] || '#888';
 const rIcon = (it, px) => IMG(it.icon, `width:${px}px;height:${px}px;object-fit:contain`, 'icon');
 
 const Admin2 = {
-  tab: 'home', scope: 'global', target: 'you', t0: Date.now(), ev: {}, log: [], serverOpen: true, locked: false, st: {}, sel: {}, rewards: [{ key: 'rw0', cat: 'currency', amt: '10,000' }], rwN: 1, codes: [['TERRARIUM', [['currency', 0, '5,000']], 'Never'], ['MOSSY', [['currency', 0, '2,500']], 'Never'], ['HELLO', [['currency', 0, '1,000']], 'Never']], pk: null,
+  tab: 'home', scope: 'global', target: 'you', t0: Date.now(), ev: {}, log: [], serverOpen: true, locked: false, st: {}, sel: {}, rewards: [{ key: 'rw0', amt: '10,000' }], rwN: 1, pg: null, pollAns: ['', ''], pollQ: '', cmdHist: [], cmdI: 0, customOnly: false, cmdCat: 'All', codes: [['TERRARIUM', [['shillings', 0, '5K']], 'Never'], ['MOSSY', [['shillings', 0, '2.5K']], 'Never'], ['HELLO', [['shillings', 0, '1K']], 'Never']], pk: null,
   players: [{ id: 'you', name: '0ssxvq0YT', rank: 'Owner', c: '#7c4dff', you: true, ping: 38 }],
   me() { return this.players[0]; },
   sample() {   // test sidebar only: preview the layout with a few other players (in Roblox this is Players:GetPlayers())
@@ -6028,22 +6158,48 @@ const Admin2 = {
   itemCard(o) {   // o: title, c, icon, key, cats, give (act), qty (opts) ; icon+rarity picker, quantity chips, Give
     return this.card({ t: o.title, c: o.c, icon: o.icon, fs: 24, span: o.span, body: `${this.pickBtn(o.key, o.cats)}<div class="a2r">${this.chips('q-' + o.key, o.qty || ['x1', 'x5', 'x10', 'x25'], 0, ['#8af02a', '#3aa80f'])}${this.btn('green', 'Give', o.give || 'give:item:' + o.key, { cls: 'sm' })}</div>` });
   },
-  openPicker(key, cats) {
-    this.pk = { key, cats, cat: cats.length > 1 ? 'all' : cats[0], rar: 'all', q: '' };
-    const m = $('#p-admin2 .a2-main'); m.insertAdjacentHTML('beforeend', `<div class="a2pk" id="a2-pk"><div class="a2pk-dim" data-pkx="1"></div><div class="a2pk-win"></div></div>`); Snd.open(); this.renderPicker();
+  // ---- ITEM PICKER (B1): replaces the PAGE content (no second window). Modes: pick (choose + return), give (amount + Give / Give All), reward (amount + Add reward) ----
+  parseAmt(str, it) {   // K M B T suffixes, "inf", negatives (Shilling takes only). Upgrades: level, blank = max.
+    const raw = String(str || '').trim().toLowerCase().replace(/,/g, '');
+    if (it && it.cat === 'upgrade') { if (raw === '' || raw === 'max') return { max: true, label: 'Max' }; const n = parseInt(raw); return n >= 1 ? { n, label: 'Lv ' + n } : { err: 'Type a level (1 or more) or leave it blank for max' }; }
+    if (raw === '') return { err: 'Type an amount' };
+    if (raw === 'inf' || raw === 'infinite') return { inf: true, n: Infinity, label: '∞' };
+    const m = raw.match(/^(-?)(\d+(?:\.\d+)?)([kmbt]?)$/); if (!m) return { err: 'Use numbers with K, M, B or T (for example 2.5M)' };
+    const n = Math.round(parseFloat(m[2]) * ({ k: 1e3, m: 1e6, b: 1e9, t: 1e12 }[m[3]] || 1)); if (!n) return { err: 'Amount must be above zero' };
+    if (m[1] && !(it && it.cat === 'shillings')) return { err: 'Only Shillings can be negative (a take)' };
+    return { n: m[1] ? -n : n, label: (m[1] ? '-' : '') + fmt(n) };
   },
-  renderPicker() {
-    const P = this.pk; if (!P) return; const w = $('#a2-pk .a2pk-win'), cat = a2cat(P.cat === 'all' ? P.cats[0] : P.cat);
+  openPicker(key, cats, mode = 'pick', cat) {
+    if (this.pg) return; const pg = $('#a2-pg');
+    this.pg = { key, cats, mode, cat: cat || (cats.length > 1 ? 'all' : cats[0]), rar: 'all', q: '', sel: mode === 'pick' ? this.item(key, cats) : null, scroll: pg.scrollTop, tab: this.tab };
+    Snd.click(); this.renderPicker(true);
+  },
+  renderPicker(first) {
+    const P = this.pg; if (!P) return; const pg = $('#a2-pg'), multi = P.cats.length > 1, catId = P.cat === 'all' ? P.cats[0] : P.cat, cat = a2cat(catId);
     const items = (P.cat === 'all' ? a2Items(P.cats) : cat.items).filter(i => (P.rar === 'all' || i.rar === P.rar) && i.name.toLowerCase().includes(P.q.toLowerCase()));
-    w.innerHTML = `<div class="a2pk-h">${PK('search', 44)}${T(P.cats.length > 1 ? 'Pick an item' : 'Pick ' + cat.name.toLowerCase().replace(/s$/, ''), { fs: 40 })}${skin('red', T('X', { fs: 34 }), { btn: 1, cls: 'x', attrs: 'data-pkx="1"' })}</div>
-      <div class="a2pk-bar">${this.inp('pksearch', 'Search items', '', esc(P.q))}${T(`${items.length} item${items.length === 1 ? '' : 's'}`, { fs: 19, tf: 'muted' })}</div>
-      ${P.cats.length > 1 ? `<div class="a2pk-cats">${['all', ...P.cats].map(c => `<button class="a2rp ${P.cat === c ? 'on' : ''}" data-pkcat="${c}">${c === 'all' ? '' : IMG(a2cat(c).icon, 'width:26px;height:26px', 'icon')}${T(c === 'all' ? 'All' : a2cat(c).name, { fs: 19 })}</button>`).join('')}</div>` : ''}
+    const title = P.mode === 'reward' ? 'Add a reward' : P.mode === 'give' ? 'Give an item' : multi ? 'Pick an item' : 'Pick ' + cat.name.toLowerCase().replace(/s$/, '');
+    pg.innerHTML = `<div class="a2pgp"><div class="a2pgp-top">${skin('blue', `<i class="a2back"></i>${T('Back', { fs: 24 })}`, { btn: 1, cls: 'a2btn sm a2backbtn', attrs: 'data-pkx="1"' })}${T(title, { fs: 38 })}<span style="flex:1"></span>${this.inp('pksearch', 'Search items', '', esc(P.q))}${T(`${items.length} item${items.length === 1 ? '' : 's'}`, { fs: 19, tf: 'muted' })}</div>
+      ${multi ? `<div class="a2pk-cats">${['all', ...P.cats].map(c => `<button class="a2rp ${P.cat === c ? 'on' : ''}" data-pkcat="${c}">${c === 'all' ? '' : IMG(a2cat(c).icon, 'width:26px;height:26px', 'icon')}${T(c === 'all' ? 'All' : a2cat(c).name, { fs: 19 })}</button>`).join('')}</div>` : ''}
       <div class="a2pk-rar">${['all', ...RAR].map(r => `<button class="a2rp ${P.rar === r ? 'on' : ''}" data-pkrar="${r}" style="--rc:${r === 'all' ? '#5fd0f2' : rcol(r)}">${r === 'all' ? '' : '<i></i>'}${T(r === 'all' ? 'All rarities' : RNAME[r], { fs: 18 })}</button>`).join('')}</div>
-      <div class="a2pk-grid">${items.map(i => `<button class="a2it ${this.item(P.key, P.cats).id === i.id ? 'on' : ''}" data-pkit="${i.id}" style="--rc:${rcol(i.rar)}">${rIcon(i, 68)}${T(i.name, { fs: 19 })}${this.rchip(i.rar)}</button>`).join('') || `<div class="a2empty" style="grid-column:1/-1">${PK('search', 56)}${T('No items match', { fs: 24, tf: 'muted' })}</div>`}</div>`;
-    const inp = $('#a2-pksearch'); if (inp && this._pkfocus) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+      <div class="a2pk-grid">${items.map(i => `<button class="a2it ${P.sel && P.sel.id === i.id ? 'on' : ''}" data-pkit="${i.id}" style="--rc:${rcol(i.rar)}">${rIcon(i, 68)}${T(i.name, { fs: 19 })}${this.rchip(i.rar)}</button>`).join('') || `<div class="a2empty" style="grid-column:1/-1">${PK('search', 56)}${T('No items match', { fs: 24, tf: 'muted' })}</div>`}</div>
+      <div class="a2pgp-bar" id="a2-pgbar"></div></div>`;
+    this.renderPickBar(); const inp = $('#a2-pksearch'); if (inp && this._pkfocus) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+    if (first) { const w = $('.a2pgp', pg); w.style.animation = 'none'; void w.offsetWidth; w.style.animation = ''; }
   },
-  pickSet(id) { const P = this.pk, it = a2Items(P.cats).find(i => i.id === id); if (!it) return; this.sel[P.key] = it; Snd.buy(); this.closePicker(); const b = $(`#p-admin2 [data-pick="${P.key}"]`); if (b) { b.outerHTML = this.pickBtn(P.key, P.cats); } this.afterPick && this.afterPick(P.key); },
-  closePicker() { const e = $('#a2-pk'); if (e) e.remove(); this.pk = null; this._pkfocus = false; Snd.close(); },
+  renderPickBar() {
+    const P = this.pg, bar = $('#a2-pgbar'); if (!bar) return;
+    if (P.mode === 'pick' || !P.sel) { bar.classList.remove('on'); bar.innerHTML = `<div class="a2pgp-hint">${T(P.mode === 'pick' ? 'Click an item to choose it.' : 'Click an item, then set the amount.', { fs: 22, tf: 'muted' })}</div>`; return; }
+    const it = P.sel, up = it.cat === 'upgrade', hint = up ? 'Level (blank = max)' : it.cat === 'shillings' ? 'Amount: 5M, 2.5B, inf, -1M to take' : 'Amount: 5, 2K, 1M, inf';
+    bar.classList.add('on'); bar.innerHTML = `<span class="a2pkb static" style="--rc:${rcol(it.rar)};width:340px;flex:none"><span class="ic">${rIcon(it, 46)}</span><span class="nm">${T(it.name, { fs: 25 })}${this.rchip(it.rar)}</span></span>
+      <div class="a2fld" style="flex:1;max-width:380px"><input class="ainput" id="a2-pgamt" placeholder="${hint}" value="${esc(P.amt || '')}" spellcheck="false" autocomplete="off">${T(up ? 'Level 1 or more. Leave blank for the maximum.' : 'K M B T suffixes. "inf" for unlimited.', { fs: 15, tf: 'muted' })}</div>
+      ${P.mode === 'reward' ? this.btn('green', 'Add reward', 'pg:reward', { icon: 'plus' }) : `${this.btn('green', 'Give', 'pg:give', { icon: 'gift' })}${this.btn('gold', 'Give All', 'pg:giveall', { icon: 'person' })}`}`;
+  },
+  pickSet(id) {
+    const P = this.pg, it = a2Items(P.cats).find(i => i.id === id); if (!it) return; Snd.tick(.7);
+    if (P.mode === 'pick') { this.sel[P.key] = it; Snd.buy(); return this.closePicker(); }
+    P.sel = it; $$('#a2-pg .a2it').forEach(b => b.classList.toggle('on', b.dataset.pkit === id)); this.renderPickBar(); const i = $('#a2-pgamt'); if (i) i.focus();
+  },
+  closePicker(silent) { const P = this.pg; if (!P) return; this.pg = null; this._pkfocus = false; if (!silent) Snd.close(); this.go(P.tab, true); $('#a2-pg').scrollTop = P.scroll || 0; },
   // ---------- pages ----------
   pages: {
     home() {
@@ -6108,12 +6264,7 @@ const Admin2 = {
       return `${A.card({ t: 'Broadcast', c: 'orange', icon: 'megaphone', body: `<div class="a2r"><div class="a2scope ${A.scope === 'server' ? 'srv' : ''}" id="a2-scope"><i class="knob"></i><button class="${A.scope === 'global' ? 'on' : ''}" data-scope="global">${PK('globe', 38)}<span>${T('Global', { fs: 27 })}${T('Every server', { fs: 16, tf: 'cream' })}</span></button><button class="${A.scope === 'server' ? 'on' : ''}" data-scope="server">${PK('home', 38)}<span>${T('This Server', { fs: 27 })}${T('Only this one', { fs: 16, tf: 'cream' })}</span></button></div></div>${A.inp('msg', 'Message to every server...')}<div class="a2r">${A.lbl('Style')}${A.chips('bstyle', ['Chat banner', 'Top banner', 'Popup'], 0)}${A.btn('green', 'Send', 'send', { icon: 'send' })}</div>` })}
         ${A.heading('Recent broadcasts', '#ff8a1a')}<div class="a2log" id="a2-bc"><div class="empty">${PK('megaphone', 64)}${T('Nothing sent yet', { fs: 24, tf: 'muted' })}</div></div>`;
     },
-    polls() {
-      const A = Admin2, L = [['A', '#ff5a78'], ['B', '#47d2ff'], ['C', '#ffd54a'], ['D', '#8af02a']];
-      return `${A.card({ t: 'New poll', c: 'blue', icon: 'check', body: `${A.inp('pq', 'Question, e.g. Which event next?')}${L.map(([l, col], i) => `<div class="a2r"><span class="a2vote" style="width:auto;border:0;background:none;padding:0;height:auto"><i class="ltr" style="background:${col}">${T(l, { fs: 22 })}</i></span>${A.inp('po' + i, i < 2 ? 'Required' : 'Optional')}</div>`).join('')}
-          <div class="a2r">${A.lbl('Runs for')}${A.chips('pdur', ['1 min', '5 min', '15 min', '1 hour'], 1)}${A.btn('green', 'Start poll', 'poll:start')}</div>` })}
-        ${A.card({ t: 'Active poll', c: 'dark', icon: 'info', st: `<span id="a2-pst">${A.chip('None')}</span>`, body: `<div id="a2-poll"><div class="a2empty">${PK('check', 56)}${T('No poll is running', { fs: 24, tf: 'muted' })}</div></div>` })}`;
-    },
+    polls() { return `<div id="a2-pollbody">${Admin2.pollBody()}</div>`; },
     codes() {
       const A = Admin2;
       return `${A.card({ t: 'Create a code', c: 'purple', icon: 'codes', body: `${A.fld('Code name', 'Letters and numbers only. Players type this into Settings > Codes.', A.inp('cname', 'e.g. SPRING2026'))}
@@ -6133,9 +6284,9 @@ const Admin2 = {
     logs() { const A = Admin2; return `<div class="a2r">${A.seg('lf', ['All', 'Joins', 'Actions', 'Moderation', 'Economy'], 0)}${A.btn('dark', 'Clear', 'log:clear', { cls: 'sm' })}</div><div class="a2log" id="a2-logs" style="min-height:420px">${A.logRows(60)}</div>`; },
     cmdr() {
       const A = Admin2;
-      return `<div class="a2cm"><div class="a2cmd-bar">${T('>', { fs: 38, tf: 'green' })}<input id="a2-cmd" placeholder="Type a command, or pick one below" spellcheck="false" autocomplete="off">${A.btn('green', 'Run', 'cmd:run', { cls: 'sm' })}</div>
-        <div class="a2r wrap" id="a2-cmdcats">${A2CMDCATS.map((c, i) => `<button class="a2rp ${i === 0 ? 'on' : ''}" data-cmdcat="${c}">${T(c, { fs: 19 })}</button>`).join('')}</div>
-        <div class="a2cmd-list" id="a2-cmdlist">${A.cmdRows('', 'All')}</div><div class="a2term" id="a2-term"><div class="dim">CMDR · Beta Admin Console. Type a command or click one above.</div>${A.termHist || ''}</div></div>`;
+      return `<div class="a2cm"><div class="a2cmd-wrap"><div class="a2cmd-bar">${T('>', { fs: 38, tf: 'green' })}<input id="a2-cmd" placeholder="Type a command (Tab completes, arrows = history)" spellcheck="false" autocomplete="off">${A.btn('green', 'Run', 'cmd:run', { cls: 'sm' })}</div><div class="a2sug" id="a2-sug"></div></div>
+        <div class="a2r"><div class="a2r wrap" id="a2-cmdcats" style="flex:1">${A2CMDCATS.map(c => `<button class="a2rp ${c === A.cmdCat ? 'on' : ''}" data-cmdcat="${c}">${T(c, { fs: 19 })}</button>`).join('')}</div><div class="a2swr" style="min-height:48px;padding:0 10px">${T('Custom only', { fs: 21 })}${A.sw('customonly', A.customOnly)}</div></div>
+        <div class="a2cm-body"><div class="a2term" id="a2-term"><div class="dim">CMDR · ${A2CMDS.length} commands (${A2CMDS.filter(c => !c[6]).length} built-in, ${A2CMDS.filter(c => c[6]).length} custom). Type "help".</div>${A.termHist || ''}</div><div class="a2cmd-list" id="a2-cmdlist">${A.cmdRows('', A.cmdCat)}</div></div></div>`;
     },
     dev() {
       const A = Admin2, tool = (c, ic, t, d, act, bl) => `<div class="a2dev ${c}"><div class="hd"><div class="ico">${ic.includes('/') ? IMG(ic, '', 'icon') : PK(ic, 44)}</div><div style="min-width:0">${T(t, { fs: 26 })}${T(d, { fs: 17, tf: 'muted' })}</div></div>${A.btn(c, bl, act, { cls: 'sm', fs: 21 })}</div>`;
@@ -6164,12 +6315,48 @@ const Admin2 = {
     const TG = { join: ['JOIN', 'g'], server: ['SERVER', 'w'], event: ['EVENT', 'o'], mod: ['MODERATION', 'r'], eco: ['ECONOMY', 'b'], give: ['GIVE', 'p'], tp: ['TELEPORT', 'b'], msg: ['BROADCAST', 'o'], admin: ['ADMIN', 'p'] };
     return L.map(r => `<div class="a2lr" data-k="${r.k}"><div class="tm">${T(r.t, { fs: 17, tf: 'muted' })}</div><div class="tg">${this.chip(TG[r.k][0], TG[r.k][1])}</div>${T(r.m, { fs: 21, tf: 'cream' })}</div>`).join('');
   },
-  rwRows() { return this.rewards.map((r, i) => `<div class="a2rw" data-rw="${r.key}">${this.pickBtn(r.key, A2CATS.map(c => c.id))}<input class="ainput" data-rwamt="${r.key}" placeholder="Amount" value="${r.amt}" inputmode="numeric">${this.rewards.length > 1 ? skin('red', T('X', { fs: 26 }), { btn: 1, cls: 'a2btn sm', attrs: `data-a2="code:delrw:${r.key}" style="min-width:56px;width:56px"` }) : ''}</div>`).join(''); },
+  rwRows() { return this.rewards.map((r, i) => `<div class="a2rw" data-rw="${r.key}">${this.pickBtn(r.key, A2CATS.map(c => c.id))}<input class="ainput" data-rwamt="${r.key}" placeholder="Amount (5M, inf)" value="${esc(r.amt)}" spellcheck="false">${this.rewards.length > 1 ? skin('red', T('X', { fs: 26 }), { btn: 1, cls: 'a2btn sm', attrs: `data-a2="code:delrw:${r.key}" style="min-width:56px;width:56px"` }) : ''}</div>`).join(''); },
   codeRow(n, rws, exp, uses = '0 / ∞') { return `<div class="a2code" data-code="${n}">${T(n, { fs: 28, cls: 'nm', tf: 'gold' })}<div class="rws">${rws.map(([cat, idx, amt]) => { const it = a2cat(cat).items[idx]; return `<span class="a2rwc" style="--rc:${rcol(it.rar)}">${rIcon(it, 28)}${T(amt + ' ' + it.name, { fs: 17 })}</span>`; }).join('')}</div><div style="text-align:right;flex:none">${T('Used ' + uses, { fs: 17, tf: 'muted' })}<br>${T('Expires: ' + exp, { fs: 17, tf: 'muted' })}</div>${this.btn('red', 'Delete', 'code:del:' + n, { cls: 'sm' })}</div>`; },
-  cmdRows(q, cat) {
-    q = q.toLowerCase().replace(/^\//, ''); const L = A2CMDS.filter(c => (cat === 'All' || c[4] === cat) && (!q || (c[0] + ' ' + c[2]).toLowerCase().includes(q.split(' ')[0]) || c[0].startsWith(q.split(' ')[0])));
-    return L.map(c => `<button class="a2cmd" data-cmdrow="${c[0]}"><span class="ci skin ${c[5]}" style="border-radius:10px">${IMG(c[3], '', 'icon')}</span><span class="nm">${T('/' + c[0], { fs: 26 })}${c[1] ? T(c[1], { fs: 17, tf: 'muted' }) : ''}</span><span class="ds">${T(c[2], { fs: 21, tf: 'cream' })}</span>${this.chip(c[4], 'b')}</button>`).join('') || `<div class="a2empty">${PK('search', 56)}${T('No command matches', { fs: 24, tf: 'muted' })}</div>`;
+  cmdList(q, cat) {
+    q = (q || '').toLowerCase().replace(/^\//, '').trim(); const first = q.split(' ')[0];
+    return A2CMDS.filter(c => (!this.customOnly || c[6]) && (cat === 'All' || c[4] === cat) && (!q || c[0].startsWith(q) || c[0].split(' ')[0].startsWith(first) || c[2].toLowerCase().includes(first)));
   },
+  cmdRows(q, cat) {
+    const L = this.cmdList(q, cat);
+    return L.map(c => `<button class="a2cmd" data-cmdrow="${c[0]}"><span class="ci skin ${c[5]}" style="border-radius:10px">${IMG(c[3], '', 'icon')}</span><span class="nm">${T('/' + c[0], { fs: 24 })}${c[1] ? T(c[1], { fs: 16, tf: 'muted' }) : ''}</span><span class="ds">${T(c[2], { fs: 19, tf: 'cream' })}</span>${this.chip(c[6] ? 'Custom' : 'Built-in', c[6] ? 'p' : 'w')}</button>`).join('') || `<div class="a2empty">${PK('search', 56)}${T('No command matches', { fs: 24, tf: 'muted' })}</div>`;
+  },
+  sugRows(q) {   // suggestions under the input while typing (max 6, first one is what Tab completes)
+    q = (q || '').trim(); if (!q) return ''; const L = this.cmdList(q, 'All').slice(0, 6); if (!L.length) return `<div class="a2sug-in"><div class="a2sug-none">${PK('warn', 26)}${T(`No command starts with "${q.split(' ')[0]}"`, { fs: 20, tf: 'red' })}</div></div>`;
+    return `<div class="a2sug-in">${L.map((c, i) => `<button class="a2sg ${i === 0 ? 'first' : ''}" data-sug="${c[0]}"><span class="ci skin ${c[5]}">${IMG(c[3], '', 'icon')}</span>${T('/' + c[0], { fs: 22 })}${c[1] ? T(c[1], { fs: 16, tf: 'muted' }) : ''}<span style="flex:1"></span>${T(c[2], { fs: 17, tf: 'cream' })}${i === 0 ? `<span class="a2tab-hint">${T('Tab', { fs: 15, tf: 'ink' })}</span>` : ''}</button>`).join('')}<div class="a2sug-ft">${T('Tab completes · ↑ ↓ history · Enter runs', { fs: 15, tf: 'muted' })}</div></div>`;
+  },
+  cmdKey(e) {
+    const i = e.target, A = this;
+    if (e.key === 'Enter') { e.preventDefault(); A.run(i.value); }
+    else if (e.key === 'Tab') { e.preventDefault(); const L = A.cmdList(i.value, 'All'); if (L.length) { i.value = L[0][0] + ' '; $('#a2-sug').innerHTML = A.sugRows(i.value); $('#a2-cmdlist').innerHTML = A.cmdRows(i.value, A.cmdCat); } }
+    else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); const h = A.cmdHist; if (!h.length) return; A.cmdI = clamp(A.cmdI + (e.key === 'ArrowUp' ? -1 : 1), 0, h.length); i.value = h[A.cmdI] || ''; $('#a2-sug').innerHTML = A.sugRows(i.value); }
+    else if (e.key === 'Escape') { $('#a2-sug').innerHTML = ''; }
+  },
+  // ---- Polls tab (B2) ----
+  pollBody() {
+    const A = this, P = Poll.cur;
+    if (P) {
+      const tot = Math.max(1, Poll.total()), left = Math.max(0, Math.ceil((P.endsAt - Date.now()) / 1000));
+      return `${A.card({ t: 'Poll running', c: 'green', icon: 'check', st: `<span id="a2-pst">${A.chip('LIVE', 'g')}</span>`, body: `<div class="a2r">${T(P.q, { fs: 32 })}<span style="margin-left:auto" class="a2chip b">${T('ends in ' + A.fmtT(P.endsAt - Date.now()), { fs: 18 })}</span></div>
+        <div class="a2form" id="a2-pollres">${P.answers.map((a, i) => { const v = P.votes[i], pct = Math.round(v / tot * 100); return `<div class="a2vote" style="--c:${POLL_COL[i]};--w:${pct}%"><i class="vbar"></i><i class="ltr" style="background:${POLL_COL[i]}">${T('ABCDEF'[i], { fs: 22 })}</i>${T(a, { fs: 26 })}<span style="margin-left:auto">${T(fmt(v) + ' votes', { fs: 22 })} ${T(pct + '%', { fs: 18, tf: 'muted' })}</span></div>`; }).join('')}</div>
+        <div class="a2r">${PK('globe', 30)}${T('Votes are combined across all servers.', { fs: 19, tf: 'cream' })}<span style="margin-left:auto"></span>${A.chip(fmt(Poll.total()) + ' total', 'o')}${A.btn('red', 'End Poll', 'poll:end', { icon: 'close', fs: 24 })}</div>` })}${A.lastPoll()}`;
+    }
+    const L = POLL_COL;
+    return `${A.card({ t: 'New poll', c: 'blue', icon: 'check', body: `${A.fld('Question', 'Shown to every player in every server.', A.inp('pq', 'e.g. Which event should we run next?', '', esc(A.pollQ)))}
+      <div class="a2fld">${T('Answers (2 to 6)', { fs: 21, tf: 'cream' })}<div id="a2-pans" style="display:flex;flex-direction:column;gap:8px">${A.pollAnsRows()}</div>${A.btn('blue', 'Add answer', 'poll:addans', { icon: 'plus', cls: 'sm', fs: 21 })}</div>
+      <div class="a2fld">${T('Duration', { fs: 21, tf: 'cream' })}<div class="a2r">${A.chips('pdur', ['1 min', '5 min', '15 min', '1 hour'], 1)}<span class="a2or">${T('or', { fs: 18, tf: 'muted' })}</span><input class="ainput" id="a2-pcustom" placeholder="Custom minutes" inputmode="numeric" style="width:190px;flex:none"></div></div>${A.btn('green', 'Start poll', 'poll:start', { icon: 'check', fs: 28 })}` })}${A.lastPoll()}`;
+  },
+  pollAnsRows() { const L = POLL_COL; return this.pollAns.map((a, i) => `<div class="a2r"><i class="ltr" style="background:${L[i]};width:38px;height:38px;border-radius:50%;border:3px solid var(--ink);display:flex;align-items:center;justify-content:center;flex:none">${T('ABCDEF'[i], { fs: 22 })}</i><input class="ainput" data-pans="${i}" placeholder="${i < 2 ? 'Required' : 'Optional'}" value="${esc(a)}" maxlength="40" spellcheck="false" autocomplete="off">${this.pollAns.length > 2 ? skin('red', T('X', { fs: 24 }), { btn: 1, cls: 'a2btn sm', attrs: `data-a2="poll:delans:${i}" style="min-width:52px;width:52px"` }) : ''}</div>`).join(''); },
+  lastPoll() {
+    const L = Poll.last; if (!L || Poll.cur) return ''; const tot = Math.max(1, L.votes.reduce((a, b) => a + b, 0)), w = L.votes.indexOf(Math.max(...L.votes));
+    return this.heading('Last results', '#c26bff') + this.card({ t: 'Poll ended', c: 'dark', icon: 'info', st: this.chip(fmt(tot) + ' votes', 'o'), body: `${T(L.q, { fs: 28 })}<div class="a2form">${L.answers.map((a, i) => { const v = L.votes[i], pct = Math.round(v / tot * 100); return `<div class="a2vote ${i === w ? 'win' : ''}" style="--c:${POLL_COL[i]};--w:${pct}%"><i class="vbar"></i><i class="ltr" style="background:${POLL_COL[i]}">${T('ABCDEF'[i], { fs: 22 })}</i>${T(a, { fs: 24 })}${i === w ? PK('crown', 30) : ''}<span style="margin-left:auto">${T(fmt(v) + ' · ' + pct + '%', { fs: 21 })}</span></div>`; }).join('')}</div>` });
+  },
+  refreshPoll() { if (this.tab !== 'polls' || this.pg) return; const b = $('#a2-pollbody'); if (!b) return; const live = !!Poll.cur, was = b.dataset.live === '1'; if (live === was && live) { const P = Poll.cur, tot = Math.max(1, Poll.total()); $$('#a2-pollres .a2vote', b).forEach((n, i) => { const pct = Math.round(P.votes[i] / tot * 100); n.style.setProperty('--w', pct + '%'); const sp = n.querySelector('span:last-child'); if (sp) sp.innerHTML = T(fmt(P.votes[i]) + ' votes', { fs: 22 }) + ' ' + T(pct + '%', { fs: 18, tf: 'muted' }); }); const c = $('.a2chip.b .t', b); if (c) setT(c, 'ends in ' + this.fmtT(P.endsAt - Date.now())); return; } const keep = $('#a2-pg').scrollTop; b.innerHTML = this.pollBody(); b.dataset.live = live ? '1' : '0'; $('#a2-pg').scrollTop = keep; },
+  snapshotCode() { return { name: ($('#a2-cname') || {}).value || '', uses: ($('#a2-cuses') || {}).value || '', days: ($('#a2-cdays') || {}).value || '' }; },
   playerRows() {
     const q = ($('#a2-pfind')?.value || '').toLowerCase(), L = this.players.filter(p => p.name.toLowerCase().includes(q));
     return L.map(p => `<button class="a2prow ${p.id === this.target ? 'on' : ''}" data-pid="${p.id}">${avatar(p, 50)}<span class="nm">${T(p.name, { fs: 24 })}${T(p.rank + (p.you ? ' · you' : ''), { fs: 17, tf: p.id === this.target ? 'white' : 'muted' })}</span>${this.chip(p.ping + ' ms', 'g')}</button>`).join('') || `<div class="a2empty">${PK('search', 56)}${T('No players found', { fs: 24, tf: 'muted' })}</div>`;
@@ -6180,7 +6367,7 @@ const Admin2 = {
     const ic = (t, c, icon, key, cats, o = {}) => A.itemCard({ title: t, c, icon, key, cats, ...o });
     const body = [
       `<div class="a2tiles">${tiles.map(([i, l, v]) => `<div class="a2tile">${i.includes('/') ? IMG(i, 'width:52px;height:52px', 'icon') : PK(i, 52)}<div>${T(l, { fs: 17, tf: 'muted' })}<div>${T(v, { fs: 32 })}</div></div></div>`).join('')}</div><div class="a2r even">${A.btn('blue', 'Go to', 'tp:to', { icon: 'pin' })}${A.btn('blue', 'Bring', 'tp:bring', { icon: 'home' })}${A.btn('green', 'Heal', 'pl:heal', { icon: 'heart' })}${A.btn('purple', 'Respawn', 'pl:respawn', { icon: 'rotate' })}</div>`,
-      `<div class="a2g">${A.card({ t: 'Shillings', c: 'gold', fs: 24, icon: 'voxel/Shilling', body: `${A.chips('amt', ['1K', '10K', '100K', '1M'], 1, ['#ffd54a', '#ff9000'])}<div class="a2r">${A.inp('amt', 'Custom')}${A.btn('green', 'Give', 'give:cash', { cls: 'sm' })}</div>` })}${ic('Any item', 'red', 'gift', 'p-all', A2CATS.map(c => c.id))}${ic('Creature', 'blue', 'voxel/Creature_StagBeetle', 'p-creature', ['creature'])}${ic('Egg', 'green', 'voxel/Egg_Moss', 'p-egg', ['egg'])}${ic('Plant or decor', 'emerald', 'voxel/Seedling', 'p-plant', ['plant', 'decor', 'layer'])}${ic('Backdrop', 'purple', 'fluent/framed_picture', 'p-bd', ['backdrop'])}</div>`,
+      `${A.card({ t: 'Give an item', c: 'red', icon: 'gift', fs: 26, body: `${T('Opens the item chooser: creatures, eggs, plants, decor, substrate, backdrops, potions, boosts, Shillings and upgrades.', { fs: 18, tf: 'muted' })}${A.btn('red', 'Choose an item', 'pg:open:all', { icon: 'search', fs: 26 })}` })}${A.heading('Or jump straight to a category', '#ff5a78')}<div class="a2cl">${A2CATS.map(c => `<button class="a2cat" data-a2="pg:open:${c.id}">${IMG(c.icon, 'width:64px;height:64px', 'icon')}${T(c.name, { fs: 22 })}${T(c.items.length + (c.items.length === 1 ? ' item' : ' items'), { fs: 15, tf: 'muted' })}</button>`).join('')}</div>`,
       `<div class="a2r">${A.lbl('Duration')}${A.chips('efd', ['30 sec', '2 min', '10 min', 'Until leave'], 1)}${A.btn('red', 'Clear all', 'fx:clear', { cls: 'sm' })}</div><div class="a2g" style="--cols:3">${A2EFX.slice(0, 9).map(([id, i, n]) => skin('purple', `${IMG(i, 'width:36px;height:36px', 'icon')}${T(n, { fs: 21 })}`, { btn: 1, cls: 'a2btn', attrs: `data-a2="fx:${id}" style="min-width:0"` })).join('')}</div>`,
       A.modPanel(),
       `<div class="a2g">${A.card({ t: 'Move', c: 'emerald', icon: 'person', fs: 24, body: A.tpBtns() })}${A.card({ t: 'Send to an area', c: 'blue', icon: 'pin', fs: 24, body: A.areaBtns() })}</div>`,
@@ -6197,8 +6384,8 @@ const Admin2 = {
       n.addEventListener('click', e => {
         if (e.target.closest('[data-pkx]')) return A.closePicker();
         const pi = e.target.closest('[data-pkit]'); if (pi) return A.pickSet(pi.dataset.pkit);
-        const pc = e.target.closest('[data-pkcat]'); if (pc) { A.pk.cat = pc.dataset.pkcat; Snd.tick(.6); if (A.pk.cat === 'all') A.pk.cat = 'all'; return A.renderPicker(); }
-        const pr = e.target.closest('[data-pkrar]'); if (pr) { A.pk.rar = pr.dataset.pkrar; Snd.tick(.6); return A.renderPicker(); }
+        const pc = e.target.closest('[data-pkcat]'); if (pc) { A.pg.cat = pc.dataset.pkcat; Snd.tick(.6); return A.renderPicker(); }
+        const pr = e.target.closest('[data-pkrar]'); if (pr) { A.pg.rar = pr.dataset.pkrar; Snd.tick(.6); return A.renderPicker(); }
         const pb = e.target.closest('[data-pick]'); if (pb) return A.openPicker(pb.dataset.pick, pb.dataset.cats.split(','));
         const tab = e.target.closest('[data-tab]'); if (tab) return A.go(tab.dataset.tab);
         const st = e.target.closest('.a2step button'); if (st) return A.stepClick(st);
@@ -6209,6 +6396,7 @@ const Admin2 = {
         const sw = e.target.closest('[data-tg]'); if (sw) { sw.classList.toggle('on'); Snd.tick(.7); A.toggle(sw.dataset.tg, sw.classList.contains('on')); return; }
         const sc = e.target.closest('[data-scope]'); if (sc) return A.setScope(sc.dataset.scope);
         const pr2 = e.target.closest('[data-pid]'); if (pr2) { A.target = pr2.dataset.pid; Snd.tick(.7); $$('#a2-plist .a2prow').forEach(r => r.classList.toggle('on', r.dataset.pid === A.target)); $('#a2-pdet').innerHTML = A.playerDetail(); return; }
+        const sgn = e.target.closest('[data-sug]'); if (sgn) { const i = $('#a2-cmd'); i.value = sgn.dataset.sug + ' '; i.focus(); $('#a2-sug').innerHTML = A.sugRows(i.value); $('#a2-cmdlist').innerHTML = A.cmdRows(i.value, A.cmdCat); Snd.tick(.7); return; }
         const cc = e.target.closest('[data-cmdcat]'); if (cc) { Snd.tick(.6); $$('#a2-cmdcats .a2rp').forEach(b => b.classList.toggle('on', b === cc)); A.cmdCat = cc.dataset.cmdcat; $('#a2-cmdlist').innerHTML = A.cmdRows($('#a2-cmd').value, A.cmdCat); return; }
         const cr = e.target.closest('[data-cmdrow]'); if (cr) { const i = $('#a2-cmd'); i.value = cr.dataset.cmdrow + ' '; i.focus(); Snd.tick(.7); $('#a2-cmdlist').innerHTML = A.cmdRows(i.value, A.cmdCat || 'All'); return; }
         const a = e.target.closest('[data-a2]'); if (a) A.act(a.dataset.a2, a);
@@ -6216,19 +6404,19 @@ const Admin2 = {
       n.addEventListener('input', e => {
         const id = e.target.id;
         if (id === 'a2-pfind') $('#a2-plist').innerHTML = A.playerRows();
-        if (id === 'a2-pksearch') { A.pk.q = e.target.value; A._pkfocus = true; A.renderPicker(); }
-        if (['a2-amt', 'a2-eco-amt', 'a2-cuses', 'a2-eco-reb', 'a2-cdays'].includes(id) || e.target.dataset.rwamt) { const v = e.target.value.replace(/[^\d]/g, ''); e.target.value = v ? Number(v).toLocaleString('en-US') : ''; if (e.target.dataset.rwamt) A.rewards.find(r => r.key === e.target.dataset.rwamt).amt = e.target.value; if (id === 'a2-amt') $$('#a2-pg [data-chips="amt"] .a2cp').forEach(b => b.classList.remove('on')); if (id === 'a2-eco-amt') $$('#a2-pg [data-chips="eamt"] .a2cp').forEach(b => b.classList.remove('on')); if (id === 'a2-cuses') $$('#a2-pg [data-chips="cusesp"] .a2cp').forEach(b => b.classList.toggle('on', b.dataset.lb === e.target.value || (!e.target.value && b.dataset.lb === 'Unlimited'))); if (id === 'a2-cdays' && v) $$('#a2-pg [data-chips="cexp"] .a2cp').forEach(b => b.classList.remove('on')); }
+        if (id === 'a2-pksearch') { A.pg.q = e.target.value; A._pkfocus = true; A.renderPicker(); } if (id === 'a2-pgamt') A.pg.amt = e.target.value; if (e.target.dataset.pans !== undefined) A.pollAns[+e.target.dataset.pans] = e.target.value; if (id === 'a2-pq') A.pollQ = e.target.value; if (id === 'a2-pcustom') { const v = e.target.value.replace(/[^\d]/g, ''); e.target.value = v; if (v) $$('#a2-pg [data-chips="pdur"] .a2cp').forEach(b => b.classList.remove('on')); }
+        if (e.target.dataset.rwamt) A.rewards.find(r => r.key === e.target.dataset.rwamt).amt = e.target.value; if (['a2-amt', 'a2-eco-amt', 'a2-cuses', 'a2-eco-reb', 'a2-cdays'].includes(id)) { const v = e.target.value.replace(/[^\d]/g, ''); e.target.value = v ? Number(v).toLocaleString('en-US') : ''; if (id === 'a2-amt') $$('#a2-pg [data-chips="amt"] .a2cp').forEach(b => b.classList.remove('on')); if (id === 'a2-eco-amt') $$('#a2-pg [data-chips="eamt"] .a2cp').forEach(b => b.classList.remove('on')); if (id === 'a2-cuses') $$('#a2-pg [data-chips="cusesp"] .a2cp').forEach(b => b.classList.toggle('on', b.dataset.lb === e.target.value || (!e.target.value && b.dataset.lb === 'Unlimited'))); if (id === 'a2-cdays' && v) $$('#a2-pg [data-chips="cexp"] .a2cp').forEach(b => b.classList.remove('on')); }
         if (id === 'a2-cname') e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
         if (id === 'a2-tod') { const h = +e.target.value; setT($('#a2-todv .t'), String(h % 24).padStart(2, '0') + ':00'); }
-        if (id === 'a2-cmd') $('#a2-cmdlist').innerHTML = A.cmdRows(e.target.value, A.cmdCat || 'All');
+        if (id === 'a2-cmd') { A.cmdI = A.cmdHist.length; $('#a2-sug').innerHTML = A.sugRows(e.target.value); $('#a2-cmdlist').innerHTML = A.cmdRows(e.target.value, A.cmdCat || 'All'); }
       });
-      n.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'a2-cmd') A.run($('#a2-cmd').value); if (e.key === 'Enter' && e.target.id === 'a2-msg') A.act('send', n.querySelector('[data-a2="send"]')); if (e.key === 'Escape' && A.pk) { e.stopPropagation(); A.closePicker(); } }, true);
+      n.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'a2-msg') A.act('send', n.querySelector('[data-a2="send"]')); if (e.key === 'Escape' && A.pg) { e.stopPropagation(); A.closePicker(); } if (e.target.id === 'a2-cmd') A.cmdKey(e); if (e.key === 'Enter' && e.target.id === 'a2-pgamt') A.act('pg:' + (A.pg.mode === 'reward' ? 'reward' : 'give'), $('#a2-pgbar .a2btn')); }, true);
     },
     onOpen() { Admin2.go(Admin2.tab, true); Admin2.tick = setInterval(() => Admin2.live(), 1000); $('#btn-admin')?.classList.add('sel'); },
-    onClose() { clearInterval(Admin2.tick); Admin2.closePicker && Admin2.pk && Admin2.closePicker(); $('#btn-admin')?.classList.remove('sel'); },
+    onClose() { clearInterval(Admin2.tick); Admin2.pg = null; $('#btn-admin')?.classList.remove('sel'); },
   },
   go(id, force) {
-    if (id === this.tab && !force) return; this.tab = id; Snd.click(); if (this.pk) this.closePicker();
+    if (id === this.tab && !force) return; this.tab = id; Snd.click(); this.pg = null;
     $$('#p-admin2 .a2tab').forEach(t => { const on = t.dataset.tab === id; t.classList.toggle('on', on); t.classList.toggle('dark', !on); if (on) t.classList.add(t.dataset.ac); else t.classList.remove(t.dataset.ac); });
     const def = A2TABS.find(t => t[0] === id), pg = $('#a2-pg'); pg.innerHTML = this.pages[id](); pg.scrollTop = 0; pg.style.animation = 'none'; void pg.offsetWidth; pg.style.animation = '';
     const tt = $('#p-admin2 .ttl .t'); if (tt) setT(tt, 'ADMIN PANEL - ' + def[1].toUpperCase());
@@ -6258,6 +6446,7 @@ const Admin2 = {
     if (id === 'open') { this.serverOpen = on; this.addLog('server', on ? 'Server opened' : 'Server closed'); const h = $('#a2-hero'); if (h) { h.classList.toggle('closed', !on); setT($('#a2-svt .t'), on ? 'OPEN' : 'CLOSED'); } this.say(on ? 'Server opened' : 'Server closed', 'pk/globe'); }
     if (id === 'lock') { this.locked = on; this.addLog('server', on ? 'Server locked (admins only)' : 'Server unlocked'); this.say(on ? 'Admins only' : 'Server unlocked', 'pk/lock'); }
     if (id === 'slow') S.speed = on ? .5 : 1;
+    if (id === 'customonly') { this.customOnly = on; const i = $('#a2-cmd'); $('#a2-cmdlist').innerHTML = this.cmdRows(i ? i.value : '', this.cmdCat); if (i) $('#a2-sug').innerHTML = this.sugRows(i.value); }
   },
   confirm(btn, run) {
     if (!btn.classList.contains('sure')) return run();
@@ -6310,13 +6499,33 @@ const Admin2 = {
     if (k === 'area') { pop(); this.addLog('tp', `Sent ${pn} to ${AREAS[v].name}`); if (p?.you) { Panels.close(true); return Teleport.go(v); } return this.say(`Sent ${pn} to ${AREAS[v].name}`, AREAS[v].icon); }
     if (k === 'send') { if (!this.need('msg')) return; const i = $('#a2-msg'), msg = i.value.trim(); i.value = ''; const g = this.scope === 'global'; pop(); Snd.buy(); this.addLog('msg', msg);
       Notify.chat({ name: this.me().name, msg, scope: g ? 'global' : 'server' }); const b = $('#a2-bc'); if (b) { if (b.querySelector('.empty')) b.innerHTML = ''; b.insertAdjacentHTML('afterbegin', `<div class="a2lr"><div class="tm">${T(this.now(), { fs: 17, tf: 'muted' })}</div><div class="tg">${this.chip(g ? 'GLOBAL' : 'SERVER', g ? 'p' : 'g')}</div>${T(msg, { fs: 21, tf: 'cream' })}</div>`); } return; }
-    if (k === 'poll') { if (!this.need('pq') || !this.need('po0') || !this.need('po1')) return; const q = $('#a2-pq').value, opts = [0, 1, 2, 3].map(i => $('#a2-po' + i).value.trim()).filter(Boolean), L = [['A', '#ff5a78'], ['B', '#47d2ff'], ['C', '#ffd54a'], ['D', '#8af02a']];
-      $('#a2-poll').innerHTML = `${T(q, { fs: 30 })}<div class="a2form" style="margin-top:10px">${opts.map((o, i) => `<div class="a2vote"><i class="ltr" style="background:${L[i][1]}">${T(L[i][0], { fs: 22 })}</i>${T(o, { fs: 24, tf: 'cream' })}<span style="margin-left:auto">${T('0 votes', { fs: 20, tf: 'muted' })}</span></div>`).join('')}</div>`; $('#a2-pst').innerHTML = this.chip('LIVE', 'g'); return done('Poll started: ' + q, 'admin', 'pk/check'); }
+    if (k === 'poll') {
+      if (v === 'addans') { if (this.pollAns.length >= 6) return err('Six answers is the maximum'); this.pollAns.push(''); $('#a2-pans').innerHTML = this.pollAnsRows(); return Snd.tick(.7); }
+      if (v === 'delans') { this.pollAns.splice(+w, 1); $('#a2-pans').innerHTML = this.pollAnsRows(); return Snd.close(); }
+      if (v === 'end') { if (!Poll.cur) return; Poll.end(); this.refreshPoll(); return done('Poll ended', 'admin', 'pk/check'); }
+      if (v === 'start') {
+        if (!this.need('pq')) return; const q = $('#a2-pq').value.trim(), ans = this.pollAns.map(x => x.trim()).filter(Boolean);
+        if (ans.length < 2) { Snd.error(); $$('#a2-pans .ainput').slice(0, 2).forEach(i => { if (!i.value.trim()) { i.classList.remove('shake'); void i.offsetWidth; i.classList.add('shake'); } }); return err('Type at least two answers'); }
+        const cu = parseInt(($('#a2-pcustom') || {}).value || ''), pre = this.val('pdur'), mins = cu || (pre === '1 hour' ? 60 : parseInt(pre) || 5); if (!mins || mins > 1440) return err('Duration must be 1 to 1440 minutes');
+        Poll.start({ q, answers: ans, minutes: mins }); this.pollAns = ['', '']; this.pollQ = ''; this.refreshPoll(); return done(`Poll started: ${q} (${mins} min)`, 'admin', 'pk/check');
+      }
+    }
+    if (k === 'pg') {
+      if (v === 'open') return this.openPicker('pgive', A2CATS.map(c => c.id), 'give', w === 'all' ? undefined : w);
+      const P = this.pg; if (!P || !P.sel) return err('Pick an item first');
+      const r = this.parseAmt($('#a2-pgamt') ? $('#a2-pgamt').value : P.amt, P.sel); if (r.err) { const i = $('#a2-pgamt'); if (i) { i.classList.remove('shake'); void i.offsetWidth; i.classList.add('shake'); i.focus(); } return err(r.err); }
+      const it = P.sel, what = r.max ? `${it.name} (max)` : it.cat === 'upgrade' ? `${it.name} Lv ${r.n}` : `${r.label} ${it.name}`;
+      if (v === 'reward') { const key = 'rw' + this.rwN++; this.sel[key] = it; this.rewards.push({ key, amt: String($('#a2-pgamt').value || '').trim() }); Snd.buy(); const d = this.codeDraft; this.closePicker(true); if (d) { $('#a2-cname').value = d.name; $('#a2-cuses').value = d.uses; $('#a2-cdays').value = d.days; this.codeDraft = null; } return this.say('Reward added: ' + what, it.icon); }
+      const all = v === 'giveall', who = all ? `everyone (${this.players.length})` : pn;
+      if (!all && it.cat === 'egg' && p && p.you) { const eg = EGGS.find(e => e.name === it.name); if (eg && r.n > 0 && isFinite(r.n)) { G.eggs[eg.id] = (G.eggs[eg.id] || 0) + Math.min(r.n, 30); HUD.setEggs(eggCount()); } }
+      if (it.cat === 'shillings' && (all || (p && p.you)) && isFinite(r.n) && r.n > 0) Cash.add(r.n);
+      Snd.buy(); const msg = `${r.n < 0 ? 'Took' : 'Gave'} ${what.replace('-', '')} ${r.n < 0 ? 'from' : 'to'} ${who}`; this.addLog(it.cat === 'shillings' ? 'eco' : 'give', msg); return Notify.toast({ kind: r.n < 0 ? 'tank' : 'gift', title: msg, sub: RNAME[it.rar] + ' · Admin Panel', icon: it.icon, key: 'a2g' + msg });
+    }
     if (k === 'code') {
-      if (v === 'addrw') { this.rewards.push({ key: 'rw' + this.rwN++, cat: 'currency', amt: '' }); $('#a2-rw').innerHTML = this.rwRows(); return Snd.tick(.7); }
+      if (v === 'addrw') { this.codeDraft = this.snapshotCode(); return this.openPicker('rwnew', A2CATS.map(c => c.id), 'reward'); }
       if (v === 'delrw') { this.rewards = this.rewards.filter(r => r.key !== w); $('#a2-rw').innerHTML = this.rwRows(); return Snd.close(); }
-      if (v === 'new') { if (!this.need('cname')) return; const rws = this.rewards.map(r => ({ it: this.item(r.key, A2CATS.map(c => c.id)), amt: r.amt })); if (rws.some(r => !r.amt || !Number(String(r.amt).replace(/,/g, '')))) return err('Type an amount for every reward');
-        const n = $('#a2-cname').value, days = $('#a2-cdays').value, exp = days ? days + ' days' : this.val('cexp'), mx = $('#a2-cuses').value || 'Unlimited'; this.codes.unshift([n, rws.map(r => [r.it.cat, a2cat(r.it.cat).items.findIndex(x => x.id === r.it.id), r.amt]), exp, '0 / ' + (mx === 'Unlimited' ? '∞' : mx)]);
+      if (v === 'new') { if (!this.need('cname')) return; const rws = []; for (const r of this.rewards) { const it = this.item(r.key, A2CATS.map(c => c.id)), pa = this.parseAmt(r.amt, it); if (pa.err) return err(pa.err); rws.push({ it, label: pa.label }); }
+        const n = $('#a2-cname').value, days = $('#a2-cdays').value, exp = days ? days + ' days' : this.val('cexp'), mx = $('#a2-cuses').value || 'Unlimited'; this.codes.unshift([n, rws.map(r => [r.it.cat, a2cat(r.it.cat).items.findIndex(x => x.id === r.it.id), r.label]), exp, '0 / ' + (mx === 'Unlimited' ? '∞' : mx)]);
         $('#a2-codes').insertAdjacentHTML('afterbegin', this.codeRow(...this.codes[0])); $('#a2-cname').value = ''; return done(`Created code ${n} (${rws.length} reward${rws.length > 1 ? 's' : ''})`, 'admin', 'pk/codes'); }
       if (v === 'del') { const row = $(`#a2-codes [data-code="${w}"]`); if (row) row.remove(); this.codes = this.codes.filter(c => c[0] !== w); return done('Deleted code ' + w, 'admin', 'pk/trash'); }
     }
@@ -6333,35 +6542,47 @@ const Admin2 = {
   // ---------- CMDR ----------
   run(line) {
     line = (line || '').trim().replace(/^\//, ''); const out = $('#a2-term'); if (!out || !line) return;
-    const w = line.split(/\s+/), c = w[0].toLowerCase(), two = (w[0] + ' ' + (w[1] || '')).toLowerCase(), P = (t, cls = '') => `<div class="${cls}">${esc(t)}</div>`, tg = n => this.players.find(p => p.name.toLowerCase() === (n || '').toLowerCase()) || null;
-    const num = s => parseFloat(String(s || '').replace(/[^\d.]/g, '')) || 0, mult = s => num(s) * ({ k: 1e3, m: 1e6 }[String(s || '').slice(-1).toLowerCase()] || 1);
-    let res = '', er = false, handled = true;
-    if (two === 'give cash') { const n = mult(w[2]); if (!n) { res = 'Usage: give cash <amount>'; er = true; } else { Cash.add(n); res = `Gave ${fmt(n)} Shillings to you`; } }
-    else if (two === 'take cash') res = `Took ${fmt(mult(w[2]))} Shillings (preview)`;
-    else if (two === 'give egg') { const eg = EGGS.find(e => e.name.toLowerCase().startsWith((w[2] || '').toLowerCase())); if (eg) { G.eggs[eg.id] = (G.eggs[eg.id] || 0) + 1; HUD.setEggs(eggCount()); res = `Gave a ${eg.name}`; } else { res = 'Unknown egg. Try: ' + EGGS.map(e => e.id).join(', '); er = true; } }
-    else if (two === 'give creature') res = `Gave ${w.slice(2).join(' ') || 'a creature'} (preview)`;
-    else if (c === 'event' || c === 'luck') { const id = c === 'luck' ? 'luck' : (A2EV.find(e => e[0].startsWith((w[1] || '').toLowerCase())) || [])[0]; if (!id) { res = 'Unknown event. Try: ' + A2EV.map(e => e[0]).join(', '); er = true; } else { this.ev[id] = { end: Date.now() + 15 * 60000, len: 15 * 60000 }; this.live(); res = 'Started ' + id + ' for 15 minutes'; } }
-    else if (c === 'stopevents') { this.ev = {}; this.live(); res = 'Stopped all events'; }
-    else if (c === 'weather') { if (THEMES[w[1]]) { Theme.set(w[1]); res = 'Weather: ' + THEMES[w[1]].name; } else { res = 'Unknown weather. Try: ' + Object.keys(THEMES).join(', '); er = true; } }
-    else if (c === 'time') res = `Time of day set to ${String(num(w[1]) % 24).padStart(2, '0')}:00`;
-    else if (c === 'tp') { if (AREAS[w[1]]) { Panels.close(true); Teleport.go(w[1]); res = 'Teleporting to ' + AREAS[w[1]].name; } else { res = 'Unknown area. Try: ' + Object.keys(AREAS).join(', '); er = true; } }
-    else if (c === 'announce') { Notify.chat({ name: this.me().name, msg: w.slice(1).join(' ') || 'Hello!', scope: 'server' }); res = 'Sent'; }
-    else if (c === 'restock') { G.keeperEnds = Date.now() + 600; res = 'Keeper restocked'; }
-    else if (c === 'players') res = this.players.map(p => `${p.name} (${p.rank}, ${p.ping} ms)`).join('\n');
-    else if (c === 'uptime') res = 'Server uptime: ' + this.uptime();
-    else if (['heal', 'respawn', 'income', 'rebirth', 'warn', 'mute', 'kick', 'ban', 'jail', 'goto', 'bring'].includes(c)) { const t = ['heal', 'respawn'].includes(c) ? (w[1] ? tg(w[1]) : this.me()) : tg(w[1]); if (['income', 'rebirth'].includes(c)) res = `${c} set to ${w[1] || '?'} (preview)`; else if (!t) { res = 'No player named "' + (w[1] || '') + '". Try: players'; er = true; } else if (t.you && ['warn', 'mute', 'kick', 'ban', 'jail'].includes(c)) { res = "You can't do that to yourself"; er = true; } else res = `${c} ${t.name}: done`; }
-    else if (c === 'confetti') { FX.confetti(960, 400, ['#ff3b4e', '#3fbf5a', '#ffd54a', '#47d2ff'], 50, 260, .9); res = 'Pop!'; }
-    else if (c === 'hello') Notify.toast({ kind: 'info', title: 'Hello from ' + this.me().name, sub: 'Custom command' }), res = 'Sent a greeting';
-    else if (c === 'help') res = A2CMDS.map(m => `/${m[0]} ${m[1]}  -  ${m[2]}`).join('\n');
-    else if (c === 'clear') { this.termHist = ''; out.innerHTML = ''; res = null; handled = true; }
-    else handled = false;
+    if (this.cmdHist[this.cmdHist.length - 1] !== line) this.cmdHist.push(line); this.cmdI = this.cmdHist.length;
+    const w = line.split(/\s+/), two = (w[0] + ' ' + (w[1] || '')).toLowerCase(), def = A2CMDS.find(c => c[0] === two) || A2CMDS.find(c => c[0] === w[0].toLowerCase());
+    const P = (t, cls = '') => `<div class="${cls}">${esc(t)}</div>`, tg = n => this.players.find(p => p.name.toLowerCase() === (n || '').toLowerCase()) || null;
+    const args = w.slice(def ? def[0].split(' ').length : 1), need = def ? (def[1].match(/<[^>]+>/g) || []).length : 0, num = s => parseFloat(String(s || '').replace(/[^\d.]/g, '')) || 0;
+    let res = '', er = false, clear = false;
+    if (!def) { const sub = (a, b) => { let i = 0; for (const ch of b) if (ch === a[i]) i++; return i === a.length; }, q0 = w[0].toLowerCase(), guess = A2CMDS.filter(c => c[0].includes(q0) || q0.includes(c[0].split(' ')[0]) || sub(q0, c[0])).slice(0, 3).map(c => '/' + c[0]); res = `Unknown command "${w[0]}".` + (guess.length ? ` Did you mean ${guess.join(', ')}?` : ' Type help for the list.'); er = true; }
+    else if (args.length < need) { res = `Missing argument. Usage: /${def[0]} ${def[1]}`; er = true; }
+    else {
+      const c = def[0];
+      if (c === 'give cash' || c === 'take cash' || c === 'setcash') { const r = this.parseAmt(args[0], { cat: 'shillings' }); if (r.err) { res = r.err; er = true; } else { if (c === 'give cash' && isFinite(r.n)) Cash.add(Math.abs(r.n)); res = `${c === 'give cash' ? 'Gave' : c === 'take cash' ? 'Took' : 'Set'} ${r.label} Shillings`; } }
+      else if (c === 'give egg') { const eg = EGGS.find(e => e.name.toLowerCase().startsWith(args.join(' ').toLowerCase().split(' ')[0])); if (eg) { G.eggs[eg.id] = (G.eggs[eg.id] || 0) + 1; HUD.setEggs(eggCount()); res = `Gave a ${eg.name}`; } else { res = 'Unknown egg. Try: ' + EGGS.map(e => e.id).join(', '); er = true; } }
+      else if (c === 'event' || c === 'luck') { const id = c === 'luck' ? 'luck' : (A2EV.find(e => e[0].startsWith(args[0].toLowerCase())) || [])[0]; if (!id) { res = 'Unknown event. Try: ' + A2EV.map(e => e[0]).join(', '); er = true; } else { this.ev[id] = { end: Date.now() + 15 * 60000, len: 15 * 60000 }; this.live(); res = 'Started ' + id + ' for 15 minutes'; } }
+      else if (c === 'stopevents') { this.ev = {}; this.live(); res = 'Stopped all events'; }
+      else if (c === 'weather') { if (THEMES[args[0]]) { Theme.set(args[0]); res = 'Weather: ' + THEMES[args[0]].name; } else { res = 'Unknown weather. Try: ' + Object.keys(THEMES).join(', '); er = true; } }
+      else if (c === 'tp' || c === 'to') { if (AREAS[args[0]]) { Panels.close(true); Teleport.go(args[0]); res = 'Teleporting to ' + AREAS[args[0]].name; } else if (c === 'to' && tg(args[0])) res = 'Teleported to ' + tg(args[0]).name; else { res = 'Unknown target. Areas: ' + Object.keys(AREAS).join(', '); er = true; } }
+      else if (c === 'announce') { Notify.chat({ name: this.me().name, msg: args.join(' '), scope: 'server' }); res = 'Sent'; }
+      else if (c === 'restock') { G.keeperEnds = Date.now() + 600; res = 'Keeper restocked'; }
+      else if (c === 'players') res = this.players.map(p => `${p.name} (${p.rank}, ${p.ping} ms)`).join('\n');
+      else if (c === 'uptime') res = 'Server uptime: ' + this.uptime();
+      else if (c === 'speed') { const n = num(args[0]); if (n < 0 || n > 2000) { res = 'Speed must be 0 to 2000'; er = true; } else { WS.set(n); res = `WalkSpeed set to ${n}`; } }
+      else if (c === 'poll') { this.go('polls'); res = 'Opened the Polls tab'; }
+      else if (c === 'confetti') { FX.confetti(960, 400, ['#ff3b4e', '#3fbf5a', '#ffd54a', '#47d2ff'], 50, 260, .9); res = 'Pop!'; }
+      else if (c === 'echo') res = args.join(' ');
+      else if (c === 'math') { const [a2, op, b2] = [num(args[0]), args[1], num(args[2])], v = { '+': a2 + b2, '-': a2 - b2, '*': a2 * b2, '/': b2 ? a2 / b2 : NaN }[op]; res = v === undefined || isNaN(v) ? 'Use: /math <a> <+ - * /> <b>' : String(v); er = v === undefined || isNaN(v); }
+      else if (c === 'history') res = this.cmdHist.map((h, i) => `${i + 1}  ${h}`).join('\n');
+      else if (c === 'hide') { this.go('home'); res = null; }
+      else if (c === 'clear') { clear = true; }
+      else if (c === 'help') { const d = args[0] && A2CMDS.find(x => x[0] === args[0].toLowerCase().replace(/^\//, '')); res = d ? `/${d[0]} ${d[1]}  -  ${d[2]}` : `${A2CMDS.length} commands. Type a name to see it, or /help <command>.`; }
+      else if (['heal', 'respawn', 'kill', 'warn', 'mute', 'kick', 'ban', 'jail', 'bring', 'teleport'].includes(c)) { const t = ['heal', 'respawn'].includes(c) && !args[0] ? this.me() : tg(args[0]); if (!t) { res = `No player named "${args[0] || ''}". Try /players`; er = true; } else if (t.you && ['warn', 'mute', 'kick', 'ban', 'jail', 'kill'].includes(c)) { res = "You can't do that to yourself"; er = true; } else res = `${c} ${t.name}: done`; }
+      else res = `/${c} ${args.join(' ')}: done (preview)`;
+    }
     out.insertAdjacentHTML('beforeend', P('> ' + line, 'in')); this.addLog('admin', 'CMDR: ' + line);
-    if (!handled) out.insertAdjacentHTML('beforeend', P(`Unknown command "${c}". Click one in the list above.`, 'er')); else if (res) out.insertAdjacentHTML('beforeend', res.split('\n').map(l => P(l, er ? 'er' : '')).join(''));
-    this.termHist = c === 'clear' ? '' : out.innerHTML.replace(/^<div class="dim">[^<]*<\/div>/, ''); out.scrollTop = out.scrollHeight; const i = $('#a2-cmd'); if (i) { i.value = ''; i.focus(); $('#a2-cmdlist').innerHTML = this.cmdRows('', this.cmdCat || 'All'); }
+    if (clear) { out.innerHTML = ''; this.termHist = ''; } else if (res) out.insertAdjacentHTML('beforeend', res.split('\n').map(l => P(l, er ? 'er' : '')).join(''));
+    if (er) Snd.error(); if (!clear) this.termHist = out.innerHTML.replace(/^<div class="dim">[^<]*<\/div>/, ''); out.scrollTop = out.scrollHeight;
+    const i = $('#a2-cmd'); if (i) { i.value = ''; i.focus(); $('#a2-sug').innerHTML = ''; $('#a2-cmdlist').innerHTML = this.cmdRows('', this.cmdCat); }
   },
 };
 const A_ = k => A(k);
 Panels.register(Admin2.def);
+Admin2.sel.rw0 = a2cat('shillings').items[0];
+Bus.on('poll', () => Admin2.refreshPoll());
 Admin2.log.unshift({ k: 'join', m: Admin2.me().name + ' joined [Owner]', t: Admin2.now() }, { k: 'server', m: 'Server started', t: Admin2.now() });
 
 /* ---- js/20_tutorial.js ---- */
@@ -6762,6 +6983,226 @@ const Advent = {
     if (Panels.cur === 'daily') Daily.render(true); else if (on) this.badge(); else Daily.badge();
   },
 };
+
+/* ---- js/23_screens2.js ---- */
+'use strict';
+// ====================================================================================================
+// ROUND 28 SCREENS (functional-list screens): Driftwood 3-point shaping (Edit Tank), WalkSpeed cap (HUD),
+// in-game Poll card, Loading screen, classic Cmdr button + page.
+// Roblox notes are in each block. Admin-side Poll / Item picker / CMDR live in 19b_admin2.js.
+// ====================================================================================================
+
+// ---------------------------------------------------------------------------------------------
+// A1  DRIFTWOOD: Fine-Tune sliders for "Custom Driftwood" + the 3-point shaping tool
+// Roblox: the tool is a LocalScript: ContextActionService sink for MouseButton1, Mouse.Hit raycast against the soil part,
+//   three Part markers + a Beam for the preview, one RemoteFunction ShapeDriftwood(uid, {startPos, bendPos, endPos}) (0.3 s throttle).
+// ---------------------------------------------------------------------------------------------
+const DW = {
+  tool: null, DEF: { rot: 0, xt: 0, zt: 0, lift: 0, len: 24, arch: 20, rise: 0, thick: 140, bark: 2 },
+  SL: [['rot', 'Rotation (Y turn)', -180, 180, '°'], ['xt', 'X tilt', -45, 45, '°'], ['zt', 'Z tilt', -45, 45, '°'], ['lift', 'Lift', 0, 30, ''], ['len', 'Length', 10, 40, ''], ['arch', 'Arch', -60, 100, ''], ['rise', 'Rise', -40, 100, ''], ['thick', 'Thickness', 60, 240, ''], ['bark', 'Bark tone', 1, 4, '']],
+  add() {   // test sidebar: put a Custom Driftwood piece in the tank and open Fine-Tune on it
+    Panels.open('edit'); if (Edit.tab !== 'tune') { Edit.tab = 'tune'; $$('[data-etab]').forEach(x => x.classList.toggle('on', x.dataset.etab === 'tune')); }
+    let p = Tank.props.find(q => q.id === 'customwood');
+    if (!p) { p = Tank.addProp(['customwood', 'Custom Driftwood', 'voxel/Decor_Branch', 4], .46, 0); p.dw = { ...DW.DEF }; DW.apply(p); }
+    Tank.select(p.uid, true); Edit.render(true);
+  },
+  apply(p) {   // map the shape numbers onto the preview prop (the real game rebuilds the mesh)
+    const d = p.dw; p.r = d.rot > 180 ? d.rot - 360 : d.rot; p.s = Math.max(.5, d.len / 24 * (d.thick / 140) ** .35); p.y = d.lift * 2.4;
+    Tank.upd(p); const n = $(`.prop[data-uid="${p.uid}"]`); if (n) { n.dataset.bark = d.bark; n.style.setProperty('--arch', d.arch); }
+  },
+  augment(b) {   // called after FineTune.render: swaps the generic sliders for the driftwood set
+    const p = Tank.cur; if (!p || p.id !== 'customwood' || !$('#ft-chips', b)) return; if (!p.dw) p.dw = { ...this.DEF };
+    const pan = $('.ft-panel', b); pan.classList.add('dw');
+    [...pan.querySelectorAll('#sl-x,#sl-y,#sl-s,#sl-r,.ft-btns')].forEach(n => n.remove());
+    const wrap = html(`<div class="dw-sl">${this.SL.map(([k]) => `<div id="dw-${k}"></div>`).join('')}</div>`);
+    const acts = html(`<div class="dw-top"><div class="dw-acts">${skin('green', `${PK('rotate', 30)}${T('New shape', { fs: 24 })}`, { btn: 1, cls: 'dw-btn', attrs: 'data-dw="reroll"' })}${skin('purple', `${PK('pin', 30)}${T('Place with 3 points', { fs: 24 })}`, { btn: 1, cls: 'dw-btn big', id: 'dw-3pt', attrs: 'data-dw="three"' })}</div><div class="dw-note">${T('Bark tone: 1 light to 4 dark', { fs: 17, tf: 'muted' })}</div>`);
+    pan.append(acts, wrap); this.sl = {};
+    for (const [k, l, mn, mx, u] of this.SL) this.sl[k] = Slider($('#dw-' + k, pan), { label: l, min: mn, max: mx, value: p.dw[k], def: this.DEF[k], unit: u, onInput: v => { p.dw[k] = v; DW.apply(p); } });
+    pan.addEventListener('click', e => { const a = e.target.closest('[data-dw]'); if (!a) return; Snd.click(); if (a.dataset.dw === 'reroll') this.reroll(p); if (a.dataset.dw === 'three') this.begin(p); });
+  },
+  reroll(p) { const d = p.dw; d.len = Math.round(rnd(14, 34)); d.arch = Math.round(rnd(-30, 80)); d.rise = Math.round(rnd(-20, 60)); d.bark = 1 + Math.floor(Math.random() * 4); this.apply(p); ['len', 'arch', 'rise', 'bark'].forEach(k => this.sl[k].set(d[k])); FX.sparkle(...centerOf($(`.prop[data-uid="${p.uid}"]`)), 6); Notify.toast({ kind: 'ok', title: 'New shape', sub: 'The seed was re-rolled', key: 'dwr', dur: 1600 }); },
+  // ---- 3-point tool ----
+  begin(p) {
+    if (this.tool) return; this.tool = { uid: p.uid, pts: [], busy: false };
+    const ov = html(`<div id="dw3"><div class="dw3-surface"></div><svg class="dw3-svg" viewBox="0 0 800 560"><path id="dw3-curve" d="" /><polyline id="dw3-line" points=""/></svg></div>`);
+    const hint = html(`<div id="dw3-hint"><div class="dw3-steps">${['Start', 'Bend', 'End'].map((s, i) => `<div class="dw3-st" data-i="${i}"><i>${i + 1}</i>${T(s, { fs: 20 })}</div>`).join('')}</div><div class="dw3-msg" id="dw3-msg"></div>${skin('red', `${T('Cancel', { fs: 24 })}`, { btn: 1, cls: 'dw3-cancel', attrs: 'data-dw3="cancel"' })}</div>`);
+    $('#stage').append(ov, hint); this.msg(); requestAnimationFrame(() => { ov.classList.add('in'); hint.classList.add('in'); });
+    ov.addEventListener('pointerdown', e => this.click(e)); hint.addEventListener('click', e => { if (e.target.closest('[data-dw3="cancel"]')) this.end('cancel'); });
+    document.body.classList.add('dw3-on'); Snd.open();
+  },
+  msg(t, tone) { const m = $('#dw3-msg'); if (!m || !this.tool) return; const n = this.tool.pts.length, def = ['Click the soil to set the START.', 'Click to set the BEND (the arch).', 'Click to set the END (its height = Rise).'][n] || 'Shaping...';
+    m.innerHTML = T(t || def, { fs: 25, tf: tone || 'white' }); $$('#dw3-hint .dw3-st').forEach((s, i) => { s.classList.toggle('done', i < n); s.classList.toggle('now', i === n); }); },
+  click(e) {
+    const T0 = this.tool; if (!T0 || T0.busy) return; const r = $('#dw3 .dw3-surface').getBoundingClientRect(), x = (e.clientX - r.left) / STAGE.scale, y = (e.clientY - r.top) / STAGE.scale;
+    if (y < 424 || y > 528 || x < 14 || x > 786) { Snd.error(); this.msg('Click inside the tank', 'red'); $('#dw3-hint').classList.remove('shake'); void $('#dw3-hint').offsetWidth; $('#dw3-hint').classList.add('shake'); setTimeout(() => this.tool && this.msg(), 1300); return; }
+    if (Date.now() - (T0.last || 0) < 300) return; T0.last = Date.now();   // server limit: one request every 0.3 s
+    T0.pts.push([x, y]); Snd.pop(); const n = T0.pts.length, tag = ['S', 'B', 'E'][n - 1], col = ['#6ada12', '#ffc10a', '#f5173f'][n - 1];
+    $('#dw3').insertAdjacentHTML('beforeend', `<div class="dw3-pin" style="left:${x}px;top:${y}px;--c:${col}"><b>${tag}</b></div>`); FX.sparkle(...centerOf($('#dw3 .dw3-pin:last-child')), 5);
+    this.draw(); if (n === 3) return this.send(); this.msg();
+  },
+  draw() {
+    const P = this.tool.pts, ln = $('#dw3-line'), cv = $('#dw3-curve'); ln.setAttribute('points', P.map(q => q.join(',')).join(' '));
+    cv.setAttribute('d', P.length === 3 ? `M${P[0]} Q${P[1][0] * 2 - (P[0][0] + P[2][0]) / 2},${P[1][1] * 2 - (P[0][1] + P[2][1]) / 2} ${P[2]}` : '');
+  },
+  send() {
+    const T0 = this.tool; T0.busy = true; this.msg('Shaping...', 'cream'); $('#dw3').classList.add('busy');
+    const [a, b, c] = T0.pts, dist = Math.hypot(c[0] - a[0], c[1] - a[1]) / 20;   // 20 design px = 1 stud
+    setTimeout(() => {
+      if (dist < 4) { Snd.error(); Notify.toast({ kind: 'tank', title: 'Pick two points further apart', sub: 'Start and End need 4+ studs', key: 'dwerr' }); return this.end('error'); }
+      const p = Tank.props.find(q => q.uid === T0.uid); if (!p) { Notify.toast({ kind: 'tank', title: 'That piece is gone' }); return this.end('error'); }
+      const mx = (a[0] + c[0]) / 2, my = (a[1] + c[1]) / 2, d = p.dw;
+      d.len = clamp(Math.round(dist), 10, 40); d.arch = clamp(Math.round(-(b[1] - my) / 20 * 14 + (b[0] - mx) / 20 * 3), -60, 100); d.rise = clamp(Math.round((a[1] - c[1]) / 20 * 25), -40, 100); d.rot = Math.round(Math.atan2(c[1] - a[1], c[0] - a[0]) * 180 / Math.PI / 4) * 0;
+      const inRoom = mx > 120 && mx < 700; p.x = clamp((mx + 0) / 800, .12, .88); this.apply(p);
+      Object.keys(this.sl || {}).forEach(k => this.sl[k] && this.sl[k].set(d[k]));
+      Snd.buy(); FX.confetti(...centerOf($(`.prop[data-uid="${p.uid}"]`)), ['#c9a46a', '#8ae712', '#fff'], 14, 120, .5);
+      Notify.toast({ kind: 'ok', title: inRoom ? 'Driftwood shaped' : 'Shaped in place (no room to move it there)', sub: `Length ${d.len} · Arch ${d.arch} · Rise ${d.rise}`, key: 'dwok' }); this.end('ok');
+    }, 650 / S.speed);
+  },
+  end(why) { const t = this.tool; if (!t) return; this.tool = null; document.body.classList.remove('dw3-on'); ['#dw3', '#dw3-hint'].forEach(s => { const n = $(s); if (n) { n.classList.remove('in'); setTimeout(() => n.remove(), 220 / S.speed); } }); if (why === 'cancel') { Snd.close(); Notify.toast({ kind: 'info', title: 'Cancelled', sub: 'Nothing was changed', key: 'dwc', dur: 1400 }); } },
+};
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && DW.tool) { e.stopImmediatePropagation(); DW.end('cancel'); } }, true);
+(() => { const r = FineTune.render.bind(FineTune), s = FineTune.sync.bind(FineTune);
+  FineTune.render = function (b) { r(b); DW.augment(b); };
+  FineTune.sync = function () { s(); if (DW.sl && Tank.cur && Tank.cur.id === 'customwood' && Tank.cur.dw) Object.keys(DW.sl).forEach(k => DW.sl[k] && DW.sl[k].set(Tank.cur.dw[k])); }; })();
+
+// ---------------------------------------------------------------------------------------------
+// A2  WALKSPEED CAP (HUD, under the Eggs tile). Slides in only while WalkSpeed > 30.
+// Roblox: a Frame in the HUD ScreenGui; TextBox.FocusLost(enterPressed) -> RemoteEvent SetSpeedCap(number|nil); server clamps 8..2000.
+// ---------------------------------------------------------------------------------------------
+const WS = {
+  speed: 16, cap: null,
+  build() {
+    $('#hud').append(html(`<div id="wscap" class="wscap"><div class="wsc-h">${PK('skip', 28)}${T('SPEED CAP', { fs: 18, tf: 'ink' })}<span class="wsc-chip" id="wsc-chip"></span></div>
+      <div class="wsc-row"><input id="wsc-in" inputmode="decimal" placeholder="Off" spellcheck="false" autocomplete="off" maxlength="6"><span class="wsc-unit">${T('stud/s', { fs: 16, tf: 'muted' })}</span></div>
+      <div class="wsc-hint" id="wsc-hint">${T('8-2000 · Enter · blank = Off', { fs: 14, tf: 'muted' })}</div></div>`));
+    const i = $('#wsc-in'); i.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') this.submit(i.value); }); i.addEventListener('blur', () => { i.value = this.cap ? String(this.cap) : ''; });
+    this.set(16, true);
+  },
+  set(v, silent) { this.speed = v; const n = $('#wscap'); if (!n) return; const show = v > 30; n.classList.toggle('show', show); this.paint(); if (!silent && show) Snd.tick(.6); },
+  paint() { const i = $('#wsc-in'), c = $('#wsc-chip'); if (i && document.activeElement !== i) i.value = this.cap ? String(this.cap) : ''; c.innerHTML = this.cap ? T('ON', { fs: 15, tf: 'green' }) : T('OFF', { fs: 15, tf: 'muted' }); c.classList.toggle('on', !!this.cap); $('#wscap').classList.toggle('capped', !!this.cap); },
+  submit(raw) {
+    const s = String(raw).trim().toLowerCase(), n = $('#wscap');
+    if (s === '' || s === 'off' || s === '0') { this.cap = null; this.paint(); Snd.close(); Notify.toast({ kind: 'info', title: 'Speed cap removed', sub: `Running at ${this.speed}`, key: 'wsc' }); $('#wsc-in').blur(); return; }
+    const v = Number(s); if (!isFinite(v) || v < 8 || v > 2000) { Snd.error(); n.classList.remove('shake'); void n.offsetWidth; n.classList.add('shake'); $('#wsc-hint').classList.add('err'); setTimeout(() => $('#wsc-hint').classList.remove('err'), 1500); $('#wsc-in').value = this.cap ? String(this.cap) : ''; return; }
+    this.cap = Math.round(v); this.paint(); Snd.buy(); Notify.toast({ kind: 'ok', title: `Speed capped at ${this.cap}`, sub: this.cap < this.speed ? `You were ${this.speed}` : 'Your speed is already below it', key: 'wsc' }); $('#wsc-in').blur();
+  },
+};
+Bus.on('init', () => WS.build());
+
+// ---------------------------------------------------------------------------------------------
+// A3  POLL CARD (player vote popup)  + the shared Poll model used by the admin Polls tab
+// Roblox: ScreenGui "PollCard" (top, below the HUD buttons). RemoteEvent PollStarted/PollUpdate/PollEnded (MessagingService fan-out);
+//   one vote per UserId, enforced on the server. Collapsed tab = TextButton on the right edge, MouseEnter -> reopen 10 s.
+// ---------------------------------------------------------------------------------------------
+const POLL_COL = ['#ff5a78', '#47d2ff', '#ffd54a', '#8af02a', '#c26bff', '#ff9a3a'];
+const Poll = {
+  cur: null, last: null, mode: 'none', timer: 0, hide: 0, sim: 0,
+  start({ q, answers, minutes }) {
+    this.end(true); const now = Date.now(); this.cur = { q, answers: answers.slice(0, 6), votes: answers.map(() => 0), voted: null, t0: now, endsAt: now + minutes * 60000, minutes };
+    this.build(); this.show(Panels.cur ? 'collapsed' : 'open'); this.sim = setInterval(() => this.simulate(), 1400); this.timer = setInterval(() => this.tick(), 500); clearTimeout(this.hide); this.hide = setTimeout(() => this.collapse(), 60000 / S.speed);
+    Bus.emit('poll'); Snd.toast(); return this.cur;
+  },
+  simulate() { const p = this.cur; if (!p) return; const i = Math.floor(Math.random() * p.answers.length); p.votes[i] += 1 + Math.floor(Math.random() * 3); this.render(); Bus.emit('poll'); },
+  total() { return this.cur ? this.cur.votes.reduce((a, b) => a + b, 0) : 0; },
+  vote(i) { const p = this.cur; if (!p || p.voted !== null) return; p.voted = i; p.votes[i]++; Snd.buy(); this.render(); Bus.emit('poll'); Notify.toast({ kind: 'ok', title: 'Vote counted', sub: p.answers[i], key: 'pv', dur: 1800 }); clearTimeout(this.hide); this.hide = setTimeout(() => this.collapse(), 1600 / S.speed); },
+  end(silent) {
+    clearInterval(this.sim); clearInterval(this.timer); clearTimeout(this.hide); const p = this.cur; this.cur = null;
+    if (p) { this.last = { q: p.q, answers: p.answers, votes: p.votes.slice(), voted: p.voted, ended: Date.now() }; if (!silent) { const w = p.votes.indexOf(Math.max(...p.votes)); if (p.voted !== null) Notify.toast({ kind: 'info', title: 'Poll ended', sub: `Winner: ${p.answers[w]}`, key: 'pend' }); } }
+    ['#pollcard', '#polltab'].forEach(s => { const n = $(s); if (n) { n.classList.remove('open', 'peek'); n.classList.add('gone'); setTimeout(() => n.remove(), 400); } }); this.mode = 'none'; Bus.emit('poll');
+  },
+  build() {
+    const p = this.cur; $('#stage').append(html(`<div id="pollcard" class="pollcard"><div class="pc-h">${PK('check', 38)}${T('COMMUNITY POLL', { fs: 24, tf: 'gold' })}<span class="pc-time" id="pc-time"></span></div>
+      <div class="pc-q">${T(p.q, { fs: 34, cls: 'wrap' })}</div><div class="pc-a" id="pc-a"></div>
+      <div class="pc-f">${PK('globe', 26)}${T('Votes are combined across all servers', { fs: 17, tf: 'cream' })}<span class="pc-vc" id="pc-vc"></span></div><div class="pc-auto"><i id="pc-auto"></i></div></div>`),
+      html(`<div id="polltab" class="polltab">${skin('purple', `${PK('check', 34)}<span class="pt-t">${T('POLL', { fs: 22 })}</span><span class="pt-n" id="pt-n"></span>`, { btn: 1 })}</div>`));
+    $('#pollcard').addEventListener('click', e => { const r = e.target.closest('[data-pa]'); if (r) this.vote(+r.dataset.pa); });
+    $('#polltab').addEventListener('mouseenter', () => this.peek()); $('#pollcard').addEventListener('mouseenter', () => { if (this.mode === 'peek') clearTimeout(this.hide); }); $('#pollcard').addEventListener('mouseleave', () => { if (this.mode === 'peek') { clearTimeout(this.hide); this.hide = setTimeout(() => this.collapse(), 1500 / S.speed); } });
+    this.render();
+  },
+  render() {
+    const p = this.cur, n = $('#pc-a'); if (!p || !n) return; const tot = Math.max(1, this.total());
+    n.innerHTML = p.answers.map((a, i) => { const v = p.votes[i], pct = Math.round(v / tot * 100); return `<button class="pc-row ${p.voted === i ? 'mine' : ''} ${p.voted !== null ? 'locked' : ''}" data-pa="${i}" style="--c:${POLL_COL[i]};--w:${pct}%"><i class="pc-bar"></i><span class="pc-l">${T('ABCDEF'[i], { fs: 22 })}</span><span class="pc-t">${T(a, { fs: 26 })}</span><span class="pc-n">${T(fmt(v), { fs: 22 })}${T(pct + '%', { fs: 17, tf: 'muted' })}</span><span class="pc-ck">${p.voted === i ? PK('check', 30) : ''}</span></button>`; }).join('');
+    $('#pc-vc').innerHTML = T(`${fmt(this.total())} votes`, { fs: 17, tf: 'gold' }); const tn = $('#pt-n'); if (tn) tn.innerHTML = T(fmt(this.total()), { fs: 16, tf: 'gold' });
+  },
+  tick() { const p = this.cur; if (!p) return; const left = p.endsAt - Date.now(); if (left <= 0) return this.end(); const s = Math.ceil(left / 1000), t = $('#pc-time'); if (t) t.innerHTML = T(`ends in ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, { fs: 20 }); },
+  show(m) { this.mode = m; const c = $('#pollcard'), t = $('#polltab'); if (!c) return; c.classList.remove('gone'); void c.offsetWidth; c.classList.toggle('open', m === 'open' || m === 'peek'); c.classList.toggle('peek', m === 'peek'); t.classList.toggle('show', m === 'collapsed'); const bar = $('#pc-auto'); if (bar && (m === 'open' || m === 'peek')) { bar.style.transition = 'none'; bar.style.transform = 'scaleX(1)'; void bar.offsetWidth; bar.style.transition = `transform ${(m === 'peek' ? 10000 : (this.cur.voted === null ? 60000 : 1600)) / S.speed}ms linear`; bar.style.transform = 'scaleX(0)'; } },
+  collapse() { if (!this.cur) return; this.show('collapsed'); },
+  peek() { if (!this.cur || this.mode === 'open') return; this.show('peek'); clearTimeout(this.hide); this.hide = setTimeout(() => this.collapse(), 10000 / S.speed); },
+};
+
+// ---------------------------------------------------------------------------------------------
+// A11  LOADING SCREEN (ReplicatedFirst). Simple and fun: tap the egg, watch it hatch as loading completes.
+// Roblox: ReplicatedFirst LocalScript: ScreenGui (IgnoreGuiInset, DisplayOrder 999), ReplicatedFirst:RemoveDefaultLoadingScreen(),
+//   progress = ContentProvider:PreloadAsync batches + game:IsLoaded(); on ready tween out and Destroy.
+// ---------------------------------------------------------------------------------------------
+const Loading = {
+  STEPS: ['Planting ferns...', 'Filling the tank...', 'Waking the beetles...', 'Warming the eggs...', 'Almost ready!'],
+  TIPS: ['Tip: hatching is faster when you upgrade Faster Hatching.', 'Tip: the Keeper restocks every 5 minutes.', 'Tip: Legendary creatures get their own 3D card.', 'Tip: a full Bioactivity bar boosts your income.', 'Tip: tap the egg. It likes it.'],
+  taps: 0, p: 0, raf: 0,
+  show(ms = 6500) {
+    this.hide(true); this.taps = 0; this.p = 0;
+    const el = html(`<div id="loading"><div class="ld-sky"></div><div class="ld-hills"><i></i><i></i></div><div class="ld-leaf l1"></div><div class="ld-leaf l2"></div><div class="ld-leaf l3"></div>
+      <div class="ld-logo">${PK('leaf', 90)}<div>${T('BUILD A', { fs: 48, tf: 'cream' })}${T('TERRARIUM', { fs: 110 })}</div></div>
+      <div class="ld-egg" id="ld-egg"><div class="ld-glow"></div>${IMG('voxel/Egg_Moss', 'width:260px;height:260px', 'icon')}<div class="ld-crack" id="ld-crack"></div></div>
+      <div class="ld-taps" id="ld-taps"></div>
+      <div class="ld-bar"><div class="ld-fill" id="ld-fill"></div><div class="ld-bug" id="ld-bug">${IMG('voxel/Creature_StagBeetle', 'width:96px;height:96px', 'icon')}</div></div>
+      <div class="ld-row"><div id="ld-step">${T(this.STEPS[0], { fs: 34 })}</div><div id="ld-pct">${T('0%', { fs: 34, tf: 'gold' })}</div></div><div class="ld-tip" id="ld-tip">${T(this.TIPS[0], { fs: 26, tf: 'cream' })}</div></div>`);
+    $('#stage').appendChild(el); void el.offsetWidth; el.classList.add('in'); $('#ld-egg').addEventListener('pointerdown', () => this.tap());
+    const t0 = performance.now(); let tipI = 0, lastTip = 0;
+    const step = now => { const k = clamp((now - t0) / (ms / S.speed), 0, 1), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; this.set(e);
+      if (now - lastTip > 2200) { lastTip = now; tipI = (tipI + 1) % this.TIPS.length; const t = $('#ld-tip'); if (t) { t.classList.remove('sw'); void t.offsetWidth; t.classList.add('sw'); t.innerHTML = T(this.TIPS[tipI], { fs: 26, tf: 'cream' }); } }
+      if (k < 1) this.raf = requestAnimationFrame(step); else this.done(); }; this.raf = requestAnimationFrame(step);
+  },
+  set(p) { this.p = p; const f = $('#ld-fill'); if (!f) return; f.style.width = (p * 100) + '%'; $('#ld-bug').style.left = (p * 100) + '%'; setT($('#ld-pct .t'), Math.round(p * 100) + '%'); const s = this.STEPS[Math.min(this.STEPS.length - 1, Math.floor(p * this.STEPS.length))]; const st = $('#ld-step .t'); if (st && st.querySelector('.f').textContent !== s) setT(st, s); $('#ld-crack').style.setProperty('--p', p); $('#ld-egg').dataset.stage = p > .85 ? 3 : p > .55 ? 2 : p > .25 ? 1 : 0; },
+  tap() { const e = $('#ld-egg'); if (!e) return; this.taps++; Snd.pop(); e.classList.remove('tap'); void e.offsetWidth; e.classList.add('tap'); const [x, y] = centerOf(e); FX.sparkle(x, y - 40, 4); const t = $('#ld-taps'); t.innerHTML = T(`Egg taps: ${this.taps}`, { fs: 28, tf: 'gold' }); t.classList.add('on'); },
+  done() { const e = $('#ld-egg'); if (!e) return; e.classList.add('hatch'); const [x, y] = centerOf(e); Snd.buy(); FX.confetti(x, y, ['#8ae712', '#ffd54a', '#fff'], 36, 220, .8); setTimeout(() => this.hide(), 900 / S.speed); },
+  hide(instant) { cancelAnimationFrame(this.raf); const n = $('#loading'); if (!n) return; if (instant) return n.remove(); n.classList.remove('in'); n.classList.add('out'); setTimeout(() => n.remove(), 500); },
+};
+
+// ---------------------------------------------------------------------------------------------
+// B3 (player side)  CmdrUiButton + classic Cmdr page: admins only. Normal players must see no Cmdr button.
+// ---------------------------------------------------------------------------------------------
+const CmdrClassic = {
+  on: false,
+  build() { $('#hud').append(html(`<div id="cmdr-btn" class="cmdrbtn" title="Classic Cmdr (admins only)">${skin('dark', `${PK('send', 26)}${T('Cmdr', { fs: 20 })}`, { btn: 1, attrs: 'data-cmdrui="1"' })}</div>`)); $('#cmdr-btn').addEventListener('click', () => this.toggle()); },
+  toggle() {
+    this.on = !this.on; $('#cmdr-btn').classList.toggle('sel', this.on); let n = $('#cmdr-classic');
+    if (!this.on) { if (n) { n.classList.remove('in'); setTimeout(() => n.remove(), 220); } return Snd.close(); }
+    n = html(`<div id="cmdr-classic"><div class="cc-h">${PK('send', 26)}${T('Cmdr', { fs: 22 })}${T('classic console · admins only · press ` to close', { fs: 16, tf: 'muted' })}</div><div class="cc-log"><div>Cmdr 2.4: type "help" for commands.</div><div class="dim">Tip: this is the classic Cmdr page. The Beta Admin Panel has its own CMDR tab.</div></div><div class="cc-in"><span>&gt;</span><input id="cc-input" spellcheck="false" autocomplete="off" placeholder="Enter command..."></div></div>`);
+    $('#stage').append(n); requestAnimationFrame(() => n.classList.add('in')); Snd.open(); const i = $('#cc-input'); i.focus();
+    i.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && i.value.trim()) { const l = $('#cmdr-classic .cc-log'); l.insertAdjacentHTML('beforeend', `<div class="in">&gt; ${esc(i.value)}</div><div>${i.value.trim() === 'help' ? 'Commands: give, tp, kick, ban, to, bring, respawn, clear' : 'Executed.'}</div>`); i.value = ''; l.scrollTop = l.scrollHeight; } });
+  },
+};
+Bus.on('init', () => CmdrClassic.build());
+
+// ---------------------------------------------------------------------------------------------
+// Test sidebar section for these screens
+// ---------------------------------------------------------------------------------------------
+Bus.on('init', () => setTimeout(() => {
+  const sb = $('#sidebar'); if (!sb) return;
+  const sec = html(`<div><h2>Round 28 screens</h2><div class="grid">
+    <button class="sb accent" data-r28="dw">Driftwood Fine-Tune</button><button class="sb accent" data-r28="dw3">Driftwood: 3 points</button>
+    <button class="sb" data-r28="ws30">WalkSpeed 16 (hidden)</button><button class="sb" data-r28="ws80">WalkSpeed 80 (shown)</button><button class="sb" data-r28="wscap">WalkSpeed 80 + cap 50</button><button class="sb" data-r28="wserr">WalkSpeed invalid</button>
+    <button class="sb accent" data-r28="poll">Poll card (open)</button><button class="sb" data-r28="pollvote">Poll: vote + collapse</button><button class="sb" data-r28="pollpeek">Poll: hover tab</button><button class="sb" data-r28="pollend">Poll: end</button>
+    <button class="sb accent" data-r28="load">Loading screen</button><button class="sb" data-r28="cmdr">Cmdr classic</button></div></div>`);
+  sb.append(sec);
+  sec.addEventListener('click', e => { const b = e.target.closest('[data-r28]'); if (b) R28.run(b.dataset.r28); });
+}, 400));
+const R28 = {
+  run(k) {
+    if (k === 'dw') DW.add();
+    if (k === 'dw3') { DW.add(); setTimeout(() => $('#dw-3pt') && $('#dw-3pt').click(), 450); }
+    if (k === 'ws30') { WS.cap = null; WS.set(16); } if (k === 'ws80') { WS.set(80); } if (k === 'wscap') { WS.set(80); WS.cap = 50; WS.paint(); }
+    if (k === 'wserr') { WS.set(80); setTimeout(() => WS.submit('5000'), 400); }
+    if (k === 'poll') Poll.start({ q: 'Which event should we run next?', answers: ['Server Luck x3', 'Double Income', 'Blossom Bloom', 'Snowstorm Sprint'], minutes: 5 });
+    if (k === 'pollvote') { if (!Poll.cur) R28.run('poll'); setTimeout(() => Poll.vote(1), 500); }
+    if (k === 'pollpeek') { if (!Poll.cur) R28.run('poll'); Poll.collapse(); setTimeout(() => Poll.peek(), 600); }
+    if (k === 'pollend') Poll.end();
+    if (k === 'load') Loading.show(7000); if (k === 'cmdr') CmdrClassic.toggle();
+  },
+};
+
+Bus.on('panel', id => { if (id && Poll.cur && Poll.mode === 'open') Poll.collapse(); });
 
 /* ---- js/90_sidebar.js ---- */
 'use strict';

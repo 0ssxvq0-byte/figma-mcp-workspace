@@ -242,3 +242,26 @@
 .a2haz .bd > div > .t, .a2dev .hd .t, .a2hero .t { display: block; }
 .a2term { height: 140px; }
 .a2it { height: 150px; } .a2it .t, .a2it .t .o, .a2it .t .f { white-space: normal; text-align: center; line-height: 1.02; }
+/* ---- R28: item picker PAGE (replaces the page content), polls, CMDR suggestions ---- */
+.a2pgp { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 4px; animation: a2in calc(260ms / var(--spd)) var(--e-out); }
+.a2pgp-top { flex: none; display: flex; align-items: center; gap: 14px; padding: 2px 0 6px; } .a2pgp-top .ainput { width: 300px; height: 48px; flex: none; }
+.a2backbtn { min-width: 130px !important; width: 130px; } .a2backbtn .content { gap: 6px; }
+.a2back { width: 14px; height: 14px; border-left: 5px solid #fff; border-bottom: 5px solid #fff; transform: rotate(45deg); margin-left: 6px; filter: drop-shadow(0 2px 0 rgba(0,0,0,.4)); }
+.a2pgp .a2pk-cats, .a2pgp .a2pk-rar { padding: 0 0 8px; } .a2pgp .a2pk-grid { flex: 1; min-height: 0; padding: 6px 8px 12px 2px; grid-template-columns: repeat(6, 1fr); }
+.a2pgp-bar { flex: none; min-height: 92px; display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-radius: 14px; border: 3px solid var(--ink); background: linear-gradient(180deg, rgba(30,44,86,.72), rgba(14,22,48,.8)); box-shadow: 0 3px 0 var(--ink), 0 -6px 16px rgba(0,0,0,.25); }
+.a2pgp-bar.on { background: linear-gradient(180deg, rgba(40,70,140,.8), rgba(18,30,70,.85)); } .a2pgp-hint { flex: 1; text-align: center; }
+.a2pkb.static { cursor: default; } .a2pkb.static:hover { transform: none; filter: none; }
+.a2cl { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.a2cat { height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 14px; border: 3px solid var(--ink); background: linear-gradient(180deg, rgba(60,80,138,.55), rgba(26,38,84,.65)); box-shadow: 0 3px 0 var(--ink); transition: transform calc(200ms / var(--spd)) var(--e-back), filter var(--d-hover); }
+.a2cat:hover { transform: translateY(-4px); filter: brightness(1.15); } .a2cat img { filter: drop-shadow(0 3px 0 rgba(0,0,0,.35)); transition: transform calc(220ms / var(--spd)) var(--e-back); } .a2cat:hover img { transform: scale(1.1) rotate(-4deg); }
+.a2vote { position: relative; } .a2vote > * { position: relative; } .a2vote > .vbar { position: absolute; left: 0; top: 0; bottom: 0; width: var(--w); background: linear-gradient(90deg, color-mix(in srgb, var(--c) 70%, transparent), color-mix(in srgb, var(--c) 30%, transparent)); border-right: 3px solid color-mix(in srgb, var(--c) 80%, #fff); transition: width calc(700ms / var(--spd)) var(--e-out); }
+.a2vote.win { box-shadow: 0 0 0 3px #ffd54a; } .a2or { flex: none; }
+.a2cmd-wrap { position: relative; flex: none; } .a2sug { position: absolute; left: 0; right: 0; top: 70px; z-index: 25; }
+.a2sug-in { border-radius: 12px; border: 3px solid var(--ink); background: rgba(10,14,34,.98); box-shadow: 0 10px 24px rgba(0,0,0,.5); overflow: hidden; animation: a2in calc(180ms / var(--spd)) var(--e-out); }
+.a2sg { width: 100%; height: 54px; display: flex; align-items: center; gap: 12px; padding: 0 14px 0 8px; text-align: left; transition: background var(--d-hover); } .a2sg:hover { background: rgba(255,255,255,.08); } .a2sg.first { background: rgba(95,208,242,.16); }
+.a2sg .ci { width: 38px; height: 38px; flex: none; border-radius: 8px; border: 2.5px solid var(--ink); display: flex; align-items: center; justify-content: center; } .a2sg .ci img { width: 28px; height: 28px; object-fit: contain; }
+.a2tab-hint { height: 26px; padding: 0 10px; border-radius: 6px; border: 2.5px solid var(--ink); background: linear-gradient(180deg, #fff, #cfd8e6); display: flex; align-items: center; }
+.a2sug-ft { padding: 6px 14px; border-top: 2px solid rgba(255,255,255,.08); text-align: right; } .a2sug-none { display: flex; align-items: center; gap: 10px; padding: 14px; }
+.a2cm-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px; } .a2cm-body .a2term { height: auto; min-height: 0; } .a2cm-body .a2cmd-list { min-height: 0; }
+.a2cm-body .a2cmd { height: 64px; } .a2cm-body .a2cmd .nm { width: 250px; } .a2cm-body .a2cmd .ds { display: none; }
+.a2pgp-bar .a2btn { min-width: 190px; }
