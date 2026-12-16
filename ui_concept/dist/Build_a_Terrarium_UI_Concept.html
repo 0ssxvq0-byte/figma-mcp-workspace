@@ -1566,14 +1566,21 @@ body.dw3-on .ft-panel { pointer-events: none; opacity: .5; filter: saturate(.6);
 .dw3-st.done { opacity: 1; border-color: #8af02a; } .dw3-st.done i { background: linear-gradient(180deg, #b8f82e, #2ea60c); }
 .dw3-msg { flex: 1; min-width: 0; } .dw3-cancel { width: 160px; height: 54px; flex: none; }
 /* ---- A2 WalkSpeed cap ---- */
-.wscap { position: absolute; left: 1700px; top: 756px; width: 200px; z-index: 6; border-radius: 12px; border: 3px solid var(--ink); background: linear-gradient(180deg, rgba(58,46,16,.96), rgba(30,24,10,.97)); box-shadow: 0 4px 0 var(--ink), 0 10px 16px rgba(0,0,0,.35); overflow: hidden; transform: translateX(260px); opacity: 0; pointer-events: none; transition: transform calc(380ms / var(--spd)) var(--e-back), opacity calc(200ms / var(--spd)), box-shadow calc(240ms / var(--spd)); }
+.wscap { position: absolute; left: 1640px; top: 760px; width: 260px; z-index: 6; transform: translateX(300px); opacity: 0; pointer-events: none; transition: transform calc(380ms / var(--spd)) var(--e-back), opacity calc(200ms / var(--spd)); }
 .wscap.show { transform: none; opacity: 1; pointer-events: auto; } .wscap.shake { animation: shake calc(380ms / var(--spd)); }
-.wscap.capped { box-shadow: 0 4px 0 var(--ink), 0 0 0 3px #8aff2a, 0 0 18px rgba(138,255,42,.35); }
-.wsc-h { display: flex; align-items: center; gap: 4px; height: 46px; padding: 0 10px 0 8px; background: linear-gradient(172deg, #ffec30, #ffc10a 50%, #ff9000); border-bottom: 3px solid var(--ink); position: relative; }
-.wsc-h .pk { filter: drop-shadow(0 2px 0 rgba(0,0,0,.35)); } .wsc-chip { margin-left: auto; height: 24px; padding: 0 8px; border-radius: 12px; border: 2.5px solid var(--ink); background: rgba(0,0,0,.35); display: flex; align-items: center; } .wsc-chip.on { background: rgba(40,110,20,.8); }
-.wsc-row { display: flex; align-items: center; gap: 6px; padding: 10px 10px 4px; } .wsc-row input { flex: 1; min-width: 0; width: 100%; height: 46px; border-radius: 10px; border: 3px solid var(--ink); background: #f2f5ee; box-shadow: inset 0 3px 5px rgba(0,0,0,.2); padding: 0 10px; color: #243022; font: 800 26px "CNA", sans-serif; text-align: center; outline: none; }
-.wsc-row input:focus { box-shadow: inset 0 3px 5px rgba(0,0,0,.2), 0 0 0 4px #ffc10a; } .wsc-row input::placeholder { color: #98a294; } .wsc-unit { flex: none; width: 46px; line-height: 1; text-align: left; }
-.wsc-hint { padding: 0 10px 10px; text-align: center; } .wsc-hint.err .t .f { background: var(--tf-red); -webkit-background-clip: text; background-clip: text; }
+.wsc-bar { position: relative; height: 66px; } .wsc-skin { position: absolute; inset: 0; border-radius: 14px; } .wsc-skin .content { justify-content: flex-start; gap: 10px; padding: 0 8px 0 10px; }
+.wscap.capped .wsc-skin { box-shadow: 0 3px 0 var(--ink), 0 0 0 3px #8aff2a, 0 0 18px rgba(138,255,42,.4); }
+.wsc-read { flex: 1; height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: .9; border-radius: 10px; border: 3px solid var(--ink); background: rgba(90,0,12,.55); box-shadow: inset 0 4px 6px rgba(0,0,0,.4); }
+.wsc-read .t.f { display: block; }
+.wsc-tgt { position: relative; flex: none; width: 54px; height: 54px; border-radius: 50%; border: 3px solid var(--ink); background: radial-gradient(circle at 35% 30%, #ffe0e6, #ff8aa0 70%); box-shadow: 0 3px 0 var(--ink); display: flex; align-items: center; justify-content: center; transition: transform calc(200ms / var(--spd)) var(--e-back); }
+.wsc-tgt:hover { transform: scale(1.1) rotate(-8deg); } .wsc-tgt:active { transform: scale(.92); } .wsc-tgt .icon { filter: drop-shadow(0 2px 0 rgba(0,0,0,.3)); }
+.wsc-on { position: absolute; right: -2px; top: -2px; width: 16px; height: 16px; border-radius: 50%; border: 3px solid var(--ink); background: #8af02a; display: none; } .wscap.capped .wsc-on { display: block; }
+.wsc-pop { margin-top: 8px; border-radius: 12px; border: 3px solid var(--ink); background: linear-gradient(180deg, rgba(58,16,26,.97), rgba(30,8,14,.98)); box-shadow: 0 4px 0 var(--ink), 0 10px 16px rgba(0,0,0,.35); overflow: hidden; max-height: 0; opacity: 0; transform: translateY(-8px); border-width: 0; transition: all calc(260ms / var(--spd)) var(--e-back); }
+.wscap.pop .wsc-pop { max-height: 150px; opacity: 1; transform: none; border-width: 3px; }
+.wsc-pt { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px 0; }
+.wsc-row { display: flex; align-items: center; gap: 6px; padding: 8px 10px 4px; } .wsc-row input { flex: 1; min-width: 0; width: 100%; height: 46px; border-radius: 10px; border: 3px solid var(--ink); background: #f2f5ee; box-shadow: inset 0 3px 5px rgba(0,0,0,.2); padding: 0 10px; color: #243022; font: 800 26px "CNA", sans-serif; text-align: center; outline: none; }
+.wsc-row input:focus { box-shadow: inset 0 3px 5px rgba(0,0,0,.2), 0 0 0 4px #ff8aa0; } .wsc-row input::placeholder { color: #98a294; } .wsc-unit { flex: none; width: 46px; }
+.wsc-hint { padding: 0 10px 10px; text-align: center; }
 /* ---- A3 Poll card ---- */
 #stage .pollcard { position: absolute; left: 590px; top: 124px; width: 740px; z-index: 38; border-radius: 16px; border: 3.5px solid var(--ink); background: linear-gradient(180deg, rgba(40,28,92,.96), rgba(20,14,54,.97)); box-shadow: 0 5px 0 var(--ink), 0 16px 28px rgba(0,0,0,.45); overflow: hidden; opacity: 0; transform: translateY(-40px) scale(.94); pointer-events: none; transition: transform calc(300ms / var(--spd)) var(--e-back), opacity calc(200ms / var(--spd)); }
 #stage .pollcard.open { opacity: 1; transform: none; pointer-events: auto; } #stage .pollcard.gone { opacity: 0; transform: translateY(-30px) scale(.96); }
@@ -7070,21 +7077,21 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && DW.tool) {
 // Roblox: a Frame in the HUD ScreenGui; TextBox.FocusLost(enterPressed) -> RemoteEvent SetSpeedCap(number|nil); server clamps 8..2000.
 // ---------------------------------------------------------------------------------------------
 const WS = {
-  speed: 16, cap: null,
+  speed: 16, cap: null, open: false,
   build() {
-    $('#hud').append(html(`<div id="wscap" class="wscap"><div class="wsc-h">${PK('skip', 28)}${T('SPEED CAP', { fs: 18, tf: 'ink' })}<span class="wsc-chip" id="wsc-chip"></span></div>
-      <div class="wsc-row"><input id="wsc-in" inputmode="decimal" placeholder="Off" spellcheck="false" autocomplete="off" maxlength="6"><span class="wsc-unit">${T('stud/s', { fs: 16, tf: 'muted' })}</span></div>
-      <div class="wsc-hint" id="wsc-hint">${T('8-2000 · Enter · blank = Off', { fs: 14, tf: 'muted' })}</div></div>`));
-    const i = $('#wsc-in'); i.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') this.submit(i.value); }); i.addEventListener('blur', () => { i.value = this.cap ? String(this.cap) : ''; });
-    this.set(16, true);
+    $('#hud').append(html(`<div id="wscap" class="wscap"><div class="wsc-bar">${skin('red', `<div class="wsc-read"><span>${T('SPEED', { fs: 17 })}</span><span id="wsc-num">${T('16', { fs: 34 })}</span></div><button class="wsc-tgt" id="wsc-tgt" aria-label="Set speed cap">${IMG('fluent/bullseye', 'width:44px;height:44px', 'icon')}<i class="wsc-on"></i></button>`, { cls: 'wsc-skin' })}</div>
+      <div class="wsc-pop" id="wsc-pop"><div class="wsc-pt">${T('SPEED CAP', { fs: 18, tf: 'gold' })}<span id="wsc-chip"></span></div><div class="wsc-row"><input id="wsc-in" inputmode="decimal" placeholder="Off" spellcheck="false" autocomplete="off" maxlength="6"><span class="wsc-unit">${T('stud/s', { fs: 16, tf: 'muted' })}</span></div><div class="wsc-hint" id="wsc-hint">${T('8-2000 · Enter · blank = Off', { fs: 14, tf: 'muted' })}</div></div></div>`));
+    const i = $('#wsc-in'); i.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') this.submit(i.value); if (e.key === 'Escape') this.toggle(false); });
+    $('#wsc-tgt').addEventListener('click', () => this.toggle(!this.open)); this.set(16, true);
   },
-  set(v, silent) { this.speed = v; const n = $('#wscap'); if (!n) return; const show = v > 30; n.classList.toggle('show', show); this.paint(); if (!silent && show) Snd.tick(.6); },
-  paint() { const i = $('#wsc-in'), c = $('#wsc-chip'); if (i && document.activeElement !== i) i.value = this.cap ? String(this.cap) : ''; c.innerHTML = this.cap ? T('ON', { fs: 15, tf: 'green' }) : T('OFF', { fs: 15, tf: 'muted' }); c.classList.toggle('on', !!this.cap); $('#wscap').classList.toggle('capped', !!this.cap); },
+  toggle(on) { this.open = on; $('#wscap').classList.toggle('pop', on); Snd.tick(.7); if (on) setTimeout(() => $('#wsc-in').focus(), 120); },
+  set(v, silent) { this.speed = v; const n = $('#wscap'); if (!n) return; const show = v > 30; n.classList.toggle('show', show); if (!show) this.open = false, n.classList.remove('pop'); setT($('#wsc-num .t'), String(Math.round(v))); this.paint(); if (!silent && show) Snd.tick(.6); },
+  paint() { const i = $('#wsc-in'), c = $('#wsc-chip'); if (i && document.activeElement !== i) i.value = this.cap ? String(this.cap) : ''; c.innerHTML = this.cap ? T('ON', { fs: 15, tf: 'green' }) : T('OFF', { fs: 15, tf: 'muted' }); $('#wscap').classList.toggle('capped', !!this.cap); },
   submit(raw) {
     const s = String(raw).trim().toLowerCase(), n = $('#wscap');
-    if (s === '' || s === 'off' || s === '0') { this.cap = null; this.paint(); Snd.close(); Notify.toast({ kind: 'info', title: 'Speed cap removed', sub: `Running at ${this.speed}`, key: 'wsc' }); $('#wsc-in').blur(); return; }
+    if (s === '' || s === 'off' || s === '0') { this.cap = null; this.paint(); Snd.close(); Notify.toast({ kind: 'info', title: 'Speed cap removed', sub: `Running at ${this.speed}`, key: 'wsc' }); this.toggle(false); return; }
     const v = Number(s); if (!isFinite(v) || v < 8 || v > 2000) { Snd.error(); n.classList.remove('shake'); void n.offsetWidth; n.classList.add('shake'); $('#wsc-hint').classList.add('err'); setTimeout(() => $('#wsc-hint').classList.remove('err'), 1500); $('#wsc-in').value = this.cap ? String(this.cap) : ''; return; }
-    this.cap = Math.round(v); this.paint(); Snd.buy(); Notify.toast({ kind: 'ok', title: `Speed capped at ${this.cap}`, sub: this.cap < this.speed ? `You were ${this.speed}` : 'Your speed is already below it', key: 'wsc' }); $('#wsc-in').blur();
+    this.cap = Math.round(v); this.paint(); Snd.buy(); Notify.toast({ kind: 'ok', title: `Speed capped at ${this.cap}`, sub: this.cap < this.speed ? `You were ${this.speed}` : 'Your speed is already below it', key: 'wsc' }); this.toggle(false);
   },
 };
 Bus.on('init', () => WS.build());
@@ -7192,7 +7199,7 @@ const R28 = {
   run(k) {
     if (k === 'dw') DW.add();
     if (k === 'dw3') { DW.add(); setTimeout(() => $('#dw-3pt') && $('#dw-3pt').click(), 450); }
-    if (k === 'ws30') { WS.cap = null; WS.set(16); } if (k === 'ws80') { WS.set(80); } if (k === 'wscap') { WS.set(80); WS.cap = 50; WS.paint(); }
+    if (k === 'ws30') { WS.cap = null; WS.set(16); } if (k === 'ws80') { WS.set(65); } if (k === 'wscap') { WS.set(80); WS.cap = 50; WS.paint(); WS.toggle(true); }
     if (k === 'wserr') { WS.set(80); setTimeout(() => WS.submit('5000'), 400); }
     if (k === 'poll') Poll.start({ q: 'Which event should we run next?', answers: ['Server Luck x3', 'Double Income', 'Blossom Bloom', 'Snowstorm Sprint'], minutes: 5 });
     if (k === 'pollvote') { if (!Poll.cur) R28.run('poll'); setTimeout(() => Poll.vote(1), 500); }

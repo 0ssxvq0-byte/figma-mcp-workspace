@@ -83,21 +83,21 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && DW.tool) {
 // Roblox: a Frame in the HUD ScreenGui; TextBox.FocusLost(enterPressed) -> RemoteEvent SetSpeedCap(number|nil); server clamps 8..2000.
 // ---------------------------------------------------------------------------------------------
 const WS = {
-  speed: 16, cap: null,
+  speed: 16, cap: null, open: false,
   build() {
-    $('#hud').append(html(`<div id="wscap" class="wscap"><div class="wsc-h">${PK('skip', 28)}${T('SPEED CAP', { fs: 18, tf: 'ink' })}<span class="wsc-chip" id="wsc-chip"></span></div>
-      <div class="wsc-row"><input id="wsc-in" inputmode="decimal" placeholder="Off" spellcheck="false" autocomplete="off" maxlength="6"><span class="wsc-unit">${T('stud/s', { fs: 16, tf: 'muted' })}</span></div>
-      <div class="wsc-hint" id="wsc-hint">${T('8-2000 · Enter · blank = Off', { fs: 14, tf: 'muted' })}</div></div>`));
-    const i = $('#wsc-in'); i.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') this.submit(i.value); }); i.addEventListener('blur', () => { i.value = this.cap ? String(this.cap) : ''; });
-    this.set(16, true);
+    $('#hud').append(html(`<div id="wscap" class="wscap"><div class="wsc-bar">${skin('red', `<div class="wsc-read"><span>${T('SPEED', { fs: 17 })}</span><span id="wsc-num">${T('16', { fs: 34 })}</span></div><button class="wsc-tgt" id="wsc-tgt" aria-label="Set speed cap">${IMG('fluent/bullseye', 'width:44px;height:44px', 'icon')}<i class="wsc-on"></i></button>`, { cls: 'wsc-skin' })}</div>
+      <div class="wsc-pop" id="wsc-pop"><div class="wsc-pt">${T('SPEED CAP', { fs: 18, tf: 'gold' })}<span id="wsc-chip"></span></div><div class="wsc-row"><input id="wsc-in" inputmode="decimal" placeholder="Off" spellcheck="false" autocomplete="off" maxlength="6"><span class="wsc-unit">${T('stud/s', { fs: 16, tf: 'muted' })}</span></div><div class="wsc-hint" id="wsc-hint">${T('8-2000 · Enter · blank = Off', { fs: 14, tf: 'muted' })}</div></div></div>`));
+    const i = $('#wsc-in'); i.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') this.submit(i.value); if (e.key === 'Escape') this.toggle(false); });
+    $('#wsc-tgt').addEventListener('click', () => this.toggle(!this.open)); this.set(16, true);
   },
-  set(v, silent) { this.speed = v; const n = $('#wscap'); if (!n) return; const show = v > 30; n.classList.toggle('show', show); this.paint(); if (!silent && show) Snd.tick(.6); },
-  paint() { const i = $('#wsc-in'), c = $('#wsc-chip'); if (i && document.activeElement !== i) i.value = this.cap ? String(this.cap) : ''; c.innerHTML = this.cap ? T('ON', { fs: 15, tf: 'green' }) : T('OFF', { fs: 15, tf: 'muted' }); c.classList.toggle('on', !!this.cap); $('#wscap').classList.toggle('capped', !!this.cap); },
+  toggle(on) { this.open = on; $('#wscap').classList.toggle('pop', on); Snd.tick(.7); if (on) setTimeout(() => $('#wsc-in').focus(), 120); },
+  set(v, silent) { this.speed = v; const n = $('#wscap'); if (!n) return; const show = v > 30; n.classList.toggle('show', show); if (!show) this.open = false, n.classList.remove('pop'); setT($('#wsc-num .t'), String(Math.round(v))); this.paint(); if (!silent && show) Snd.tick(.6); },
+  paint() { const i = $('#wsc-in'), c = $('#wsc-chip'); if (i && document.activeElement !== i) i.value = this.cap ? String(this.cap) : ''; c.innerHTML = this.cap ? T('ON', { fs: 15, tf: 'green' }) : T('OFF', { fs: 15, tf: 'muted' }); $('#wscap').classList.toggle('capped', !!this.cap); },
   submit(raw) {
     const s = String(raw).trim().toLowerCase(), n = $('#wscap');
-    if (s === '' || s === 'off' || s === '0') { this.cap = null; this.paint(); Snd.close(); Notify.toast({ kind: 'info', title: 'Speed cap removed', sub: `Running at ${this.speed}`, key: 'wsc' }); $('#wsc-in').blur(); return; }
+    if (s === '' || s === 'off' || s === '0') { this.cap = null; this.paint(); Snd.close(); Notify.toast({ kind: 'info', title: 'Speed cap removed', sub: `Running at ${this.speed}`, key: 'wsc' }); this.toggle(false); return; }
     const v = Number(s); if (!isFinite(v) || v < 8 || v > 2000) { Snd.error(); n.classList.remove('shake'); void n.offsetWidth; n.classList.add('shake'); $('#wsc-hint').classList.add('err'); setTimeout(() => $('#wsc-hint').classList.remove('err'), 1500); $('#wsc-in').value = this.cap ? String(this.cap) : ''; return; }
-    this.cap = Math.round(v); this.paint(); Snd.buy(); Notify.toast({ kind: 'ok', title: `Speed capped at ${this.cap}`, sub: this.cap < this.speed ? `You were ${this.speed}` : 'Your speed is already below it', key: 'wsc' }); $('#wsc-in').blur();
+    this.cap = Math.round(v); this.paint(); Snd.buy(); Notify.toast({ kind: 'ok', title: `Speed capped at ${this.cap}`, sub: this.cap < this.speed ? `You were ${this.speed}` : 'Your speed is already below it', key: 'wsc' }); this.toggle(false);
   },
 };
 Bus.on('init', () => WS.build());
@@ -205,7 +205,7 @@ const R28 = {
   run(k) {
     if (k === 'dw') DW.add();
     if (k === 'dw3') { DW.add(); setTimeout(() => $('#dw-3pt') && $('#dw-3pt').click(), 450); }
-    if (k === 'ws30') { WS.cap = null; WS.set(16); } if (k === 'ws80') { WS.set(80); } if (k === 'wscap') { WS.set(80); WS.cap = 50; WS.paint(); }
+    if (k === 'ws30') { WS.cap = null; WS.set(16); } if (k === 'ws80') { WS.set(65); } if (k === 'wscap') { WS.set(80); WS.cap = 50; WS.paint(); WS.toggle(true); }
     if (k === 'wserr') { WS.set(80); setTimeout(() => WS.submit('5000'), 400); }
     if (k === 'poll') Poll.start({ q: 'Which event should we run next?', answers: ['Server Luck x3', 'Double Income', 'Blossom Bloom', 'Snowstorm Sprint'], minutes: 5 });
     if (k === 'pollvote') { if (!Poll.cur) R28.run('poll'); setTimeout(() => Poll.vote(1), 500); }
