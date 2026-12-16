@@ -1638,6 +1638,11 @@ body.dw3-on .ft-panel { pointer-events: none; opacity: .5; filter: saturate(.6);
 
 .dw-top { position: sticky; top: 0; z-index: 3; padding-bottom: 6px; background: linear-gradient(180deg, rgba(13,27,18,.98) 75%, transparent); } .dw-top .dw-acts { margin-top: 4px; flex-direction: row; } .dw-top .dw-btn { flex: 1; min-width: 0; } .dw-top .dw-btn.big { flex: 1.5; } .dw-top .dw-btn .t { --fs: 21px; } .dw-top .dw-note { margin-top: 2px; }
 
+.wsc-st { position: absolute; inset: 0; z-index: 2; opacity: .5; pointer-events: none; border-radius: inherit; } .wsc-st.in { opacity: .9; z-index: 0; }
+.wsc-skin .content { z-index: 4; } .wsc-read { position: relative; overflow: hidden; background: linear-gradient(180deg, rgba(20,38,26,.97), rgba(13,27,18,.98)); } .wsc-read > span { position: relative; z-index: 2; }
+.wsc-pop { position: relative; background: linear-gradient(180deg, rgba(20,38,26,.97), rgba(13,27,18,.98)); } .wsc-pop > :not(.wsc-st) { position: relative; z-index: 2; }
+.wsc-read { height: 50px; line-height: 1; padding-top: 3px; gap: 0; } .wsc-read > span:first-of-type { margin-bottom: -3px; }
+
 /* ---- css/70_daily.css ---- */
 /* ======================================================================
    DAILY REWARDS
@@ -7079,8 +7084,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && DW.tool) {
 const WS = {
   speed: 16, cap: null, open: false,
   build() {
-    $('#hud').append(html(`<div id="wscap" class="wscap"><div class="wsc-bar">${skin('red', `<div class="wsc-read"><span>${T('SPEED', { fs: 17 })}</span><span id="wsc-num">${T('16', { fs: 34 })}</span></div><button class="wsc-tgt" id="wsc-tgt" aria-label="Set speed cap">${IMG('fluent/bullseye', 'width:44px;height:44px', 'icon')}<i class="wsc-on"></i></button>`, { cls: 'wsc-skin' })}</div>
-      <div class="wsc-pop" id="wsc-pop"><div class="wsc-pt">${T('SPEED CAP', { fs: 18, tf: 'gold' })}<span id="wsc-chip"></span></div><div class="wsc-row"><input id="wsc-in" inputmode="decimal" placeholder="Off" spellcheck="false" autocomplete="off" maxlength="6"><span class="wsc-unit">${T('stud/s', { fs: 16, tf: 'muted' })}</span></div><div class="wsc-hint" id="wsc-hint">${T('8-2000 · Enter · blank = Off', { fs: 14, tf: 'muted' })}</div></div></div>`));
+    $('#hud').append(html(`<div id="wscap" class="wscap"><div class="wsc-bar">${skin('red', `<i class="studs wsc-st"></i><div class="wsc-read"><i class="studs wsc-st in"></i><span>${T('SPEED', { fs: 17 })}</span><span id="wsc-num">${T('16', { fs: 34 })}</span></div><button class="wsc-tgt" id="wsc-tgt" aria-label="Set speed cap">${IMG('fluent/bullseye', 'width:44px;height:44px', 'icon')}<i class="wsc-on"></i></button>`, { cls: 'wsc-skin' })}</div>
+      <div class="wsc-pop" id="wsc-pop"><i class="studs wsc-st in"></i><div class="wsc-pt">${T('SPEED CAP', { fs: 18, tf: 'gold' })}<span id="wsc-chip"></span></div><div class="wsc-row"><input id="wsc-in" inputmode="decimal" placeholder="Off" spellcheck="false" autocomplete="off" maxlength="6"><span class="wsc-unit">${T('stud/s', { fs: 16, tf: 'muted' })}</span></div><div class="wsc-hint" id="wsc-hint">${T('8-2000 · Enter · blank = Off', { fs: 14, tf: 'muted' })}</div></div></div>`));
     const i = $('#wsc-in'); i.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') this.submit(i.value); if (e.key === 'Escape') this.toggle(false); });
     $('#wsc-tgt').addEventListener('click', () => this.toggle(!this.open)); this.set(16, true);
   },
