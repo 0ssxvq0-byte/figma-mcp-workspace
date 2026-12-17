@@ -19,16 +19,13 @@ export const C = {
 };
 
 const matCache = {};
+const gm = (() => { const d = new Uint8Array([120, 120, 120, 255, 190, 190, 190, 255, 255, 255, 255, 255]); const t = new THREE.DataTexture(d, 3, 1, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
 export function mat(col, o = {}) {
   const k = col + JSON.stringify(o);
-  return matCache[k] ||= new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color(col), roughness: o.rough ?? 0.34, metalness: o.metal ?? 0,
-    clearcoat: o.cc ?? 0.55, clearcoatRoughness: .22, envMapIntensity: o.env ?? .55,
-    transparent: o.alpha != null, opacity: o.alpha ?? 1, emissive: new THREE.Color(o.emit || '#000'), emissiveIntensity: o.ei ?? 0,
-  });
+  return matCache[k] ||= new THREE.MeshToonMaterial({ color: new THREE.Color(col), gradientMap: gm, transparent: o.alpha != null, opacity: o.alpha ?? 1, emissive: new THREE.Color(o.emit || '#000'), emissiveIntensity: o.ei ?? 0 });
 }
 
-const OUT = 0.037;
+const OUT = 0.05;
 const outMat = new THREE.ShaderMaterial({
   side: THREE.BackSide, uniforms: { th: { value: OUT }, col: { value: new THREE.Color('#1b1633') } },
   vertexShader: `uniform float th; void main(){ vec4 mv = modelViewMatrix*vec4(position,1.); vec3 n = normalize(normalMatrix*normal); mv.xyz += n*th; gl_Position = projectionMatrix*mv; }`,
@@ -92,13 +89,13 @@ export function makeRenderer(size) {
   return { r, env, canvas };
 }
 export function renderIcon(R, group, view = {}) {
-  const scene = new THREE.Scene(); scene.environment = R.env;
-  scene.add(new THREE.HemisphereLight('#ffffff', '#6f7cb8', .8));
-  const key = new THREE.DirectionalLight('#fff3dd', 1.75); key.position.set(-2.5, 4, 5); scene.add(key);
+  const scene = new THREE.Scene(); 
+  scene.add(new THREE.HemisphereLight('#ffffff', '#ffffff', 1.5));
+  const key = new THREE.DirectionalLight('#ffffff', 1.9); key.position.set(-2.5, 4, 5); scene.add(key);
   const rim = new THREE.DirectionalLight('#8fb8ff', .9); rim.position.set(3, 1.5, -3); scene.add(rim);
   const fill = new THREE.DirectionalLight('#ffffff', .3); fill.position.set(3, -1, 4); scene.add(fill);
   const root = new THREE.Group(); root.add(group);
-  root.rotation.set(view.rx ?? -.28, view.ry ?? .42, 0);
+  root.rotation.set(view.rx ?? -.3, view.ry ?? .5, view.rz ?? .09, 'ZXY');
   scene.add(root);
   // fit
   const box = new THREE.Box3().setFromObject(root), sz = new THREE.Vector3(); box.getSize(sz); const ctr = new THREE.Vector3(); box.getCenter(ctr);
