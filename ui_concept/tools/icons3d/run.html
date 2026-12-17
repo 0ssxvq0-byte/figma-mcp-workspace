@@ -1,0 +1,7 @@
+<!doctype html><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script><body><script type="module">
+import { makeRenderer, renderIcon } from './lib.js'; import { ICONS } from './icons.js';
+const R = makeRenderer(+new URLSearchParams(location.search).get('s') || 768);
+window.LIST = ICONS.map(i => ({ key: i.key, name: i.name, group: i.group }));
+window.draw = (key) => { const i = ICONS.find(x => x.key === key); return renderIcon(R, i.fn(), i.view); };
+window.READY = true;
+</script>
