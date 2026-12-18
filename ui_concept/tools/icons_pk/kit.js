@@ -32,26 +32,29 @@ export const ellD = (cx, cy, rx, ry) => `M${f(cx - rx)},${f(cy)}a${f(rx)},${f(ry
 const shapeOf = (s, r) => Array.isArray(s) ? { d: rp(s, r ?? 4), bb: bbox(s) } : s;
 
 // solid(shape, pal, opts): shape = points[] or {d,bb}.  opts: depth, r, mode:'facet'|'cres'|'flat', shard, dx
+const mix = (a, b, t) => { const p = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 export function solid(shape, pal, o = {}) {
   const sh = shapeOf(shape, o.r), d = sh.d, [x0, y0, x1, y1] = sh.bb, w = x1 - x0, h = y1 - y0, id = 'c' + (uid++);
-  const depth = o.depth ?? 6, dx = o.dx ?? .55, mode = o.mode || 'facet';
+  const depth = o.depth ?? 9, dx = o.dx ?? .8, mode = o.mode || 'facet', mn = Math.min(w, h);
   let s = '<g>';
-  for (let k = depth; k >= 1; k--) s += `<path d="${d}" transform="translate(${f(dx * k)} ${f(k * .95)})" fill="${pal[4]}"/>`;
-  if (depth > 0) s += `<path d="${d}" transform="translate(${f(dx * depth * .5)} ${f(depth * .5)})" fill="${pal[3]}" opacity=".0"/>`;
+  for (let k = depth; k >= 1; k--) s += `<path d="${d}" transform="translate(${f(dx * k)} ${f(k * 1.0)})" fill="${mix(pal[3], pal[4], k / depth)}"/>`;
+  if (depth > 0) s += `<path d="${d}" transform="translate(${f(dx * depth)} ${f(depth)})" fill="none" stroke="${pal[4]}" stroke-width="1.2" stroke-linejoin="round"/>`;
   s += `<path d="${d}" fill="${pal[2]}"/>`;
   if (mode !== 'flat') {
     s += `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">`;
     if (mode === 'cres') {
-      s += `<path d="${d}" fill="${pal[3]}"/><path d="${d}" transform="translate(${f(-w * .09)} ${f(-h * .07)})" fill="${pal[2]}"/>`;
-      s += `<path d="${d}" transform="translate(${f(-w * .16)} ${f(-h * .12)})" fill="${pal[1]}" opacity=".0"/>`;
-      s += `<path d="${d}" fill="none"/>`;
-      s += `<path d="${d}" transform="translate(${f(w * .0)} ${f(h * .0)}) scale(1)" fill="none"/>`;
-      s += `<ellipse cx="${f(x0 + w * .3)}" cy="${f(y0 + h * .28)}" rx="${f(w * .2)}" ry="${f(h * .17)}" fill="${pal[1]}" opacity=".85" transform="rotate(-28 ${f(x0 + w * .3)} ${f(y0 + h * .28)})"/>`;
+      s += `<path d="${d}" fill="${pal[3]}"/><path d="${d}" transform="translate(${f(-w * .1)} ${f(-h * .08)})" fill="${pal[2]}"/>`;
+      s += `<path d="${d}" transform="translate(${f(-w * .2)} ${f(-h * .17)}) scale(1)" fill="${pal[1]}" opacity=".0"/>`;
+      s += `<ellipse cx="${f(x0 + w * .3)}" cy="${f(y0 + h * .27)}" rx="${f(w * .2)}" ry="${f(h * .15)}" fill="${pal[1]}" opacity=".9" transform="rotate(-30 ${f(x0 + w * .3)} ${f(y0 + h * .27)})"/>`;
     } else {
-      s += `<path d="M${f(x0 - 2)},${f(y0 - 2)}H${f(x0 + w * .58)}L${f(x0 + w * .08)},${f(y1 + 2)}H${f(x0 - 2)}Z" fill="${pal[1]}"/>`;
-      s += `<path d="M${f(x1 + 2)},${f(y1 + 2)}H${f(x1 - w * .42)}L${f(x1 + 2)},${f(y0 + h * .42)}Z" fill="${pal[3]}"/>`;
+      s += `<path d="M${f(x0 - 2)},${f(y0 - 2)}H${f(x0 + w * .6)}L${f(x0 + w * .06)},${f(y1 + 2)}H${f(x0 - 2)}Z" fill="${pal[1]}"/>`;
+      s += `<path d="M${f(x0 - 2)},${f(y0 - 2)}H${f(x0 + w * .3)}L${f(x0 - 2)},${f(y0 + h * .34)}Z" fill="${pal[0]}" opacity=".55"/>`;
+      s += `<path d="M${f(x1 + 2)},${f(y1 + 2)}H${f(x1 - w * .46)}L${f(x1 + 2)},${f(y0 + h * .4)}Z" fill="${pal[3]}"/>`;
     }
-    if (o.shard !== false) s += `<path d="M${f(x0)},${f(y0)}H${f(x0 + w * .36)}L${f(x0)},${f(y0 + h * .36)}Z" fill="#fff"/><path d="M${f(x0 + 4.5)},${f(y0 + 4.5)}H${f(x0 + w * .3)}L${f(x0 + 4.5)},${f(y0 + h * .3)}Z" fill="${pal[1]}"/>`;
+    const bw = Math.max(3, Math.min(6, mn * .09));
+    s += `<path d="${d}" transform="translate(${f(bw * .5)} ${f(bw * .5)})" fill="none" stroke="${pal[1]}" stroke-width="${f(bw)}" stroke-linejoin="round" opacity=".95"/>`;
+    s += `<path d="${d}" transform="translate(${f(-bw * .5)} ${f(-bw * .5)})" fill="none" stroke="${pal[3]}" stroke-width="${f(bw)}" stroke-linejoin="round" opacity=".9"/>`;
+    if (o.shard !== false) s += `<path d="M${f(x0)},${f(y0)}H${f(x0 + w * .38)}L${f(x0)},${f(y0 + h * .38)}Z" fill="#fff"/><path d="M${f(x0 + 5)},${f(y0 + 5)}H${f(x0 + w * .3)}L${f(x0 + 5)},${f(y0 + h * .3)}Z" fill="${pal[1]}"/><path d="M${f(x0 + w * .46)},${f(y0)}H${f(x0 + w * .56)}L${f(x0 + w * .46)},${f(y0 + 5)}Z" fill="#fff"/>`;
     s += '</g>';
   }
   return s + '</g>';
@@ -64,4 +67,4 @@ export function tube(d, pal, w = 9, o = {}) {
   return `<g fill="none" stroke-linecap="${o.cap || 'round'}" stroke-linejoin="round"><path d="${d}" stroke="${pal[4]}" stroke-width="${w}" transform="translate(${f(dp * .55)} ${dp})"/><path d="${d}" stroke="${pal[2]}" stroke-width="${w}"/><path d="${d}" stroke="${pal[1]}" stroke-width="${f(w * .3)}" transform="translate(${f(-w * .18)} ${f(-w * .18)})" opacity=".9"/></g>`;
 }
 export const spark = (x, y, r, c = '#fff', e = '#ffd21f') => `<path d="M${x},${y - r}Q${x + r * .18},${y - r * .18} ${x + r},${y}Q${x + r * .18},${y + r * .18} ${x},${y + r}Q${x - r * .18},${y + r * .18} ${x - r},${y}Q${x - r * .18},${y - r * .18} ${x},${y - r}Z" fill="${c}" stroke="${e}" stroke-width="1.2" stroke-linejoin="round"/>`;
-export const svgDoc = body => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="512" height="512"><g transform="translate(59 59) scale(.9) translate(-60 -60)">${body}</g></svg>`;
+export const svgDoc = body => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="512" height="512"><g transform="translate(59 59) scale(.86) translate(-60 -60)">${body}</g></svg>`;

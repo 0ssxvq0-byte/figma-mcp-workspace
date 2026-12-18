@@ -3,7 +3,7 @@ export const ICONS = [];
 const I = (key, name, group, fn) => ICONS.push({ key, name, group, fn });
 const P = PAL;
 // ---------- primitives built from the kit ----------
-const circ = (cx, cy, r, pal, o = {}) => solid({ d: ellD(cx, cy, r, o.sy ? r * o.sy : r), bb: [cx - r, cy - r * (o.sy || 1), cx + r, cy + r * (o.sy || 1)] }, pal, { mode: 'cres', depth: 4, ...o });
+const circ = (cx, cy, r, pal, o = {}) => solid({ d: ellD(cx, cy, r, o.sy ? r * o.sy : r), bb: [cx - r, cy - r * (o.sy || 1), cx + r, cy + r * (o.sy || 1)] }, pal, { mode: 'cres', depth: 6, ...o });
 const oct = (cx, cy, r, pal, o = {}) => solid(ngon(cx, cy, r, o.n || 9, -Math.PI / 2 + (o.rot || 0)), pal, { r: 5, ...o });
 const rr = (x, y, w, h, pal, o = {}) => solid(rrect(x, y, w, h), pal, { r: 6, ...o });
 const poly = (pts, pal, o = {}) => solid(pts, pal, { r: 3, ...o });
