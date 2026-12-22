@@ -4,7 +4,7 @@ import * as P from './parts.js'; import { C, at, spark } from './engine.js';
 export const ICONS = []; const I = (group, key, name, fn) => ICONS.push({ key, name, group, fn });
 const on = (subj, sym, s = .5, x = 194, y = 192, m = .92) => at(112, 114, m, subj) + at(x, y, s, sym);
 I('Passes', 'egg_radar', 'Egg Radar', () => P.radar());
-I('Passes', 'auto_collect', 'Auto Collect', () => P.magnet() + spark(34, 214, 20) + spark(226, 212, 14, '#ffc41d') + spark(131, 40, 16, '#ffc41d'));
+I('Passes', 'auto_collect', 'Auto Collect', () => P.magnet(C.red, -38) + spark(34, 214, 20) + spark(226, 212, 14, '#ffc41d') + spark(214, 36, 18, '#ffc41d'));
 I('Passes', 'incubator', 'Incubator', () => P.incubator());
 I('Events', 'keepers_clearance', "Keeper's Clearance", () => P.tag());
 I('Events', 'terrarium_fair', 'Terrarium Fair', () => P.tent());
