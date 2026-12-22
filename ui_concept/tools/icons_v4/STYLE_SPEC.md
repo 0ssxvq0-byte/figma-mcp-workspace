@@ -2,6 +2,8 @@
 
 Every icon comes in two styles, like the pack: **2.5D** (the pack's "1st") and **Flat** (the pack's "2nd").
 
+**Never redraw something the game already has.** Check USE_EXISTING.md first. If a new icon needs a coin, egg, clover, potion, backdrop, beetle, terrarium, player, globe and so on, use the game's own art unchanged.
+
 ## 2.5D style
 
 **Construction**
